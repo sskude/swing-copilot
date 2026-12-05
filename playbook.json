@@ -3,43 +3,49 @@
     "broker": "Nordnet",
     "timezone": "Europe/Copenhagen",
     "whole_shares_only": true,
-    "fee_per_trade_usd": 4.00,
-    "total_budget_usd": 2690.00,
-    "per_stock_budget_usd": 1345.00,
-    "tranche_budget_usd": 672.50,
-    "max_tranches": 2,
-    "ntfy_topic": "nordnet-copilot-cph-7492"
+    "fee_per_trade_usd": 4.0,
+    "total_budget_usd": 2690.0,
+    "per_stock_budget_usd": 1345.0,
+    "tranche_budget_usd": 672.5,
+    "max_tranches": 2
+  },
+  "ntfy": {
+    "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Delayed Q3 Form 10-Q expected by Wed Dec 9, 2026. Watch zones: $124.50 and $130.00.",
-      "active_after_cet": "15:30",
+      "tranche_budget": 672.5,
       "shares_held": 0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
-      "watch_zones": [124.50, 130.00],
-      "dip_zone": null,
-      "dip_15m_close_above": null,
+      "watch_zones": [
+        124.5,
+        130.0
+      ],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
       "breakout_15m_close_above": null,
       "stop_15m_below": null,
       "profit_target": null,
-      "planned_shares": 0,
       "last_alert_bar": ""
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Active after 16:00 CET. Dip $67.00-$68.00 (15m close >= $67.20) or breakout >= $73.50 (9 shares).",
-      "active_after_cet": "16:00",
+      "tranche_budget": 672.5,
       "shares_held": 0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
-      "dip_zone": [67.00, 68.00],
-      "dip_15m_close_above": 67.20,
-      "breakout_15m_close_above": 73.50,
-      "stop_15m_below": 66.40,
+      "watch_zones": [],
+      "dip_zone_min": 67.0,
+      "dip_zone_max": 68.0,
+      "dip_confirm_15m_close_above": 67.2,
+      "breakout_15m_close_above": 73.5,
+      "stop_15m_below": 66.4,
       "profit_target": null,
-      "planned_shares": 9,
       "last_alert_bar": ""
     }
   }
