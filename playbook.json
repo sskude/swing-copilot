@@ -8,11 +8,40 @@
     "total_budget": 2690.00,
     "total_budget_usd": 2690.00,
     "per_stock_budget": 1345.00,
-    "per_stock_usd": 1345.00,
     "tranche_budget": 672.50,
-    "per_tranche_usd": 672.50,
     "max_tranches": 2,
     "ntfy_topic": "nordnet-copilot-cph-7492"
+  },
+  "positions": {
+    "NVDA": {
+      "shares": 0,
+      "shares_held": 0,
+      "avg_price": 0.0,
+      "mode": "NO_TRADE_EVENT_HOLD",
+      "status": "NO_TRADE_EVENT_HOLD",
+      "event_note": "Delayed Q3 Form 10-Q expected by Wed Dec 9, 2026",
+      "active_after_cet": "15:30",
+      "watch_zones": [124.50, 130.00],
+      "tranche_1": null,
+      "stop_price": null,
+      "stop_15m_close": null
+    },
+    "HOOD": {
+      "shares": 0,
+      "shares_held": 0,
+      "avg_price": 0.0,
+      "mode": "ACTIVE_WATCH",
+      "status": "ACTIVE_WATCH",
+      "active_after_cet": "16:00",
+      "tranche_1": {
+        "shares": 9,
+        "dip_zone": [67.00, 68.00],
+        "dip_trigger_15m_close_gte": 67.20,
+        "breakout_trigger_gte": 73.50
+      },
+      "stop_price": 66.40,
+      "stop_15m_close_lte": 66.40
+    }
   },
   "watchlist": {
     "NVDA": {
