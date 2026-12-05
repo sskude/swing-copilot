@@ -61,9 +61,12 @@ for ticker, pos in pb["positions"].items():
     with st.expander(f"Log Nordnet Fill ({ticker})"):
         col_b, col_s = st.columns(2)
         with col_b:
-            buy_shares = st.number_input("Buy Shares", min_value=1, value=9, key=f"bs_{ticker}")
-            buy_price = st.number_input("Fill Price ($)", min_value=0.01, value=67.50, step=0.05, key=f"bp_{ticker}")
-            new_stop = st.number_input("New 15m Stop ($)", min_value=0.01, value=66.40, step=0.05, key=f"st_{ticker}")
+            default_stop = float(pos.get("stop_15m_below") or 0.01)
+            default_price = float(pos.get("dip_confirm_15m_close_above") or pos.get("breakout_15m_close_above") or 100.00)
+            default_shares = max(1, int((pos["tranche_budget"] - fee) // default_price))
+            buy_shares = st.number_input("Buy Shares", min_value=1, value=default_shares, key=f"bs_{ticker}")
+            buy_price = st.number_input("Fill Price ($)", min_value=0.01, value=default_price, step=0.05, key=f"bp_{ticker}")
+            new_stop = st.number_input("New 15m Stop ($)", min_value=0.01, value=default_stop, step=0.05, key=f"st_{ticker}")
             if st.button(f"Save BUY ({ticker})", use_container_width=True):
                 old_cost = pos["shares_held"] * pos["blended_gav"]
                 added_cost = (buy_shares * buy_price) + fee
