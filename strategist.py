@@ -10,7 +10,7 @@ import yfinance as yf
 PLAYBOOK_FILE = "playbook.json"
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def load_playbook():
