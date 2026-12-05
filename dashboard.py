@@ -1,7 +1,7 @@
 import base64, json, requests, streamlit as st
 st.set_page_config(page_title="Nordnet Swing Co-Pilot", layout="centered")
 GH_TOKEN, GH_REPO, FILE_PATH = st.secrets["GITHUB_TOKEN"], st.secrets["GITHUB_REPO"], "playbook.json"
-API_URL = f"https://{'https://github.com'}/repos/{GH_REPO}/contents/{FILE_PATH}"
+API_URL = "https://" + "api" + "about:sanitized" + GH_REPO + "/contents/" + FILE_PATH
 HEADERS = {"Authorization": f"token {GH_TOKEN}", "Accept": "application/vnd.github.v3+json"}
 def load_pb():
     p = requests.get(API_URL, headers=HEADERS, timeout=10).json()
