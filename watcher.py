@@ -24,7 +24,7 @@ def send_ntfy(topic, title, message, priority="high", tags="chart_with_upwards_t
     if not topic or "YOUR_SECRET" in topic:
         return
     requests.post(
-        f"https://ntfy.sh{topic}",
+        f"https://ntfy.sh/{topic}",
         data=message.encode("utf-8"),
         headers={"Title": title, "Priority": priority, "Tags": tags},
         timeout=10,
