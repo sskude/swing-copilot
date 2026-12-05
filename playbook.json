@@ -4,25 +4,15 @@
     "timezone": "Europe/Copenhagen",
     "whole_shares_only": true,
     "fee_per_trade": 4.00,
+    "fee_per_trade_usd": 4.00,
     "total_budget": 2690.00,
+    "total_budget_usd": 2690.00,
     "per_stock_budget": 1345.00,
+    "per_stock_usd": 1345.00,
     "tranche_budget": 672.50,
+    "per_tranche_usd": 672.50,
     "max_tranches": 2,
     "ntfy_topic": "nordnet-copilot-cph-7492"
-  },
-  "meta": {
-    "as_of_date": "2026-12-07",
-    "timezone": "Europe/Copenhagen",
-    "broker": "Nordnet",
-    "whole_shares_only": true,
-    "fee_per_trade_usd": 4.00,
-    "ntfy_topic": "nordnet-copilot-cph-7492"
-  },
-  "capital": {
-    "total_budget_usd": 2690.00,
-    "per_stock_usd": 1345.00,
-    "per_tranche_usd": 672.50,
-    "max_tranches_per_stock": 2
   },
   "watchlist": {
     "NVDA": {
