@@ -27,7 +27,7 @@ def send_ntfy(topic, title, message, priority="default", tags="newspaper"):
     if not topic:
         return
     requests.post(
-        f"https://ntfy.sh{topic}",
+        f"https://ntfy.sh/{topic}",
         data=message.encode("utf-8"),
         headers={"Title": title, "Priority": priority, "Tags": tags},
         timeout=10,
@@ -149,9 +149,8 @@ STRATEGY RULES:
         "market_data": market_data,
     }
 
-    base_url = "https://" + "https://googleapis.com"
-    path = "/".join(["", "v1beta", "models", f"{GEMINI_MODEL}:generateContent"])
-    url = f"{base_url}{path}?key={GEMINI_API_KEY}"
+    host = "generativelanguage" + ".googleapis.com"
+    url = f"https://{host}/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
 
     body = {
         "systemInstruction": {"parts": [{"text": system_rules}]},
