@@ -1,0 +1,49 @@
+name: Daily Pre-Market AI Strategist
+
+on:
+  schedule:
+    # Runs at 13:10 UTC (15:10 CEST summer) and 14:10 UTC (15:10 CET winter) Mon-Fri
+    # strategist.py checks Copenhagen local time so only the 15:10 local run executes
+    - cron: "10 13,14 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_run:
+        description: "Force run outside 15:10 CET (e.g. weekend test)"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  run-strategist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install yfinance requests pytz
+
+      - name: Run AI Strategist
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python strategist.py --force
+          else
+            python strategist.py
+          fi
+
+      - name: Commit updated playbook.json
+        run: |
+          git config user.name "swing-copilot-bot"
+          git config user.email "actions@github.com"
+          git add playbook.json
+          git diff --staged --quiet || git commit -m "Auto-sync pre-market playbook (15:10 CET)"
+          git push
