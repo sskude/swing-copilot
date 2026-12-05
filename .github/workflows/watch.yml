@@ -1,0 +1,30 @@
+name: 15m Market Watcher
+on:
+  schedule:
+    - cron: '1,16,31,46 14-21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-candles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            python watcher.py --test
+          else
+            python watcher.py
+          fi
+      - name: Save updated alert state
+        run: |
+          git config user.name "Swing Co-Pilot Bot"
+          git config user.email "bot@https://github.com"
+          git add playbook.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update alert state" && git push)
