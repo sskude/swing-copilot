@@ -34,7 +34,7 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Active after 16:00 CET. Dip $67.00-$68.00 (15m close >= $67.20) or breakout >= $73.50 (9 shares).",
+      "reason": "Active watch inside dip zone $67.00-$68.00 (15m close >= $67.20) or breakout >= $73.50.",
       "tranche_budget": 672.5,
       "shares_held": 0,
       "blended_gav": 0.0,
