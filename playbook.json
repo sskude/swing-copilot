@@ -1,0 +1,47 @@
+{
+  "account": {
+    "total_budget_usd": 2690.00,
+    "fee_per_trade_usd": 4.00,
+    "whole_shares_only": true,
+    "timezone": "Europe/Copenhagen"
+  },
+  "ntfy": {
+    "topic": "nordnet-copilot-cph-7492"
+  },
+  "positions": {
+    "NVDA": {
+      "allocated_budget": 1345.00,
+      "tranche_budget": 672.50,
+      "mode": "NO_TRADE_EVENT_HOLD",
+      "reason": "Waiting for delayed Q3 Form 10-Q filing (expected by Wed Dec 9)",
+      "shares_held": 0,
+      "blended_gav": 0.0,
+      "tranches_filled": 0,
+      "watch_zones": [124.50, 130.00],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": ""
+    },
+    "HOOD": {
+      "allocated_budget": 1345.00,
+      "tranche_budget": 672.50,
+      "mode": "ACTIVE_WATCH",
+      "reason": "Testing $67.18 support floor; 20-day SMA resistance at $72.91",
+      "shares_held": 0,
+      "blended_gav": 0.0,
+      "tranches_filled": 0,
+      "watch_zones": [67.18, 73.23],
+      "dip_zone_min": 67.00,
+      "dip_zone_max": 68.00,
+      "dip_confirm_15m_close_above": 67.20,
+      "breakout_15m_close_above": 73.50,
+      "stop_15m_below": 66.40,
+      "profit_target": 73.50,
+      "last_alert_bar": ""
+    }
+  }
+}
