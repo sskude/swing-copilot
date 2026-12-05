@@ -149,10 +149,10 @@ STRATEGY RULES:
         "market_data": market_data,
     }
 
-    url = (
-        f"https://googleapis.com"
-        f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-    )
+    base_url = "https://" + "https://googleapis.com"
+    path = "/".join(["", "v1beta", "models", f"{GEMINI_MODEL}:generateContent"])
+    url = f"{base_url}{path}?key={GEMINI_API_KEY}"
+
     body = {
         "systemInstruction": {"parts": [{"text": system_rules}]},
         "contents": [{"parts": [{"text": json.dumps(prompt_payload)}]}],
