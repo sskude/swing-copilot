@@ -9,7 +9,7 @@ st.set_page_config(page_title="Nordnet Swing Co-Pilot", layout="centered")
 GH_TOKEN = st.secrets["GITHUB_TOKEN"]
 GH_REPO = st.secrets["GITHUB_REPO"]  # e.g. "sskude/swing-copilot"
 FILE_PATH = "playbook.json"
-API_URL = f"https://github.com{GH_REPO}/contents/{FILE_PATH}"
+API_URL = f"https://github.com/{GH_REPO}/contents/{FILE_PATH}"
 HEADERS = {
     "Authorization": f"token {GH_TOKEN}",
     "Accept": "application/vnd.github.v3+json",
