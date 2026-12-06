@@ -11,6 +11,8 @@ PLAYBOOK_FILE = "playbook.json"
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+NTFY_HOST = "ntfy" + ".sh"
+GEMINI_HOST = "generativelanguage" + ".googleapis.com"
 
 
 def load_playbook():
@@ -26,8 +28,9 @@ def save_playbook(data):
 def send_ntfy(topic, title, message, priority="default", tags="newspaper"):
     if not topic:
         return
+    url = f"https://{NTFY_HOST}/{topic}"
     requests.post(
-        f"https://ntfy.sh/{topic}",
+        url,
         data=message.encode("utf-8"),
         headers={"Title": title, "Priority": priority, "Tags": tags},
         timeout=10,
@@ -126,21 +129,22 @@ def call_gemini_strategist(pb, market_data, now_cph):
         raise RuntimeError("GEMINI_API_KEY environment variable is missing.")
 
     tickers = list(pb["positions"].keys())
+    acct = pb["account"]
     system_rules = f"""
-You are an autonomous swing-trading strategist for a retail trader in Copenhagen (CET/CEST) using Nordnet.
+You are an autonomous swing-trading strategist for a retail trader in Copenhagen (CET/CEST) using Pluto.markets.
 Current Copenhagen time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}.
 
 HARD ACCOUNT CONSTRAINTS:
-- Whole shares only.
-- Nordnet commission: ${pb['account']['fee_per_trade_usd']:.2f} USD per trade ($8.00 round-trip).
-- Max budget per stock: ${pb['account']['per_stock_budget_usd']:.2f} USD split into 2 tranches of ${pb['account']['tranche_budget_usd']:.2f} USD each.
+- Broker: Pluto.markets (fractional USD shares supported; orders placed by exact USD dollar amount).
+- Commission: $0.00 USD on the first {acct.get('monthly_free_cap_dkk', 20000)} DKK monthly volume (currently {acct.get('monthly_volume_dkk', 0)} DKK used), then 0.03% with no minimum. USD sub-account avoids repeat FX fees.
+- Current equity: ${acct['total_budget_usd']:.2f} USD | Available cash: ${acct.get('cash_usd', acct['total_budget_usd']):.2f} USD | Next tranche budget: ${acct['tranche_budget_usd']:.2f} USD (2 tranches max per stock).
 - Regular US market hours are 15:30-22:00 CET. Ignore thin overnight 23/5 noise unless a major news catalyst or gap invalidates existing levels.
 
 STRATEGY RULES:
 1. Review each ticker's current state in `current_playbook` alongside `market_data`.
 2. If `shares_held > 0`, mode MUST remain `HOLD_PROTECT`. You may raise `stop_15m_below` to lock in profits, NEVER lower an existing stop on an open position.
 3. If `mode == "NO_TRADE_EVENT_HOLD"`, keep it in `NO_TRADE_EVENT_HOLD` until the scheduled catalyst date has passed and the filing/event is confirmed in headlines or price action.
-4. For `ACTIVE_WATCH` tickers, verify that dip and breakout levels make sense relative to `latest_price_incl_premarket` and recent daily support/resistance, and ensure at least 1 whole share fits inside `${pb['account']['tranche_budget_usd']:.2f} - ${pb['account']['fee_per_trade_usd']:.2f}`.
+4. For `ACTIVE_WATCH` tickers, verify that dip and breakout levels make sense relative to `latest_price_incl_premarket` and recent daily support/resistance. Because fractional shares are enabled, any high-priced stock (like NVDA) can be sized cleanly to the exact tranche budget.
 5. Keep `daily_brief` concise (under 600 characters, mobile push notification friendly) summarizing overnight/pre-market moves and today's active triggers.
 """
 
@@ -148,9 +152,6 @@ STRATEGY RULES:
         "current_playbook": pb,
         "market_data": market_data,
     }
-
-    host = "generativelanguage" + ".googleapis.com"
-    url = f"https://{host}/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
 
     body = {
         "systemInstruction": {"parts": [{"text": system_rules}]},
@@ -162,7 +163,14 @@ STRATEGY RULES:
         },
     }
 
-    resp = requests.post(url, json=body, timeout=30)
+    resp = None
+    for model_name in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
+        url = f"https://{GEMINI_HOST}/v1beta/models/{model_name}:generateContent?key={GEMINI_API_KEY}"
+        r = requests.post(url, json=body, timeout=30)
+        if r.status_code == 200:
+            resp = r
+            break
+        resp = r
     resp.raise_for_status()
     raw_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(raw_text)
@@ -175,10 +183,8 @@ def merge_with_guardrails(pb, ai_output):
             continue
         cur = updated["positions"][sym]
 
-        # Guardrail 1: Never allow AI to alter real share count, GAV, or tranche count
-        if cur["shares_held"] > 0:
+        if float(cur["shares_held"]) > 0:
             cur["mode"] = "HOLD_PROTECT"
-            # Guardrail 2: Never lower an active stop-loss
             old_stop = cur.get("stop_15m_below")
             new_stop = ai_pos.get("stop_15m_below")
             if old_stop and new_stop and new_stop >= old_stop:
@@ -203,7 +209,6 @@ def merge_with_guardrails(pb, ai_output):
             val = ai_pos.get(field)
             cur[field] = round(float(val), 2) if val is not None else None
 
-        # Reset alert bar lock for the new trading day
         cur["last_alert_bar"] = ""
 
     return updated
@@ -213,11 +218,9 @@ if __name__ == "__main__":
     now_cph = datetime.now(CPH_TZ)
     force_run = "--force" in sys.argv
 
-    # Skip weekends unless --force is passed
     if now_cph.weekday() >= 5 and not force_run:
         sys.exit(0)
 
-    # DST-safe check: run only during the 15:00-15:25 Copenhagen window unless --force
     if not force_run and not (now_cph.hour == 15 and 0 <= now_cph.minute <= 25):
         sys.exit(0)
 
@@ -230,7 +233,7 @@ if __name__ == "__main__":
     save_playbook(new_pb)
     send_ntfy(
         pb["ntfy"]["topic"],
-        f"Pre-Market Playbook Synced ({now_cph.strftime('%a %d %b')})",
+        f"Pluto Playbook Synced ({now_cph.strftime('%a %d %b')})",
         ai_result["daily_brief"],
         priority="default",
         tags="chart_with_upwards_trend",
