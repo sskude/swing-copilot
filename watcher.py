@@ -1,5 +1,4 @@
 import json
-import math
 import sys
 from datetime import datetime
 import pytz
@@ -8,36 +7,48 @@ import yfinance as yf
 
 PLAYBOOK_FILE = "playbook.json"
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
+NTFY_HOST = "ntfy" + ".sh"
 
 
 def load_playbook():
-    with open(PLAYBOOK_FILE, "r") as f:
+    with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
 def save_playbook(data):
-    with open(PLAYBOOK_FILE, "w") as f:
+    with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
 
 
 def send_ntfy(topic, title, message, priority="high", tags="chart_with_upwards_trend"):
     if not topic or "YOUR_SECRET" in topic:
         return
+    url = f"https://{NTFY_HOST}/{topic}"
     requests.post(
-        f"https://ntfy.sh/{topic}",
+        url,
         data=message.encode("utf-8"),
         headers={"Title": title, "Priority": priority, "Tags": tags},
         timeout=10,
     )
 
 
-def calc_whole_shares(tranche_budget, price, fee):
-    usable = tranche_budget - fee
-    if usable <= 0 or price <= 0:
-        return 0, 0.0
-    shares = math.floor(usable / price)
-    total_cost = (shares * price) + fee
-    return shares, round(total_cost, 2)
+def calc_fractional_order(tranche_budget, price, account):
+    if tranche_budget <= 0 or price <= 0:
+        return 0.0, 0.0, 0.0
+    cap_dkk = float(account.get("monthly_free_cap_dkk", 20000.0))
+    used_dkk = float(account.get("monthly_volume_dkk", 0.0))
+    fx = float(account.get("usd_dkk_rate", 6.95))
+    order_dkk = tranche_budget * fx
+
+    if used_dkk + order_dkk <= cap_dkk:
+        est_fee = 0.0
+    else:
+        taxable_dkk = max(0.0, (used_dkk + order_dkk) - max(cap_dkk, used_dkk))
+        est_fee = round((taxable_dkk * float(account.get("over_cap_fee_pct", 0.0003))) / fx, 2)
+
+    usable_usd = max(0.0, tranche_budget - est_fee)
+    est_shares = round(usable_usd / price, 4)
+    return round(usable_usd, 2), est_shares, est_fee
 
 
 def get_last_completed_15m_bar(ticker):
@@ -67,8 +78,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
 
     close_p = bar["close"]
     low_p = bar["low"]
-    fee = account["fee_per_trade_usd"]
-    tranche_budget = pos["tranche_budget"]
+    tranche_budget = float(pos.get("tranche_budget") or account.get("tranche_budget_usd", 672.50))
     mode = pos["mode"]
     topic = ntfy_cfg.get("topic", "")
 
@@ -94,52 +104,54 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
 
         if dip_min and dip_max and dip_confirm:
             if dip_min <= low_p <= dip_max and close_p >= dip_confirm:
-                shares, cost = calc_whole_shares(tranche_budget, close_p, fee)
+                usd_amt, shares, fee = calc_fractional_order(tranche_budget, close_p, account)
                 title = f"BUY {ticker} Tranche 1 (Dip Hold)"
                 body = (
                     f"15m bar dipped to ${low_p:.2f} and closed at ${close_p:.2f} (>= ${dip_confirm:.2f}).\n"
-                    f"Nordnet Order: Buy {shares} whole shares (~${cost:.2f} incl. ${fee:.0f} fee).\n"
+                    f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} shares, fee ${fee:.2f}).\n"
                     f"Mental Stop: 15m close <= ${pos['stop_15m_below']:.2f}"
                 )
                 tags = "white_check_mark"
 
         if not title and bo_confirm and close_p >= bo_confirm:
-            shares, cost = calc_whole_shares(tranche_budget, close_p, fee)
+            usd_amt, shares, fee = calc_fractional_order(tranche_budget, close_p, account)
             title = f"BUY {ticker} Tranche 1 (Breakout)"
             body = (
                 f"15m bar closed at ${close_p:.2f} (>= ${bo_confirm:.2f}).\n"
-                f"Nordnet Order: Buy {shares} whole shares (~${cost:.2f} incl. ${fee:.0f} fee).\n"
+                f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} shares, fee ${fee:.2f}).\n"
                 f"Mental Stop: 15m close <= ${pos['stop_15m_below']:.2f}"
             )
             tags = "rocket"
 
-    elif mode == "HOLD_PROTECT" and pos["shares_held"] > 0:
+    elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
         stop_p = pos.get("stop_15m_below")
         target_p = pos.get("profit_target")
         bo_confirm = pos.get("breakout_15m_close_above")
+        held = float(pos["shares_held"])
 
         if stop_p and close_p <= stop_p:
             title = f"SELL ALL {ticker} (Stop Triggered)"
             body = (
                 f"15m bar closed at ${close_p:.2f} (<= ${stop_p:.2f}).\n"
-                f"Nordnet Order: Sell all {pos['shares_held']} shares (GAV: ${pos['blended_gav']:.2f})."
+                f"Pluto Order: Sell 100% ({held:.4f} shares, GAV: ${pos['blended_gav']:.2f})."
             )
             priority = "urgent"
             tags = "rotating_light"
         elif target_p and close_p >= target_p:
-            trim_shares = max(1, pos["shares_held"] // 2)
+            trim_shares = round(held * 0.5, 4)
+            trim_usd = round(trim_shares * close_p, 2)
             title = f"Profit Target Hit: {ticker} (${close_p:.2f})"
             body = (
                 f"15m bar closed >= ${target_p:.2f}.\n"
-                f"Nordnet Option: Trim {trim_shares} shares to lock gains above ${pos['blended_gav']:.2f} GAV."
+                f"Pluto Option: Trim 50% (~${trim_usd:.2f} / {trim_shares:.4f} shares) above ${pos['blended_gav']:.2f} GAV."
             )
             tags = "moneybag"
-        elif pos["tranches_filled"] == 1 and bo_confirm and close_p >= bo_confirm:
-            shares, cost = calc_whole_shares(tranche_budget, close_p, fee)
+        elif int(pos["tranches_filled"]) == 1 and bo_confirm and close_p >= bo_confirm:
+            usd_amt, shares, fee = calc_fractional_order(tranche_budget, close_p, account)
             title = f"Deploy {ticker} Tranche 2"
             body = (
                 f"15m bar closed at ${close_p:.2f} (>= ${bo_confirm:.2f}).\n"
-                f"Nordnet Order: Buy {shares} whole shares (~${cost:.2f} incl. ${fee:.0f} fee)."
+                f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} shares, fee ${fee:.2f})."
             )
             tags = "chart_with_upwards_trend"
 
@@ -155,8 +167,8 @@ if __name__ == "__main__":
     if "--test" in sys.argv:
         send_ntfy(
             pb["ntfy"]["topic"],
-            "Swing Co-Pilot Cloud Connected!",
-            "GitHub Actions -> ntfy pipeline is live and ready for Monday 15:30 CET.",
+            "Pluto Co-Pilot Cloud Connected!",
+            "GitHub Actions -> ntfy pipeline is live for Pluto.markets.",
             priority="high",
             tags="white_check_mark",
         )
