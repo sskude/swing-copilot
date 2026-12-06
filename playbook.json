@@ -1,10 +1,13 @@
 {
   "account": {
-    "broker": "Nordnet",
+    "broker": "Pluto.markets",
     "timezone": "Europe/Copenhagen",
-    "whole_shares_only": true,
-    "fee_per_trade_usd": 4.0,
+    "whole_shares_only": false,
+    "fee_per_trade_usd": 0.0,
+    "monthly_free_cap_dkk": 20000,
+    "over_cap_fee_pct": 0.0003,
     "total_budget_usd": 2690.0,
+    "cash_usd": 2690.0,
     "per_stock_budget_usd": 1345.0,
     "tranche_budget_usd": 672.5,
     "max_tranches": 2
@@ -17,7 +20,7 @@
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Delayed Q3 Form 10-Q expected by Wed Dec 9, 2026. Watch zones: $124.50 and $130.00.",
       "tranche_budget": 672.5,
-      "shares_held": 0,
+      "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
       "watch_zones": [
@@ -34,9 +37,9 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Active watch inside dip zone $67.00-$68.00 (15m close >= $67.20) or breakout >= $73.50.",
+      "reason": "Active after 16:00 CET. Dip $67.00-$68.00 (15m close >= $67.20) or breakout >= $73.50 ($672.50 fractional).",
       "tranche_budget": 672.5,
-      "shares_held": 0,
+      "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
       "watch_zones": [],
