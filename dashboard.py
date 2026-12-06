@@ -1,15 +1,19 @@
 import base64
 import json
+from datetime import datetime
+import pytz
 import requests
 import streamlit as st
 
-st.set_page_config(page_title="Nordnet Swing Co-Pilot", layout="centered")
+st.set_page_config(page_title="Pluto Swing Co-Pilot", layout="centered")
 
 GH_TOKEN = st.secrets["GITHUB_TOKEN"]
 GH_REPO = st.secrets["GITHUB_REPO"]
 FILE_PATH = "playbook.json"
+CPH_TZ = pytz.timezone("Europe/Copenhagen")
 
-API_URL = f"https://api.github.com/repos/{GH_REPO}/contents/{FILE_PATH}"
+GH_HOST = "api" + ".github.com"
+API_URL = f"https://{GH_HOST}/repos/{GH_REPO}/contents/{FILE_PATH}"
 HEADERS = {
     "Authorization": f"token {GH_TOKEN}",
     "Accept": "application/vnd.github.v3+json",
@@ -19,65 +23,78 @@ HEADERS = {
 def load_pb():
     r = requests.get(API_URL, headers=HEADERS, timeout=10)
     r.raise_for_status()
-    payload = r.json()
-    content = base64.b64decode(payload["content"]).decode("utf-8")
-    return json.loads(content), payload["sha"]
+    p = r.json()
+    return json.loads(base64.b64decode(p["content"]).decode("utf-8")), p["sha"]
 
 
-def save_pb(data, sha, commit_msg="Update playbook via mobile dashboard"):
-    encoded = base64.b64encode(json.dumps(data, indent=2).encode("utf-8")).decode("utf-8")
-    body = {"message": commit_msg, "content": encoded, "sha": sha}
-    r = requests.put(API_URL, headers=HEADERS, json=body, timeout=10)
-    r.raise_for_status()
+def save_pb(data, sha, msg="Update playbook"):
+    enc = base64.b64encode(json.dumps(data, indent=2).encode("utf-8")).decode("utf-8")
+    requests.put(
+        API_URL,
+        headers=HEADERS,
+        json={"message": msg, "content": enc, "sha": sha},
+        timeout=10,
+    ).raise_for_status()
+
+
+def estimate_fee_usd(order_usd, acct):
+    cap_dkk = float(acct.get("monthly_free_cap_dkk", 20000.0))
+    used_dkk = float(acct.get("monthly_volume_dkk", 0.0))
+    fx = float(acct.get("usd_dkk_rate", 6.95))
+    order_dkk = order_usd * fx
+    if used_dkk + order_dkk <= cap_dkk:
+        return 0.0
+    taxable_dkk = max(0.0, (used_dkk + order_dkk) - max(cap_dkk, used_dkk))
+    fee_dkk = taxable_dkk * float(acct.get("over_cap_fee_pct", 0.0003))
+    return round(fee_dkk / fx, 4)
 
 
 def sync_budgets(pb):
     acct = pb["account"]
+    cur_month = datetime.now(CPH_TZ).strftime("%Y-%m")
+    if acct.get("volume_month") != cur_month:
+        acct["volume_month"] = cur_month
+        acct["monthly_volume_dkk"] = 0.0
+    acct.setdefault("monthly_free_cap_dkk", 20000.0)
+    acct.setdefault("over_cap_fee_pct", 0.0003)
+    acct.setdefault("usd_dkk_rate", 6.95)
+    acct["whole_shares_only"] = False
+
+    inv = sum(float(p["shares_held"]) * float(p["blended_gav"]) for p in pb["positions"].values())
     if "cash_usd" not in acct:
-        invested = sum(p["shares_held"] * p["blended_gav"] for p in pb["positions"].values())
-        acct["cash_usd"] = round(acct["total_budget_usd"] - invested, 2)
+        acct["cash_usd"] = round(float(acct["total_budget_usd"]) - inv, 2)
 
     cash = float(acct["cash_usd"])
-    invested_cost = sum(p["shares_held"] * p["blended_gav"] for p in pb["positions"].values())
-    total_equity = round(cash + invested_cost, 2)
-    acct["total_budget_usd"] = total_equity
+    eq = round(cash + inv, 2)
+    acct["total_budget_usd"] = eq
 
-    open_slots = 0
+    slots = sum(max(0, 2 - int(p.get("tranches_filled", 0))) for p in pb["positions"].values())
+    tr = round(max(0.0, cash) / slots, 2) if slots > 0 else 0.0
+    acct["per_stock_budget_usd"] = round(eq / max(1, len(pb["positions"])), 2)
+    acct["tranche_budget_usd"] = tr
     for p in pb["positions"].values():
-        slots_left = max(0, 2 - int(p.get("tranches_filled", 0)))
-        open_slots += slots_left
-
-    if open_slots > 0:
-        dynamic_tranche = round(max(0.0, cash) / open_slots, 2)
-    else:
-        dynamic_tranche = 0.0
-
-    count = max(1, len(pb["positions"]))
-    acct["per_stock_budget_usd"] = round(total_equity / count, 2)
-    acct["tranche_budget_usd"] = dynamic_tranche
-
-    for p in pb["positions"].values():
-        slots_left = max(0, 2 - int(p.get("tranches_filled", 0)))
-        p["tranche_budget"] = dynamic_tranche if slots_left > 0 else 0.0
+        p["tranche_budget"] = tr if (2 - int(p.get("tranches_filled", 0))) > 0 else 0.0
 
 
-st.title("Nordnet Swing Co-Pilot")
-
+st.title("Pluto.markets Swing Co-Pilot")
 try:
     pb, file_sha = load_pb()
 except Exception as e:
-    st.error(f"Could not load playbook.json from GitHub: {e}")
+    st.error(f"Load error: {e}")
     st.stop()
 
 sync_budgets(pb)
-fee = pb["account"]["fee_per_trade_usd"]
-cash_bal = pb["account"]["cash_usd"]
-total_eq = pb["account"]["total_budget_usd"]
-tranche_cap = pb["account"]["tranche_budget_usd"]
+acct = pb["account"]
+cash_bal = acct["cash_usd"]
+total_eq = acct["total_budget_usd"]
+tr_cap = acct["tranche_budget_usd"]
+vol_dkk = acct["monthly_volume_dkk"]
+cap_dkk = acct["monthly_free_cap_dkk"]
+fx_rate = acct["usd_dkk_rate"]
 
 st.caption(
-    f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | "
-    f"Next Tranche: ${tranche_cap:.2f} | Fee: ${fee:.0f}"
+    f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | Next Tranche: ${tr_cap:.2f} | "
+    f"Free Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK"
 )
 
 for ticker, pos in pb["positions"].items():
@@ -86,8 +103,8 @@ for ticker, pos in pb["positions"].items():
     st.caption(pos.get("reason", ""))
 
     c1, c2, c3 = st.columns(3)
-    c1.metric("Shares", pos["shares_held"])
-    c2.metric("Fee-Adj. GAV", f"${pos['blended_gav']:.2f}")
+    c1.metric("Shares", f"{float(pos['shares_held']):.4f}")
+    c2.metric("Fee-Adj. GAV", f"${float(pos['blended_gav']):.2f}")
     c3.metric("Tranches", f"{pos['tranches_filled']} / 2")
 
     st.write(
@@ -96,136 +113,125 @@ for ticker, pos in pb["positions"].items():
         f"**Target:** `${pos.get('profit_target') or '-'}`"
     )
 
-    with st.expander(f"Log Nordnet Fill ({ticker})"):
-        if pos["mode"] == "NO_TRADE_EVENT_HOLD" and pos["shares_held"] == 0:
-            st.info(f"Trading paused ({ticker} is in NO_TRADE_EVENT_HOLD). Unlock by switching mode to ACTIVE_WATCH.")
+    with st.expander(f"Log Pluto Fill ({ticker})"):
+        if pos["mode"] == "NO_TRADE_EVENT_HOLD" and float(pos["shares_held"]) == 0:
+            st.info(f"Trading paused ({ticker} is in NO_TRADE_EVENT_HOLD).")
         else:
-            has_shares = pos["shares_held"] > 0
-            if has_shares:
-                col_b, col_s = st.columns(2)
-            else:
-                col_b = st.container()
-                col_s = None
-
+            col_b, col_s = st.columns(2) if float(pos["shares_held"]) > 0 else (st.container(), None)
             with col_b:
-                default_stop = float(pos.get("stop_15m_below") or 0.01)
-                default_price = float(
+                d_stop = float(pos.get("stop_15m_below") or 0.01)
+                d_px = float(
                     pos.get("dip_confirm_15m_close_above")
                     or pos.get("breakout_15m_close_above")
-                    or (pos["watch_zones"][0] if pos.get("watch_zones") else 100.00)
+                    or (pos["watch_zones"][0] if pos.get("watch_zones") else 100.0)
                 )
-                t_budget = float(pos.get("tranche_budget") or tranche_cap)
-                default_shares = max(1, int(max(0.0, t_budget - fee) // default_price))
+                t_bud = float(pos.get("tranche_budget") or tr_cap)
+                d_sh = round(max(0.0001, t_bud / d_px), 4)
 
-                buy_shares = st.number_input("Buy Shares", min_value=1, value=default_shares, key=f"bs_{ticker}")
-                buy_price = st.number_input("Fill Price ($)", min_value=0.01, value=default_price, step=0.05, key=f"bp_{ticker}")
-                new_stop = st.number_input("New 15m Stop ($)", min_value=0.01, value=default_stop, step=0.05, key=f"st_{ticker}")
+                b_sh = st.number_input("Buy Shares (Fractional)", 0.0001, value=d_sh, step=0.01, format="%.4f", key=f"bs_{ticker}")
+                b_px = st.number_input("Fill Price ($)", 0.01, value=d_px, step=0.05, key=f"bp_{ticker}")
+                n_st = st.number_input("New 15m Stop ($)", 0.01, value=d_stop, step=0.05, key=f"st_{ticker}")
                 if st.button(f"Save BUY ({ticker})", use_container_width=True):
-                    added_cost = (buy_shares * buy_price) + fee
-                    if added_cost > pb["account"]["cash_usd"]:
-                        st.error(f"Not enough cash (${pb['account']['cash_usd']:.2f}) for ${added_cost:.2f} order.")
+                    gross = b_sh * b_px
+                    fee = estimate_fee_usd(gross, acct)
+                    total_cost = round(gross + fee, 2)
+                    if total_cost > acct["cash_usd"]:
+                        st.error(f"Not enough cash (${acct['cash_usd']:.2f}) for ${total_cost:.2f}.")
                     else:
-                        old_cost = pos["shares_held"] * pos["blended_gav"]
-                        total_shares = pos["shares_held"] + buy_shares
-                        pos["shares_held"] = total_shares
-                        pos["blended_gav"] = round((old_cost + added_cost) / total_shares, 4)
-                        pos["tranches_filled"] = min(2, pos["tranches_filled"] + 1)
+                        tot = round(float(pos["shares_held"]) + b_sh, 6)
+                        old_val = float(pos["shares_held"]) * float(pos["blended_gav"])
+                        pos["blended_gav"] = round((old_val + total_cost) / tot, 4)
+                        pos["shares_held"] = tot
+                        pos["tranches_filled"] = min(2, int(pos["tranches_filled"]) + 1)
                         pos["mode"] = "HOLD_PROTECT"
-                        pos["stop_15m_below"] = new_stop
+                        pos["stop_15m_below"] = n_st
                         pos["last_alert_bar"] = ""
-                        pb["account"]["cash_usd"] = round(pb["account"]["cash_usd"] - added_cost, 2)
+                        acct["cash_usd"] = round(acct["cash_usd"] - total_cost, 2)
+                        acct["monthly_volume_dkk"] = round(acct["monthly_volume_dkk"] + (gross * fx_rate), 2)
                         sync_budgets(pb)
-                        save_pb(pb, file_sha, f"Log BUY {buy_shares} {ticker} @ {buy_price}")
-                        st.success("Saved to GitHub!")
+                        save_pb(pb, file_sha, f"BUY {b_sh:.4f} {ticker} @ {b_px}")
                         st.rerun()
 
-            if col_s is not None:
+            if col_s:
                 with col_s:
-                    default_exit = float(pos.get("profit_target") or pos.get("blended_gav") or default_price)
-                    sell_shares = st.number_input("Sell Shares", min_value=1, max_value=pos["shares_held"], value=pos["shares_held"], key=f"ss_{ticker}")
-                    sell_price = st.number_input("Exit Price ($)", min_value=0.01, value=default_exit, step=0.05, key=f"sp_{ticker}")
+                    held = float(pos["shares_held"])
+                    d_ex = float(pos.get("profit_target") or pos.get("blended_gav") or d_px)
+                    s_sh = st.number_input("Sell Shares", 0.0001, held, held, step=0.01, format="%.4f", key=f"ss_{ticker}")
+                    s_px = st.number_input("Exit Price ($)", 0.01, value=d_ex, step=0.05, key=f"sp_{ticker}")
                     if st.button(f"Save SELL ({ticker})", use_container_width=True):
-                        actual_sold = min(sell_shares, pos["shares_held"])
-                        net_proceeds = (actual_sold * sell_price) - fee
-                        remaining = pos["shares_held"] - actual_sold
-                        pos["shares_held"] = remaining
-                        if remaining == 0:
+                        sold = min(s_sh, held)
+                        gross = sold * s_px
+                        fee = estimate_fee_usd(gross, acct)
+                        rem = round(held - sold, 6)
+                        pos["shares_held"] = rem
+                        pos["last_alert_bar"] = ""
+                        if rem <= 0.0001:
+                            pos["shares_held"] = 0.0
                             pos["blended_gav"] = 0.0
                             pos["tranches_filled"] = 0
                             pos["mode"] = "ACTIVE_WATCH"
-                        pos["last_alert_bar"] = ""
-                        pb["account"]["cash_usd"] = round(pb["account"]["cash_usd"] + net_proceeds, 2)
+                        acct["cash_usd"] = round(acct["cash_usd"] + gross - fee, 2)
+                        acct["monthly_volume_dkk"] = round(acct["monthly_volume_dkk"] + (gross * fx_rate), 2)
                         sync_budgets(pb)
-                        save_pb(pb, file_sha, f"Log SELL {actual_sold} {ticker} @ {sell_price}")
-                        st.warning("Updated on GitHub!")
+                        save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker} @ {s_px}")
                         st.rerun()
 
 st.divider()
 st.subheader("Manage Watchlist & Cash")
-col_add, col_del = st.columns(2)
-
-with col_add:
-    new_ticker = st.text_input("Add Ticker (e.g. AAPL, AMD)", "").strip().upper()
-    new_note = st.text_input("Event / Note", "New candidate — AI Strategist sets levels at 15:10 CET")
-    start_hold = st.checkbox("Start in NO_TRADE_EVENT_HOLD", value=False)
-    if st.button("Add Ticker", use_container_width=True):
-        if not new_ticker:
-            st.error("Enter a valid ticker symbol.")
-        elif new_ticker in pb["positions"]:
-            st.warning(f"{new_ticker} is already on the watchlist.")
-        else:
-            pb["positions"][new_ticker] = {
-                "mode": "NO_TRADE_EVENT_HOLD" if start_hold else "ACTIVE_WATCH",
-                "reason": new_note,
-                "tranche_budget": tranche_cap,
-                "shares_held": 0,
-                "blended_gav": 0.0,
-                "tranches_filled": 0,
-                "watch_zones": [],
-                "dip_zone_min": None,
-                "dip_zone_max": None,
-                "dip_confirm_15m_close_above": None,
-                "breakout_15m_close_above": None,
-                "stop_15m_below": None,
-                "profit_target": None,
-                "last_alert_bar": "",
-            }
-            sync_budgets(pb)
-            save_pb(pb, file_sha, f"Add ticker {new_ticker}")
-            st.success(f"{new_ticker} added! Next tranche: ${pb['account']['tranche_budget_usd']:.2f}.")
-            st.rerun()
-
-with col_del:
-    removable = [t for t, p in pb["positions"].items() if p["shares_held"] == 0]
-    if removable:
-        del_ticker = st.selectbox("Remove Ticker (0 shares only)", removable)
-        if st.button("Remove Ticker", use_container_width=True):
-            del pb["positions"][del_ticker]
-            sync_budgets(pb)
-            save_pb(pb, file_sha, f"Remove ticker {del_ticker}")
-            st.warning(f"{del_ticker} removed! Next tranche: ${pb['account']['tranche_budget_usd']:.2f}.")
-            st.rerun()
-    else:
-        st.caption("No tickers with 0 shares available to remove.")
-
-with st.expander("Adjust Cash Balance ($ USD)"):
-    new_cash = st.number_input("Nordnet USD Cash Balance", min_value=0.0, value=float(cash_bal), step=10.0)
-    if st.button("Update Cash Balance", use_container_width=True):
-        pb["account"]["cash_usd"] = round(new_cash, 2)
+c_add, c_del = st.columns(2)
+with c_add:
+    nt = st.text_input("Add Ticker", "").strip().upper()
+    nn = st.text_input("Note", "AI sets levels at 15:10 CET")
+    sh = st.checkbox("Start in NO_TRADE_EVENT_HOLD")
+    if st.button("Add Ticker", use_container_width=True) and nt and nt not in pb["positions"]:
+        pb["positions"][nt] = {
+            "mode": "NO_TRADE_EVENT_HOLD" if sh else "ACTIVE_WATCH",
+            "reason": nn,
+            "tranche_budget": tr_cap,
+            "shares_held": 0.0,
+            "blended_gav": 0.0,
+            "tranches_filled": 0,
+            "watch_zones": [],
+            "dip_zone_min": None,
+            "dip_zone_max": None,
+            "dip_confirm_15m_close_above": None,
+            "breakout_15m_close_above": None,
+            "stop_15m_below": None,
+            "profit_target": None,
+            "last_alert_bar": "",
+        }
         sync_budgets(pb)
-        save_pb(pb, file_sha, f"Adjust cash balance to ${new_cash:.2f}")
-        st.success("Cash & tranche budgets updated!")
+        save_pb(pb, file_sha, f"Add {nt}")
+        st.rerun()
+
+with c_del:
+    rem_list = [t for t, p in pb["positions"].items() if float(p["shares_held"]) == 0]
+    if rem_list:
+        dt = st.selectbox("Remove Ticker", rem_list)
+        if st.button("Remove Ticker", use_container_width=True):
+            del pb["positions"][dt]
+            sync_budgets(pb)
+            save_pb(pb, file_sha, f"Remove {dt}")
+            st.rerun()
+
+with st.expander("Adjust Cash & Monthly DKK Volume"):
+    nc = st.number_input("Pluto USD Cash Balance ($)", 0.0, value=float(cash_bal), step=10.0)
+    nv = st.number_input("Used Monthly Volume (DKK)", 0.0, value=float(vol_dkk), step=100.0)
+    if st.button("Update Account", use_container_width=True):
+        acct["cash_usd"] = round(nc, 2)
+        acct["monthly_volume_dkk"] = round(nv, 2)
+        sync_budgets(pb)
+        save_pb(pb, file_sha, "Update cash/volume")
         st.rerun()
 
 st.divider()
-st.subheader("Paste Sync Block From Chat")
-sync_text = st.text_area("Paste full playbook JSON here:", height=150)
+st.subheader("Paste Sync Block")
+stxt = st.text_area("Paste JSON:", height=120)
 if st.button("Apply Sync Block", use_container_width=True):
     try:
-        updated = json.loads(sync_text)
-        sync_budgets(updated)
-        save_pb(updated, file_sha, "Apply chat strategy sync block")
-        st.success("Playbook synced to GitHub!")
+        upd = json.loads(stxt)
+        sync_budgets(upd)
+        save_pb(upd, file_sha, "Sync block")
         st.rerun()
     except Exception as e:
         st.error(f"Invalid JSON: {e}")
