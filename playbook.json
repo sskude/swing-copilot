@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0.0,
     "monthly_free_cap_dkk": 20000.0,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.8735,
+    "usd_dkk_rate": 6.8759,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 0.0,
     "total_budget_usd": 2690.0,
@@ -21,7 +21,7 @@
   "positions": {
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Funding transfer in transit and delayed Q3 Form 10-Q expected by Wed Dec 9, 2026. Keep on NO_TRADE_EVENT_HOLD.",
+      "reason": "Delayed Q3 Form 10-Q expected by Wed Dec 9, 2026 and funding transfer in transit. Keep on NO_TRADE_EVENT_HOLD.",
       "tranche_budget": 672.5,
       "shares_held": 0.0,
       "blended_gav": 0.0,
