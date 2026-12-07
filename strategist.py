@@ -16,20 +16,32 @@ def td_get(path, params):
         r = requests.get(f"https://{TD_HOST}/{path}", params={**params, "apikey": TD_KEY}, timeout=10).json()
         return r if r.get("status") != "error" else None
     except Exception: return None
-def get_news(sym, tk):
+def fetch_usd_dkk(fallback=6.95):
+    q = td_get("price", {"symbol": "USD/DKK"})
+    if q and q.get("price"): return round(float(q["price"]), 4)
+    try:
+        h = yf.Ticker("DKK=X").history(period="2d")
+        if not h.empty: return round(float(h["Close"].iloc[-1]), 4)
+    except Exception: pass
+    return fallback
+def get_news_and_earnings(sym, tk):
+    d0 = datetime.now(CPH_TZ).strftime("%Y-%m-%d")
+    d_past = (datetime.now(CPH_TZ) - timedelta(days=3)).strftime("%Y-%m-%d")
+    d_fut = (datetime.now(CPH_TZ) + timedelta(days=7)).strftime("%Y-%m-%d")
+    news, n_src, next_earn = [], "yfinance", None
     if FH_KEY:
         try:
-            d1 = datetime.now(CPH_TZ).strftime("%Y-%m-%d")
-            d0 = (datetime.now(CPH_TZ) - timedelta(days=3)).strftime("%Y-%m-%d")
-            items = requests.get(f"https://{FH_HOST}/api/v1/company-news", params={"symbol": sym, "from": d0, "to": d1, "token": FH_KEY}, timeout=10).json()
-            if isinstance(items, list) and items: return [x["headline"] for x in items[:6] if x.get("headline")], "Finnhub"
+            items = requests.get(f"https://{FH_HOST}/api/v1/company-news", params={"symbol": sym, "from": d_past, "to": d0, "token": FH_KEY}, timeout=10).json()
+            if isinstance(items, list) and items: news, n_src = [x["headline"] for x in items[:6] if x.get("headline")], "Finnhub"
+            ec = requests.get(f"https://{FH_HOST}/api/v1/calendar/earnings", params={"symbol": sym, "from": d0, "to": d_fut, "token": FH_KEY}, timeout=10).json()
+            if isinstance(ec, dict) and ec.get("earningsCalendar"): next_earn = ec["earningsCalendar"][0].get("date")
         except Exception: pass
-    out = []
-    for item in (tk.news or [])[:5]:
-        c = item.get("content", item)
-        t = c.get("title") or item.get("title")
-        if t: out.append(t)
-    return out, "yfinance"
+    if not news:
+        for item in (tk.news or [])[:5]:
+            c = item.get("content", item)
+            t = c.get("title") or item.get("title")
+            if t: news.append(t)
+    return news, n_src, next_earn
 def gather_market_context(tickers):
     context = {}
     for sym in tickers:
@@ -43,21 +55,19 @@ def gather_market_context(tickers):
                 recent_days.append({"date": v["datetime"], "open": round(float(v["open"]), 2), "high": round(float(v["high"]), 2), "low": round(float(v["low"]), 2), "close": round(float(v["close"]), 2), "volume": int(float(v.get("volume") or 0))})
         else:
             p_src = "yfinance"
-            hist = tk.history(period="10d", interval="1d", prepost=True)
-            for idx, row in hist.tail(5).iterrows():
+            for idx, row in tk.history(period="10d", interval="1d", prepost=True).tail(5).iterrows():
                 recent_days.append({"date": str(idx.date()), "open": round(float(row["Open"]), 2), "high": round(float(row["High"]), 2), "low": round(float(row["Low"]), 2), "close": round(float(row["Close"]), 2), "volume": int(row["Volume"])})
         if td_i and td_i.get("values"):
             vals = td_i["values"]
             latest_px = round(float(td_q["close"]), 2) if (td_q and td_q.get("close")) else round(float(vals[0]["close"]), 2)
-            pm_high = round(max(float(v["high"]) for v in vals), 2)
-            pm_low = round(min(float(v["low"]) for v in vals), 2)
+            pm_high, pm_low = round(max(float(v["high"]) for v in vals), 2), round(min(float(v["low"]) for v in vals), 2)
         else:
             intra = tk.history(period="2d", interval="15m", prepost=True)
             latest_px = round(float(intra["Close"].iloc[-1]), 2) if not intra.empty else (recent_days[-1]["close"] if recent_days else None)
             pm_high = round(float(intra.tail(24)["High"].max()), 2) if not intra.empty else None
             pm_low = round(float(intra.tail(24)["Low"].min()), 2) if not intra.empty else None
-        headlines, n_src = get_news(sym, tk)
-        context[sym] = {"price_source": p_src, "news_source": n_src, "latest_price_incl_premarket": latest_px, "recent_24bar_high": pm_high, "recent_24bar_low": pm_low, "last_5_daily_bars": recent_days, "recent_headlines": headlines}
+        headlines, n_src, next_earn = get_news_and_earnings(sym, tk)
+        context[sym] = {"price_source": p_src, "news_source": n_src, "next_earnings_within_7d": next_earn, "latest_price_incl_premarket": latest_px, "recent_24bar_high": pm_high, "recent_24bar_low": pm_low, "last_5_daily_bars": recent_days, "recent_headlines": headlines}
     return context
 def build_response_schema(tickers):
     props = {}
@@ -67,7 +77,7 @@ def build_response_schema(tickers):
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
-    sys_rules = f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo ({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. Set both stop_15m_below (dip stop) and breakout_stop_15m_below (~1.5-2.5% below breakout). If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. Keep NO_TRADE_EVENT_HOLD until reason catalyst/funding hold resolves. Keep daily_brief < 600 chars."
+    sys_rules = f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo ({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. Set both stop_15m_below (dip stop) and breakout_stop_15m_below (~1.5-2.5% below breakout). If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD for earnings protection. If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. Keep existing NO_TRADE_EVENT_HOLD until reason catalyst/funding hold resolves. Keep daily_brief < 600 chars."
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
     for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
@@ -98,8 +108,9 @@ if __name__ == "__main__":
     now_cph, force = datetime.now(CPH_TZ), "--force" in sys.argv
     if not force and (now_cph.weekday() >= 5 or not (now_cph.hour == 15 and 0 <= now_cph.minute <= 25)): sys.exit(0)
     pb = load_playbook()
+    pb["account"]["usd_dkk_rate"] = fetch_usd_dkk(pb["account"].get("usd_dkk_rate", 6.95))
     mdata = gather_market_context(list(pb["positions"].keys()))
     ai_res = call_gemini_strategist(pb, mdata, now_cph)
     save_playbook(merge_with_guardrails(pb, ai_res))
     srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for v in mdata.values()}))
-    send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
+    send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | FX {pb['account']['usd_dkk_rate']} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
