@@ -1,4 +1,4 @@
-import base64, json, pytz, requests, streamlit as st
+import base64, json, pytz, requests, streamlit as st, yfinance as yf
 from datetime import datetime
 st.set_page_config(page_title="Pluto Swing Co-Pilot", layout="centered")
 GH_TOKEN, GH_REPO, FILE_PATH = st.secrets["GITHUB_TOKEN"], st.secrets["GITHUB_REPO"], "playbook.json"
@@ -12,6 +12,13 @@ def load_pb():
 def save_pb(data, sha, msg="Update playbook"):
     enc = base64.b64encode(json.dumps(data, indent=2).encode("utf-8")).decode("utf-8")
     requests.put(API_URL, headers=HEADERS, json={"message": msg, "content": enc, "sha": sha}, timeout=10).raise_for_status()
+@st.cache_data(ttl=60)
+def get_live_px(sym):
+    try:
+        h = yf.Ticker(sym).history(period="1d", interval="5m", prepost=True)
+        if not h.empty: return round(float(h["Close"].iloc[-1]), 2)
+    except Exception: pass
+    return None
 def est_fee(order_usd, acct):
     cap, used, fx = float(acct.get("monthly_free_cap_dkk", 20000.0)), float(acct.get("monthly_volume_dkk", 0.0)), float(acct.get("usd_dkk_rate", 6.95))
     odkk = order_usd * fx
@@ -36,20 +43,29 @@ sync_budgets(pb); acct = pb["account"]
 cash_bal, total_eq, tr_cap, vol_dkk, cap_dkk, fx = acct["cash_usd"], acct["total_budget_usd"], acct["tranche_budget_usd"], acct["monthly_volume_dkk"], acct["monthly_free_cap_dkk"], acct["usd_dkk_rate"]
 st.caption(f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | Tranche: ${tr_cap:.2f} | Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK (FX {fx})")
 for ticker, pos in pb["positions"].items():
-    st.divider(); st.subheader(f"{ticker} — `{pos['mode']}`"); st.caption(pos.get("reason", ""))
+    st.divider(); lpx = get_live_px(ticker); px_tag = f" (${lpx:.2f})" if lpx else ""
+    st.subheader(f"{ticker}{px_tag} — `{pos['mode']}`"); st.caption(pos.get("reason", ""))
+    held, gav = float(pos["shares_held"]), float(pos["blended_gav"])
     c1, c2, c3 = st.columns(3)
-    c1.metric("Shares", f"{float(pos['shares_held']):.4f}"); c2.metric("Fee-Adj. GAV", f"${float(pos['blended_gav']):.2f}"); c3.metric("Tranches", f"{pos['tranches_filled']} / 2")
-    if float(pos["shares_held"]) > 0:
-        st.write(f"**Active 15m Stop (AI):** `${pos.get('stop_15m_below') or '-'}` | **Target:** `${pos.get('profit_target') or '-'}`")
+    c1.metric("Shares", f"{held:.4f}"); c2.metric("Fee-Adj. GAV", f"${gav:.2f}"); c3.metric("Tranches", f"{pos['tranches_filled']} / 2")
+    if held > 0:
+        stp, tgt = pos.get("stop_15m_below"), pos.get("profit_target")
+        if lpx and gav > 0:
+            upnl = round((lpx - gav) * held, 2); upct = ((lpx - gav) / gav) * 100
+            s_dist = f" ({((lpx - stp) / lpx) * 100:+.1f}% buffer)" if stp else ""
+            t_dist = f" ({((tgt - lpx) / lpx) * 100:+.1f}% away)" if tgt else ""
+            st.write(f"**Unrealized P&L:** `${upnl:+.2f}` (`{upct:+.2f}%`) | **Stop:** `${stp or '-'}`{s_dist} | **Target:** `${tgt or '-'}`{t_dist}")
+        else:
+            st.write(f"**Active 15m Stop (AI):** `${stp or '-'}` | **Target:** `${tgt or '-'}`")
     else:
         st.write(f"**Dip Stop:** `${pos.get('stop_15m_below') or '-'}` | **Breakout:** `${pos.get('breakout_15m_close_above') or '-'}` (Stop `${pos.get('breakout_stop_15m_below') or pos.get('stop_15m_below') or '-'}`) | **Target:** `${pos.get('profit_target') or '-'}`")
     with st.expander(f"Log Pluto Fill ({ticker})"):
-        if pos["mode"] == "NO_TRADE_EVENT_HOLD" and float(pos["shares_held"]) == 0:
+        if pos["mode"] == "NO_TRADE_EVENT_HOLD" and held == 0:
             st.info(f"Trading paused ({ticker} is in NO_TRADE_EVENT_HOLD).")
         else:
-            col_b, col_s = st.columns(2) if float(pos["shares_held"]) > 0 else (st.container(), None)
+            col_b, col_s = st.columns(2) if held > 0 else (st.container(), None)
             with col_b:
-                d_px = float(pos.get("dip_confirm_15m_close_above") or pos.get("breakout_15m_close_above") or (pos["watch_zones"][0] if pos.get("watch_zones") else 100.0))
+                d_px = float(lpx or pos.get("dip_confirm_15m_close_above") or pos.get("breakout_15m_close_above") or (pos["watch_zones"][0] if pos.get("watch_zones") else 100.0))
                 d_sh = round(max(0.0001, float(pos.get("tranche_budget") or tr_cap) / d_px), 4)
                 b_sh = st.number_input("Buy Shares", 0.0001, value=d_sh, step=0.01, format="%.4f", key=f"bs_{ticker}")
                 b_px = st.number_input("Fill Price ($)", 0.01, value=d_px, step=0.05, key=f"bp_{ticker}")
@@ -57,8 +73,8 @@ for ticker, pos in pb["positions"].items():
                     gross = b_sh * b_px; cost = round(gross + est_fee(gross, acct), 2)
                     if cost > acct["cash_usd"]: st.error(f"Not enough cash (${acct['cash_usd']:.2f}).")
                     else:
-                        tot = round(float(pos["shares_held"]) + b_sh, 6)
-                        pos["blended_gav"] = round(((float(pos["shares_held"]) * float(pos["blended_gav"])) + cost) / tot, 4)
+                        tot = round(held + b_sh, 6)
+                        pos["blended_gav"] = round(((held * gav) + cost) / tot, 4)
                         pos["shares_held"], pos["tranches_filled"], pos["mode"], pos["last_alert_bar"] = tot, min(2, int(pos["tranches_filled"]) + 1), "HOLD_PROTECT", ""
                         if pos.get("breakout_15m_close_above") and pos.get("breakout_stop_15m_below") and b_px >= float(pos["breakout_15m_close_above"]):
                             pos["stop_15m_below"] = max(float(pos.get("stop_15m_below") or 0.0), float(pos["breakout_stop_15m_below"]))
@@ -66,8 +82,7 @@ for ticker, pos in pb["positions"].items():
                         sync_budgets(pb); save_pb(pb, file_sha, f"BUY {b_sh:.4f} {ticker}"); st.rerun()
             if col_s:
                 with col_s:
-                    held = float(pos["shares_held"]); gav = float(pos["blended_gav"])
-                    d_ex = float(pos.get("profit_target") or gav or d_px)
+                    d_ex = float(lpx or pos.get("profit_target") or gav or d_px)
                     s_sh = st.number_input("Sell Shares", 0.0001, held, held, step=0.01, format="%.4f", key=f"ss_{ticker}")
                     s_px = st.number_input("Exit Price ($)", 0.01, value=d_ex, step=0.05, key=f"sp_{ticker}")
                     if st.button(f"Save SELL ({ticker})", use_container_width=True):
@@ -103,9 +118,9 @@ with st.expander(f"Closed Trades & Realized P&L ({len(hist)})"):
     else:
         tot_u = round(sum(x["pnl_usd"] for x in hist), 2); tot_d = round(sum(x["pnl_dkk"] for x in hist), 2)
         st.write(f"**Cumulative Realized P&L:** `${tot_u:+.2f}` (`{tot_d:+.2f} DKK`)")
-        for x in hist[:15]: st.caption(f"{x['date']} | **{x['ticker']}** ({x['shares']} sh @ ${x['gav']} -> ${x['exit']}): **${x['pnl_usd']:+.2f}** ({x['pnl_dkk']:+.2f} DKK)")
+for x in hist[:15]: st.caption(f"{x['date']} | {x['ticker']} ({x['shares']} sh @ ${x['gav']} -> ${x['exit']}): ${x['pnl_usd']:+.2f} ({x['pnl_dkk']:+.2f} DKK)")
 st.divider(); st.subheader("Paste Sync Block")
 stxt = st.text_area("Paste JSON:", height=120)
 if st.button("Apply Sync Block", use_container_width=True):
-    try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
-    except Exception as e: st.error(f"Invalid JSON: {e}")
+try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
+except Exception as e: st.error(f"Invalid JSON: {e}")
