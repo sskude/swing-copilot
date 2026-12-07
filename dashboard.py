@@ -122,5 +122,5 @@ for x in hist[:15]: st.caption(f"{x['date']} | {x['ticker']} ({x['shares']} sh @
 st.divider(); st.subheader("Paste Sync Block")
 stxt = st.text_area("Paste JSON:", height=120)
 if st.button("Apply Sync Block", use_container_width=True):
-try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
+    try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
 except Exception as e: st.error(f"Invalid JSON: {e}")
