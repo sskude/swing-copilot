@@ -2,9 +2,7 @@ name: Daily Pre-Market AI Strategist
 
 on:
   schedule:
-    # Runs at 13:10 UTC (15:10 CEST summer) and 14:10 UTC (15:10 CET winter) Mon-Fri
-    # strategist.py checks Copenhagen local time so only the 15:10 local run executes
-    - cron: "10 13,14 * * 1-5"
+    - cron: '2,8,15 13-14 * * 1-5'
   workflow_dispatch:
     inputs:
       force_run:
