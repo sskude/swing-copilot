@@ -95,6 +95,7 @@ def build_response_schema(tickers):
                 "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True},
                 "breakout_15m_close_above": {"type": "NUMBER", "nullable": True},
                 "stop_15m_below": {"type": "NUMBER", "nullable": True},
+                "breakout_stop_15m_below": {"type": "NUMBER", "nullable": True},
                 "profit_target": {"type": "NUMBER", "nullable": True},
             },
             "required": [
@@ -106,6 +107,7 @@ def build_response_schema(tickers):
                 "dip_confirm_15m_close_above",
                 "breakout_15m_close_above",
                 "stop_15m_below",
+                "breakout_stop_15m_below",
                 "profit_target",
             ],
         }
@@ -136,16 +138,16 @@ Current Copenhagen time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}.
 
 HARD ACCOUNT CONSTRAINTS:
 - Broker: Pluto.markets (fractional USD shares supported; orders placed by exact USD dollar amount).
-- Commission: $0.00 USD on the first {acct.get('monthly_free_cap_dkk', 20000)} DKK monthly volume (currently {acct.get('monthly_volume_dkk', 0)} DKK used), then 0.03% with no minimum. USD sub-account avoids repeat FX fees.
+- Commission: $0.00 USD on the first {acct.get('monthly_free_cap_dkk', 20000)} DKK monthly volume (currently {acct.get('monthly_volume_dkk', 0)} DKK used), then 0.03% with no minimum.
 - Current equity: ${acct['total_budget_usd']:.2f} USD | Available cash: ${acct.get('cash_usd', acct['total_budget_usd']):.2f} USD | Next tranche budget: ${acct['tranche_budget_usd']:.2f} USD (2 tranches max per stock).
 - Regular US market hours are 15:30-22:00 CET. Ignore thin overnight 23/5 noise unless a major news catalyst or gap invalidates existing levels.
 
 STRATEGY RULES:
 1. Review each ticker's current state in `current_playbook` alongside `market_data`.
-2. If `shares_held > 0`, mode MUST remain `HOLD_PROTECT`. You may raise `stop_15m_below` to lock in profits, NEVER lower an existing stop on an open position.
-3. If `mode == "NO_TRADE_EVENT_HOLD"`, keep it in `NO_TRADE_EVENT_HOLD` until the scheduled catalyst date has passed and the filing/event is confirmed in headlines or price action.
-4. For `ACTIVE_WATCH` tickers, verify that dip and breakout levels make sense relative to `latest_price_incl_premarket` and recent daily support/resistance. Because fractional shares are enabled, any high-priced stock (like NVDA) can be sized cleanly to the exact tranche budget.
-5. Keep `daily_brief` concise (under 600 characters, mobile push notification friendly) summarizing overnight/pre-market moves and today's active triggers.
+2. Stop-loss ownership: You fully set and manage both `stop_15m_below` (dip invalidation stop) and `breakout_stop_15m_below` (tighter stop placed ~1.5-2.5% below `breakout_15m_close_above` so breakout entries never risk dropping all the way back to the dip stop).
+3. If `shares_held > 0`, mode MUST remain `HOLD_PROTECT`. You may raise `stop_15m_below` to lock in profits, NEVER lower an existing stop on an open position.
+4. If `mode == "NO_TRADE_EVENT_HOLD"`, keep it in `NO_TRADE_EVENT_HOLD` until the scheduled catalyst or funding hold in `reason` is resolved.
+5. Keep `daily_brief` concise (under 600 characters, mobile push notification friendly) summarizing overnight/pre-market moves, active triggers, and AI stops.
 """
 
     prompt_payload = {
@@ -204,6 +206,7 @@ def merge_with_guardrails(pb, ai_output):
             "dip_zone_max",
             "dip_confirm_15m_close_above",
             "breakout_15m_close_above",
+            "breakout_stop_15m_below",
             "profit_target",
         ]:
             val = ai_pos.get(field)
