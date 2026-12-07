@@ -24,6 +24,16 @@ def fetch_usd_dkk(fallback=6.95):
         if not h.empty: return round(float(h["Close"].iloc[-1]), 4)
     except Exception: pass
     return fallback
+def get_market_regime():
+    reg = {}
+    for m_sym, yf_sym in [("SPY", "SPY"), ("QQQ", "QQQ"), ("VIX", "^VIX")]:
+        try:
+            h = yf.Ticker(yf_sym).history(period="5d")
+            if len(h) >= 2:
+                c0, c1 = float(h["Close"].iloc[0]), float(h["Close"].iloc[-1])
+                reg[m_sym] = {"last": round(c1, 2), "5d_chg_pct": round(((c1 - c0) / c0) * 100, 2)}
+        except Exception: pass
+    return reg
 def get_news_and_earnings(sym, tk):
     d0 = datetime.now(CPH_TZ).strftime("%Y-%m-%d")
     d_past = (datetime.now(CPH_TZ) - timedelta(days=3)).strftime("%Y-%m-%d")
@@ -43,7 +53,7 @@ def get_news_and_earnings(sym, tk):
             if t: news.append(t)
     return news, n_src, next_earn
 def gather_market_context(tickers):
-    context = {}
+    context = {"_macro_regime": get_market_regime()}
     for sym in tickers:
         tk = yf.Ticker(sym)
         td_d = td_get("time_series", {"symbol": sym, "interval": "1day", "outputsize": 10})
@@ -77,7 +87,7 @@ def build_response_schema(tickers):
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
-    sys_rules = f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo ({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. Set both stop_15m_below (dip stop) and breakout_stop_15m_below (~1.5-2.5% below breakout). If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD for earnings protection. If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. Keep existing NO_TRADE_EVENT_HOLD until reason catalyst/funding hold resolves. Keep daily_brief < 600 chars."
+    sys_rules = f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo ({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor conservative dip zones over breakouts. Set stop_15m_below and breakout_stop_15m_below (~1.5-2.5% below breakout). If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. Keep existing NO_TRADE_EVENT_HOLD until catalyst/funding hold resolves. Keep daily_brief < 600 chars."
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
     for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
@@ -112,5 +122,5 @@ if __name__ == "__main__":
     mdata = gather_market_context(list(pb["positions"].keys()))
     ai_res = call_gemini_strategist(pb, mdata, now_cph)
     save_playbook(merge_with_guardrails(pb, ai_res))
-    srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for v in mdata.values()}))
+    srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
     send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | FX {pb['account']['usd_dkk_rate']} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
