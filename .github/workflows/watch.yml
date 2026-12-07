@@ -2,8 +2,9 @@ name: 15m Swing Watcher
 
 on:
   schedule:
-    # Runs every 15 minutes during US regular market hours (14:00-21:45 UTC = 15:00-22:45 CET) Mon-Fri
-    - cron: '*/15 14-22 * * 1-5'
+    - cron: '1,16,31,46 14-21 * * 1-5'
+    - cron: '3,18,33,48 14-21 * * 1-5'
+    - cron: '6,21,36,51 14-21 * * 1-5'
   workflow_dispatch:
     inputs:
       test_ntfy:
