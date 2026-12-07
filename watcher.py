@@ -36,6 +36,25 @@ def get_bar_yf(ticker):
     return None
 def get_last_completed_15m_bar(ticker):
     return get_bar_td(ticker) or get_bar_yf(ticker)
+def maybe_send_eod_recap(pb, now_cph):
+    today_s = now_cph.strftime("%Y-%m-%d")
+    if now_cph.weekday() >= 5 or not (1325 <= now_cph.hour * 60 + now_cph.minute <= 1355): return False
+    if pb["account"].get("last_eod_date") == today_s: return False
+    lines = []
+    for sym, pos in pb["positions"].items():
+        try:
+            h = yf.Ticker(sym).history(period="2d")
+            if len(h) >= 2:
+                prev_c, last_c = float(h["Close"].iloc[-2]), float(h["Close"].iloc[-1])
+                chg = ((last_c - prev_c) / prev_c) * 100
+                st_txt = f"held {pos['shares_held']:.4f} sh (stop ${pos.get('stop_15m_below')})" if float(pos["shares_held"]) > 0 else pos["mode"]
+                lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {st_txt}")
+        except Exception: pass
+    if lines:
+        send_ntfy(pb["ntfy"]["topic"], f"US Closing Bell ({today_s})", "\n".join(lines), priority="low", tags="checkered_flag")
+        pb["account"]["last_eod_date"] = today_s
+        return True
+    return False
 def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     now_cph = datetime.now(CPH_TZ)
     if now_cph.weekday() >= 5 or not (930 <= now_cph.hour * 60 + now_cph.minute <= 1330): return False
@@ -53,7 +72,6 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     elif mode == "ACTIVE_WATCH":
         if now_cph.hour * 60 + now_cph.minute < 960: return False
         d_min, d_max, d_conf, bo_conf = pos.get("dip_zone_min"), pos.get("dip_zone_max"), pos.get("dip_confirm_15m_close_above"), pos.get("breakout_15m_close_above")
-        # Falling-knife guardrail: skip dip entry if bar crashed >2.5% below dip_zone_min
         if d_min and d_max and d_conf and low_p >= (d_min * 0.975):
             if d_min <= low_p <= d_max and close_p >= d_conf:
                 usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
@@ -68,12 +86,16 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             body = f"[{src}] 15m close ${close_p:.2f} (>= ${bo_conf:.2f}).\nPluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\nAI Breakout Stop: 15m close <= ${bo_stop:.2f}"
             tags = "rocket"
     elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
-        stop_p, target_p, bo_conf, held = pos.get("stop_15m_below"), pos.get("profit_target"), pos.get("breakout_15m_close_above"), float(pos["shares_held"])
+        stop_p, target_p, bo_conf, held, gav = pos.get("stop_15m_below"), pos.get("profit_target"), pos.get("breakout_15m_close_above"), float(pos["shares_held"]), float(pos["blended_gav"])
+        be_stop = round(gav * 1.001, 2)
         if stop_p and close_p <= stop_p:
-            title, body, priority, tags = f"SELL ALL {ticker} (Stop Triggered)", f"[{src}] 15m close ${close_p:.2f} (<= ${stop_p:.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${pos['blended_gav']:.2f}).", "urgent", "rotating_light"
+            title, body, priority, tags = f"SELL ALL {ticker} (Stop Triggered)", f"[{src}] 15m close ${close_p:.2f} (<= ${stop_p:.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f}).", "urgent", "rotating_light"
         elif target_p and close_p >= target_p:
             t_sh = round(held * 0.5, 4)
-            title, body, tags = f"Profit Target Hit: {ticker} (${close_p:.2f})", f"[{src}] 15m close >= ${target_p:.2f}.\nPluto Option: Trim 50% (~${round(t_sh * close_p, 2):.2f} / {t_sh:.4f} sh) above ${pos['blended_gav']:.2f} GAV.", "moneybag"
+            title, body, tags = f"Profit Target Hit: {ticker} (${close_p:.2f})", f"[{src}] 15m close >= ${target_p:.2f}.\nPluto Option: Trim 50% (~${round(t_sh * close_p, 2):.2f} / {t_sh:.4f} sh) above ${gav:.2f} GAV.", "moneybag"
+        elif gav > 0 and close_p >= round(gav * 1.03, 2) and (not stop_p or float(stop_p) < be_stop):
+            pos["stop_15m_below"] = be_stop
+            title, body, priority, tags = f"Breakeven Stop Locked: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+3% above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven: ${be_stop:.2f}.", "default", "shield"
         elif int(pos["tranches_filled"]) == 1 and bo_conf and close_p >= bo_conf:
             usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
             bo_stop = pos.get("breakout_stop_15m_below")
@@ -87,9 +109,11 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         return True
     return False
 if __name__ == "__main__":
-    pb = load_playbook()
+    pb, now_cph = load_playbook(), datetime.now(CPH_TZ)
     if "--test" in sys.argv:
         s = get_last_completed_15m_bar("NVDA")
-        send_ntfy(pb["ntfy"]["topic"], "Pluto Co-Pilot Feed Verified!", f"Active 15m feed: {s['source'] + ' ($' + str(s['close']) + ')' if s else 'No feed'} + gap filter active.", priority="high", tags="white_check_mark")
+        send_ntfy(pb["ntfy"]["topic"], "Pluto Co-Pilot Feed Verified!", f"Active 15m feed: {s['source'] + ' ($' + str(s['close']) + ')' if s else 'No feed'} + +3% breakeven lock + 22:15 recap.", priority="high", tags="white_check_mark")
         sys.exit(0)
-    if any([evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"]) for sym, pos_data in pb["positions"].items()]): save_playbook(pb)
+    c1 = any([evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"]) for sym, pos_data in pb["positions"].items()])
+    c2 = maybe_send_eod_recap(pb, now_cph)
+    if c1 or c2: save_playbook(pb)
