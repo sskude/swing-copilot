@@ -18,7 +18,7 @@ def est_fee(order_usd, acct):
     if used + odkk <= cap: return 0.0
     return round((max(0.0, (used + odkk) - max(cap, used)) * float(acct.get("over_cap_fee_pct", 0.0003))) / fx, 4)
 def sync_budgets(pb):
-    acct = pb["account"]
+    acct = pb["account"]; pb.setdefault("trade_history", [])
     cm = datetime.now(CPH_TZ).strftime("%Y-%m")
     if acct.get("volume_month") != cm: acct["volume_month"], acct["monthly_volume_dkk"] = cm, 0.0
     acct.setdefault("monthly_free_cap_dkk", 20000.0); acct.setdefault("over_cap_fee_pct", 0.0003); acct.setdefault("usd_dkk_rate", 6.95); acct["whole_shares_only"] = False
@@ -34,7 +34,7 @@ try: pb, file_sha = load_pb()
 except Exception as e: st.error(f"Load error: {e}"); st.stop()
 sync_budgets(pb); acct = pb["account"]
 cash_bal, total_eq, tr_cap, vol_dkk, cap_dkk, fx = acct["cash_usd"], acct["total_budget_usd"], acct["tranche_budget_usd"], acct["monthly_volume_dkk"], acct["monthly_free_cap_dkk"], acct["usd_dkk_rate"]
-st.caption(f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | Next Tranche: ${tr_cap:.2f} | Free Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK")
+st.caption(f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | Tranche: ${tr_cap:.2f} | Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK (FX {fx})")
 for ticker, pos in pb["positions"].items():
     st.divider(); st.subheader(f"{ticker} — `{pos['mode']}`"); st.caption(pos.get("reason", ""))
     c1, c2, c3 = st.columns(3)
@@ -66,16 +66,18 @@ for ticker, pos in pb["positions"].items():
                         sync_budgets(pb); save_pb(pb, file_sha, f"BUY {b_sh:.4f} {ticker}"); st.rerun()
             if col_s:
                 with col_s:
-                    held = float(pos["shares_held"])
-                    d_ex = float(pos.get("profit_target") or pos.get("blended_gav") or d_px)
+                    held = float(pos["shares_held"]); gav = float(pos["blended_gav"])
+                    d_ex = float(pos.get("profit_target") or gav or d_px)
                     s_sh = st.number_input("Sell Shares", 0.0001, held, held, step=0.01, format="%.4f", key=f"ss_{ticker}")
                     s_px = st.number_input("Exit Price ($)", 0.01, value=d_ex, step=0.05, key=f"sp_{ticker}")
                     if st.button(f"Save SELL ({ticker})", use_container_width=True):
-                        sold = min(s_sh, held); gross = sold * s_px; rem = round(held - sold, 6)
-                        pos["shares_held"], pos["last_alert_bar"] = rem, ""
+                        sold = min(s_sh, held); gross = sold * s_px; fee = est_fee(gross, acct); net_out = gross - fee
+                        pnl_usd = round(net_out - (sold * gav), 2); pnl_dkk = round(pnl_usd * fx, 2)
+                        pb["trade_history"].insert(0, {"date": datetime.now(CPH_TZ).strftime("%Y-%m-%d"), "ticker": ticker, "shares": round(sold, 4), "gav": gav, "exit": s_px, "pnl_usd": pnl_usd, "pnl_dkk": pnl_dkk})
+                        rem = round(held - sold, 6); pos["shares_held"], pos["last_alert_bar"] = rem, ""
                         if rem <= 0.0001: pos["shares_held"], pos["blended_gav"], pos["tranches_filled"], pos["mode"] = 0.0, 0.0, 0, "ACTIVE_WATCH"
-                        acct["cash_usd"], acct["monthly_volume_dkk"] = round(acct["cash_usd"] + gross - est_fee(gross, acct), 2), round(acct["monthly_volume_dkk"] + (gross * fx), 2)
-                        sync_budgets(pb); save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker}"); st.rerun()
+                        acct["cash_usd"], acct["monthly_volume_dkk"] = round(acct["cash_usd"] + net_out, 2), round(acct["monthly_volume_dkk"] + (gross * fx), 2)
+                        sync_budgets(pb); save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker} ({pnl_usd:+.2f})"); st.rerun()
 st.divider(); st.subheader("Manage Watchlist & Cash")
 c_add, c_del = st.columns(2)
 with c_add:
@@ -95,6 +97,13 @@ with st.expander("Adjust Cash & Monthly DKK Volume"):
     nv = st.number_input("Used Monthly Volume (DKK)", 0.0, value=float(vol_dkk), step=100.0)
     if st.button("Update Account", use_container_width=True):
         acct["cash_usd"], acct["monthly_volume_dkk"] = round(nc, 2), round(nv, 2); sync_budgets(pb); save_pb(pb, file_sha, "Update cash/volume"); st.rerun()
+hist = pb.get("trade_history", [])
+with st.expander(f"Closed Trades & Realized P&L ({len(hist)})"):
+    if not hist: st.caption("No closed trades logged yet.")
+    else:
+        tot_u = round(sum(x["pnl_usd"] for x in hist), 2); tot_d = round(sum(x["pnl_dkk"] for x in hist), 2)
+        st.write(f"**Cumulative Realized P&L:** `${tot_u:+.2f}` (`{tot_d:+.2f} DKK`)")
+        for x in hist[:15]: st.caption(f"{x['date']} | **{x['ticker']}** ({x['shares']} sh @ ${x['gav']} -> ${x['exit']}): **${x['pnl_usd']:+.2f}** ({x['pnl_dkk']:+.2f} DKK)")
 st.divider(); st.subheader("Paste Sync Block")
 stxt = st.text_area("Paste JSON:", height=120)
 if st.button("Apply Sync Block", use_container_width=True):
