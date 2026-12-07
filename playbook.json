@@ -36,7 +36,8 @@
       "breakout_15m_close_above": null,
       "stop_15m_below": null,
       "profit_target": null,
-      "last_alert_bar": ""
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null
     },
     "HOOD": {
       "mode": "NO_TRADE_EVENT_HOLD",
@@ -55,7 +56,8 @@
       "breakout_15m_close_above": 73.5,
       "stop_15m_below": 66.4,
       "profit_target": null,
-      "last_alert_bar": ""
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": 72.1
     }
   }
 }
