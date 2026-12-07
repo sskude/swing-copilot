@@ -2,9 +2,8 @@ name: 15m Swing Watcher
 
 on:
   schedule:
-    - cron: '1,16,31,46 14-21 * * 1-5'
-    - cron: '3,18,33,48 14-21 * * 1-5'
-    - cron: '6,21,36,51 14-21 * * 1-5'
+    - cron: '1,16,31,46 13-21 * * 1-5'
+    - cron: '6,21,36,51 13-21 * * 1-5'
   workflow_dispatch:
     inputs:
       test_ntfy:
