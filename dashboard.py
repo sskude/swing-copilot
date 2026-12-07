@@ -121,6 +121,6 @@ with st.expander(f"Closed Trades & Realized P&L ({len(hist)})"):
 for x in hist[:15]: st.caption(f"{x['date']} | {x['ticker']} ({x['shares']} sh @ ${x['gav']} -> ${x['exit']}): ${x['pnl_usd']:+.2f} ({x['pnl_dkk']:+.2f} DKK)")
 st.divider(); st.subheader("Paste Sync Block")
 stxt = st.text_area("Paste JSON:", height=120)
-    if st.button("Apply Sync Block", use_container_width=True):
+if st.button("Apply Sync Block", use_container_width=True):
 try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
 except Exception as e: st.error(f"Invalid JSON: {e}")
