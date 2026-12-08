@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0.0,
     "monthly_free_cap_dkk": 20000.0,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.8728,
+    "usd_dkk_rate": 6.8858,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 0.0,
     "total_budget_usd": 2742.7,
@@ -42,32 +42,43 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Active watch \u2014 awaiting 15m setup (AI refreshes levels at 15:05 CET)",
+      "reason": "Active watch for conservative dip and breakout setups under volatile macro conditions.",
       "tranche_budget": 457.12,
       "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
       "watch_zones": [
-        67.2,
-        73.5
+        66.0,
+        72.0
       ],
-      "dip_zone_min": 67.0,
+      "dip_zone_min": 66.0,
       "dip_zone_max": 68.0,
-      "dip_confirm_15m_close_above": 67.2,
-      "breakout_15m_close_above": 73.5,
-      "stop_15m_below": 66.4,
+      "dip_confirm_15m_close_above": 67.5,
+      "breakout_15m_close_above": 72.0,
+      "stop_15m_below": 64.8,
       "profit_target": null,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 72.1
+      "breakout_stop_15m_below": 70.2
     },
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
-      "reason": "AI sets levels & stops at 15:05 CET",
+      "reason": "Monitoring momentum near support following recent cybersecurity gains amid high VIX.",
       "last_alert_bar": "",
-      "tranche_budget": 457.12
+      "tranche_budget": 457.12,
+      "stop_15m_below": 436.0,
+      "watch_zones": [
+        445.0,
+        465.0
+      ],
+      "dip_zone_min": 445.0,
+      "dip_zone_max": 452.0,
+      "dip_confirm_15m_close_above": 453.5,
+      "breakout_15m_close_above": 474.0,
+      "breakout_stop_15m_below": 464.0,
+      "profit_target": null
     }
   },
   "trade_history": []
