@@ -41,7 +41,7 @@ try: pb, file_sha = load_pb()
 except Exception as e: st.error(f"Load error: {e}"); st.stop()
 sync_budgets(pb); acct = pb["account"]
 cash_bal, total_eq, tr_cap, vol_dkk, cap_dkk, fx = acct["cash_usd"], acct["total_budget_usd"], acct["tranche_budget_usd"], acct["monthly_volume_dkk"], acct["monthly_free_cap_dkk"], acct["usd_dkk_rate"]
-st.caption(f"Equity: ${total_eq:.2f} | Cash: ${cash_bal:.2f} | Tranche: ${tr_cap:.2f} | Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK (FX {fx})")
+st.caption(f"Equity: ${total_eq:.2f} ({total_eq * fx:,.0f} DKK) | Cash: ${cash_bal:.2f} ({cash_bal * fx:,.0f} DKK) | Tranche: ${tr_cap:.2f} ({tr_cap * fx:,.0f} DKK) | Vol: {vol_dkk:,.0f}/{cap_dkk:,.0f} DKK (FX {fx})")
 for ticker, pos in pb["positions"].items():
     st.divider(); lpx = get_live_px(ticker); px_tag = f" (${lpx:.2f})" if lpx else ""
     st.subheader(f"{ticker}{px_tag} — `{pos['mode']}`"); st.caption(pos.get("reason", ""))
