@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 0.0,
     "total_budget_usd": 2742.7,
     "cash_usd": 2742.7,
-    "per_stock_budget_usd": 1371.35,
-    "tranche_budget_usd": 685.67,
+    "per_stock_budget_usd": 914.23,
+    "tranche_budget_usd": 457.12,
     "max_tranches": 2,
     "last_brief_date": "2026-12-08"
   },
@@ -23,7 +23,7 @@
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026 and funding transfer in transit.",
-      "tranche_budget": 685.67,
+      "tranche_budget": 457.12,
       "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
@@ -43,7 +43,7 @@
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Active watch \u2014 awaiting 15m setup (AI refreshes levels at 15:05 CET)",
-      "tranche_budget": 685.67,
+      "tranche_budget": 457.12,
       "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
@@ -59,6 +59,15 @@
       "profit_target": null,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 72.1
+    },
+    "PANW": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0.0,
+      "blended_gav": 0.0,
+      "tranches_filled": 0,
+      "reason": "AI sets levels & stops at 15:05 CET",
+      "last_alert_bar": "",
+      "tranche_budget": 457.12
     }
   },
   "trade_history": []
