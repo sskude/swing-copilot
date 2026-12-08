@@ -37,7 +37,7 @@
       "breakout_15m_close_above": 142.0,
       "stop_15m_below": 122.0,
       "profit_target": null,
-      "last_alert_bar": "",
+      "last_alert_bar": "2026-12-08 12:15:00",
       "breakout_stop_15m_below": 139.0
     },
     "HOOD": {
@@ -66,7 +66,7 @@
       "blended_gav": 475.532,
       "tranches_filled": 1,
       "reason": "Monitoring momentum near support following recent cybersecurity gains amid high VIX.",
-      "last_alert_bar": "",
+      "last_alert_bar": "2026-12-08 12:15:00",
       "tranche_budget": 455.57,
       "stop_15m_below": 464.0,
       "watch_zones": [
