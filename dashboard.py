@@ -94,49 +94,48 @@ for ticker, pos in pb["positions"].items():
                         acct["cash_usd"], acct["monthly_volume_dkk"] = round(acct["cash_usd"] + net_out, 2), round(acct["monthly_volume_dkk"] + (gross * fx), 2)
                         sync_budgets(pb); save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker} ({pnl_usd:+.2f})"); st.rerun()
 st.divider()
-st.subheader("Manage Watchlist, Status & Cash")
+with st.expander("⚙️ Manage Cash, Status & Watchlist", expanded=False):
+    tab_status, tab_cash, tab_wl = st.tabs(["Status", "Cash (DKK)", "Watchlist"])
 
-c_cash1, c_cash2 = st.columns(2)
-with c_cash1:
-    new_dkk = st.number_input("Total Cash on Pluto (DKK)", 0.0, value=round(cash_bal * fx, 2), step=500.0)
-    if st.button("Update Cash from DKK", use_container_width=True):
-        acct["cash_usd"] = round(new_dkk / fx, 2)
-        sync_budgets(pb)
-        save_pb(pb, file_sha, f"Update cash to {new_dkk:.0f} DKK")
-        st.rerun()
+    with tab_status:
+        t_list = list(pb["positions"].keys())
+        if t_list:
+            sel_t = st.selectbox("Select Ticker", t_list, key="st_sel")
+            cur_m = pb["positions"][sel_t]["mode"]
+            modes = ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"]
+            new_m = st.selectbox("Mode", modes, index=modes.index(cur_m) if cur_m in modes else 0, key="st_mode")
+            if st.button("Update Status", use_container_width=True):
+                pb["positions"][sel_t]["mode"] = new_m
+                if new_m == "ACTIVE_WATCH":
+                    pb["positions"][sel_t]["reason"] = "Active watch — awaiting 15m setup (AI refreshes levels at 15:05 CET)"
+                elif new_m == "NO_TRADE_EVENT_HOLD":
+                    pb["positions"][sel_t]["reason"] = "Paused manually (NO_TRADE_EVENT_HOLD)"
+                save_pb(pb, file_sha, f"Set {sel_t} to {new_m}")
+                st.rerun()
 
-with c_cash2:
-    t_list = list(pb["positions"].keys())
-    if t_list:
-        sel_t = st.selectbox("Toggle Mode for Ticker", t_list)
-        cur_m = pb["positions"][sel_t]["mode"]
-        new_m = st.selectbox("New Mode", ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"], index=["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"].index(cur_m) if cur_m in ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"] else 0)
-        if st.button("Save Ticker Mode", use_container_width=True):
-            pb["positions"][sel_t]["mode"] = new_m
-            if new_m == "ACTIVE_WATCH":
-                pb["positions"][sel_t]["reason"] = "Active watch — awaiting 15m setup (AI refreshes levels at 15:05 CET)"
-            elif new_m == "NO_TRADE_EVENT_HOLD":
-                pb["positions"][sel_t]["reason"] = "Paused manually (NO_TRADE_EVENT_HOLD)"
-            save_pb(pb, file_sha, f"Set {sel_t} to {new_m}")
-            st.rerun()
-
-c_add, c_del = st.columns(2)
-with c_add:
-    nt = st.text_input("Add Ticker", "").strip().upper()
-    nn = st.text_input("Note", "AI sets levels & stops at 15:10 CET")
-    sh = st.checkbox("Start in NO_TRADE_EVENT_HOLD", value=False)
-    if st.button("Add Ticker", use_container_width=True) and nt:
-        if nt not in pb["positions"]:
-            pb["positions"][nt] = {"mode": "NO_TRADE_EVENT_HOLD" if sh else "ACTIVE_WATCH", "shares_held": 0.0, "blended_gav": 0.0, "tranches_filled": 0, "reason": nn, "last_alert_bar": ""}
+    with tab_cash:
+        new_dkk = st.number_input("Total Cash on Pluto (DKK)", 0.0, value=round(cash_bal * fx, 2), step=500.0)
+        st.caption(f"Equals **${new_dkk / fx:,.2f} USD** at FX `{fx}`")
+        if st.button("Save Cash Balance", use_container_width=True):
+            acct["cash_usd"] = round(new_dkk / fx, 2)
             sync_budgets(pb)
-            save_pb(pb, file_sha, f"Add {nt}")
+            save_pb(pb, file_sha, f"Update cash to {new_dkk:.0f} DKK")
             st.rerun()
 
-with c_del:
-    if pb["positions"]:
-        dt = st.selectbox("Remove Ticker", list(pb["positions"].keys()))
-        if st.button("Remove Ticker", use_container_width=True):
-            del pb["positions"][dt]
-            sync_budgets(pb)
-            save_pb(pb, file_sha, f"Remove {dt}")
-            st.rerun()
+    with tab_wl:
+        nt = st.text_input("Add Ticker", "", placeholder="e.g. AAPL").strip().upper()
+        sh = st.checkbox("Start in NO_TRADE_EVENT_HOLD", value=False)
+        if st.button("Add to Watchlist", use_container_width=True) and nt:
+            if nt not in pb["positions"]:
+                pb["positions"][nt] = {"mode": "NO_TRADE_EVENT_HOLD" if sh else "ACTIVE_WATCH", "shares_held": 0.0, "blended_gav": 0.0, "tranches_filled": 0, "reason": "AI sets levels & stops at 15:05 CET", "last_alert_bar": ""}
+                sync_budgets(pb)
+                save_pb(pb, file_sha, f"Add {nt}")
+                st.rerun()
+        if pb["positions"]:
+            st.markdown("---")
+            dt = st.selectbox("Remove Ticker", list(pb["positions"].keys()), key="wl_del")
+            if st.button("Remove Ticker", use_container_width=True):
+                del pb["positions"][dt]
+                sync_budgets(pb)
+                save_pb(pb, file_sha, f"Remove {dt}")
+                st.rerun()
