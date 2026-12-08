@@ -113,6 +113,10 @@ with c_cash2:
         new_m = st.selectbox("New Mode", ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"], index=["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"].index(cur_m) if cur_m in ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"] else 0)
         if st.button("Save Ticker Mode", use_container_width=True):
             pb["positions"][sel_t]["mode"] = new_m
+            if new_m == "ACTIVE_WATCH":
+                pb["positions"][sel_t]["reason"] = "Active watch — awaiting 15m setup (AI refreshes levels at 15:05 CET)"
+            elif new_m == "NO_TRADE_EVENT_HOLD":
+                pb["positions"][sel_t]["reason"] = "Paused manually (NO_TRADE_EVENT_HOLD)"
             save_pb(pb, file_sha, f"Set {sel_t} to {new_m}")
             st.rerun()
 
