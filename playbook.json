@@ -14,7 +14,8 @@
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
-    "last_brief_date": "2026-12-08"
+    "last_brief_date": "2026-12-08",
+    "last_eod_date": "2026-12-08"
   },
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
