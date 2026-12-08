@@ -42,7 +42,7 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Funding transfer in transit to Pluto.markets. Maintaining hold until funds are settled.",
+      "reason": "Active watch \u2014 awaiting 15m setup (AI refreshes levels at 15:05 CET)",
       "tranche_budget": 685.67,
       "shares_held": 0.0,
       "blended_gav": 0.0,
