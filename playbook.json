@@ -8,11 +8,11 @@
     "over_cap_fee_pct": 0.0003,
     "usd_dkk_rate": 6.8892,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 3148.56,
+    "monthly_volume_dkk": 6296.56,
     "total_budget_usd": 2736.25,
-    "cash_usd": 2279.22,
+    "cash_usd": 1822.27,
     "per_stock_budget_usd": 912.08,
-    "tranche_budget_usd": 455.84,
+    "tranche_budget_usd": 455.57,
     "max_tranches": 2,
     "last_brief_date": "2026-12-08"
   },
@@ -23,7 +23,7 @@
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026 and funding transfer in transit.",
-      "tranche_budget": 455.84,
+      "tranche_budget": 455.57,
       "shares_held": 0.0,
       "blended_gav": 0.0,
       "tranches_filled": 0,
@@ -41,12 +41,12 @@
       "breakout_stop_15m_below": 139.0
     },
     "HOOD": {
-      "mode": "ACTIVE_WATCH",
+      "mode": "HOLD_PROTECT",
       "reason": "Active watch for conservative dip and breakout setups under volatile macro conditions.",
-      "tranche_budget": 455.84,
-      "shares_held": 0.0,
-      "blended_gav": 0.0,
-      "tranches_filled": 0,
+      "tranche_budget": 455.57,
+      "shares_held": 6.7208,
+      "blended_gav": 67.9904,
+      "tranches_filled": 1,
       "watch_zones": [
         66.0,
         72.0
@@ -67,7 +67,7 @@
       "tranches_filled": 1,
       "reason": "Monitoring momentum near support following recent cybersecurity gains amid high VIX.",
       "last_alert_bar": "",
-      "tranche_budget": 455.84,
+      "tranche_budget": 455.57,
       "stop_15m_below": 464.0,
       "watch_zones": [
         445.0,
