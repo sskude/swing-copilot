@@ -41,7 +41,7 @@
       "breakout_stop_15m_below": 139.0
     },
     "HOOD": {
-      "mode": "NO_TRADE_EVENT_HOLD",
+      "mode": "ACTIVE_WATCH",
       "reason": "Funding transfer in transit to Pluto.markets. Maintaining hold until funds are settled.",
       "tranche_budget": 685.67,
       "shares_held": 0.0,
