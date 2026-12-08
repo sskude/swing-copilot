@@ -87,7 +87,22 @@ def build_response_schema(tickers):
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
-    sys_rules = f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo ({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor conservative dip zones over breakouts. Set stop_15m_below and breakout_stop_15m_below (~1.5-2.5% below breakout). If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. Keep existing NO_TRADE_EVENT_HOLD until catalyst/funding hold resolves. Keep daily_brief < 600 chars."
+    sys_rules = (
+        f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. "
+        f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
+        f"Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo "
+        f"({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. "
+        f"Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | "
+        f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. "
+        f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor conservative dip zones over breakouts. "
+        f"Set stop_15m_below and breakout_stop_15m_below (~1.5-2.5% below breakout). "
+        f"If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. "
+        f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
+        f"Re-evaluate any existing NO_TRADE_EVENT_HOLD daily against current date ({now_cph.strftime('%Y-%m-%d')}) and recent_headlines: "
+        f"keep NO_TRADE_EVENT_HOLD ONLY if a binary catalyst/deadline (e.g., SEC filing deadline or congressional hearing) is still upcoming within 48h or a new delay headline appears; "
+        f"once the scheduled event date has passed without a new delay headline, automatically lift the hold to ACTIVE_WATCH with fresh dip/breakout levels. "
+        f"Keep daily_brief < 600 chars."
+    )
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
     for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
