@@ -114,12 +114,14 @@ with st.expander("⚙️ Manage Cash, Status & Watchlist", expanded=False):
                 st.rerun()
 
     with tab_cash:
-        new_dkk = st.number_input("Total Cash on Pluto (DKK)", 0.0, value=round(cash_bal * fx, 2), step=500.0)
-        st.caption(f"Equals **${new_dkk / fx:,.2f} USD** at FX `{fx}`")
+        pluto_usd = st.number_input("USD Cash on Pluto ($)", 0.0, value=float(cash_bal), step=50.0)
+        pluto_dkk = st.number_input("DKK Cash on Pluto (kr.)", 0.0, value=0.0, step=500.0)
+        tot_usd = round(pluto_usd + (pluto_dkk / fx), 2)
+        st.caption(f"Combined Cash: **${tot_usd:,.2f} USD** (at FX `{fx}`)")
         if st.button("Save Cash Balance", use_container_width=True):
-            acct["cash_usd"] = round(new_dkk / fx, 2)
+            acct["cash_usd"] = tot_usd
             sync_budgets(pb)
-            save_pb(pb, file_sha, f"Update cash to {new_dkk:.0f} DKK")
+            save_pb(pb, file_sha, f"Sync cash: ${pluto_usd:.2f} + {pluto_dkk:.0f} DKK")
             st.rerun()
 
     with tab_wl:
