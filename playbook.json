@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0.0,
     "monthly_free_cap_dkk": 20000.0,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.8736,
+    "usd_dkk_rate": 6.8728,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 0.0,
     "total_budget_usd": 2690.0,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 1345.0,
     "tranche_budget_usd": 672.5,
     "max_tranches": 2,
-    "last_brief_date": "2026-12-07"
+    "last_brief_date": "2026-12-08"
   },
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
@@ -22,7 +22,7 @@
   "positions": {
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Delayed Q3 Form 10-Q expected by Wed Dec 9, 2026 and funding transfer in transit. Keep on NO_TRADE_EVENT_HOLD.",
+      "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026 and funding transfer in transit.",
       "tranche_budget": 672.5,
       "shares_held": 0.0,
       "blended_gav": 0.0,
@@ -42,7 +42,7 @@
     },
     "HOOD": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Funding transfer in transit to Pluto.markets. Keep on NO_TRADE_EVENT_HOLD until funds settled.",
+      "reason": "Funding transfer in transit to Pluto.markets. Maintaining hold until funds are settled.",
       "tranche_budget": 672.5,
       "shares_held": 0.0,
       "blended_gav": 0.0,
