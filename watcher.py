@@ -65,10 +65,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     mode, topic = pos["mode"], ntfy_cfg.get("topic", "")
     title, body, priority, tags = None, None, "high", "bell"
     if mode == "NO_TRADE_EVENT_HOLD":
-        for wz in pos.get("watch_zones", []):
-            if abs(close_p - wz) / wz <= 0.005:
-                title, body, priority, tags = f"{ticker} Info Ping (${close_p:.2f})", f"[{src}] Near watch zone ${wz:.2f}.\nStatus: NO TRADE ({pos['reason']})", "default", "eyes"
-                break
+        return False
     elif mode == "ACTIVE_WATCH":
         if now_cph.hour * 60 + now_cph.minute < 960: return False
         d_min, d_max, d_conf, bo_conf = pos.get("dip_zone_min"), pos.get("dip_zone_max"), pos.get("dip_confirm_15m_close_above"), pos.get("breakout_15m_close_above")
@@ -96,12 +93,12 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         elif gav > 0 and close_p >= round(gav * 1.03, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
             title, body, priority, tags = f"Breakeven Stop Locked: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+3% above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven: ${be_stop:.2f}.", "default", "shield"
-        elif int(pos["tranches_filled"]) == 1 and bo_conf and close_p >= bo_conf:
+        elif int(pos["tranches_filled"]) == 1 and bo_conf and close_p >= bo_conf and (gav <= 0 or close_p >= round(gav * 1.015, 2)):
             usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
             bo_stop = pos.get("breakout_stop_15m_below")
             if bo_stop and (not stop_p or float(bo_stop) > float(stop_p)): pos["stop_15m_below"] = bo_stop
             title = f"Deploy {ticker} Tranche 2"
-            body = f"[{src}] 15m close ${close_p:.2f} (>= ${bo_conf:.2f}).\nPluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\nUpdated AI Stop: 15m close <= ${pos.get('stop_15m_below'):.2f}"
+            body = f"[{src}] 15m close ${close_p:.2f} (>= ${bo_conf:.2f} & +1.5% above GAV).\nPluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\nUpdated AI Stop: 15m close <= ${pos.get('stop_15m_below'):.2f}"
             tags = "chart_with_upwards_trend"
     if title and body:
         send_ntfy(topic, title, body, priority=priority, tags=tags)
