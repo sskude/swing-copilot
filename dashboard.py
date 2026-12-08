@@ -95,7 +95,7 @@ for ticker, pos in pb["positions"].items():
                         sync_budgets(pb); save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker} ({pnl_usd:+.2f})"); st.rerun()
 st.divider()
 with st.expander("⚙️ Manage Cash, Status & Watchlist", expanded=False):
-    tab_status, tab_cash, tab_wl = st.tabs(["Status", "Cash (DKK)", "Watchlist"])
+    tab_status, tab_cash, tab_wl = st.tabs(["Status", "Cash", "Watchlist"])
 
     with tab_status:
         t_list = list(pb["positions"].keys())
