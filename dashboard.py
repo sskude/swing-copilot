@@ -93,34 +93,46 @@ for ticker, pos in pb["positions"].items():
                         if rem <= 0.0001: pos["shares_held"], pos["blended_gav"], pos["tranches_filled"], pos["mode"] = 0.0, 0.0, 0, "ACTIVE_WATCH"
                         acct["cash_usd"], acct["monthly_volume_dkk"] = round(acct["cash_usd"] + net_out, 2), round(acct["monthly_volume_dkk"] + (gross * fx), 2)
                         sync_budgets(pb); save_pb(pb, file_sha, f"SELL {sold:.4f} {ticker} ({pnl_usd:+.2f})"); st.rerun()
-st.divider(); st.subheader("Manage Watchlist & Cash")
+st.divider()
+st.subheader("Manage Watchlist, Status & Cash")
+
+c_cash1, c_cash2 = st.columns(2)
+with c_cash1:
+    new_dkk = st.number_input("Total Cash on Pluto (DKK)", 0.0, value=round(cash_bal * fx, 2), step=500.0)
+    if st.button("Update Cash from DKK", use_container_width=True):
+        acct["cash_usd"] = round(new_dkk / fx, 2)
+        sync_budgets(pb)
+        save_pb(pb, file_sha, f"Update cash to {new_dkk:.0f} DKK")
+        st.rerun()
+
+with c_cash2:
+    t_list = list(pb["positions"].keys())
+    if t_list:
+        sel_t = st.selectbox("Toggle Mode for Ticker", t_list)
+        cur_m = pb["positions"][sel_t]["mode"]
+        new_m = st.selectbox("New Mode", ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"], index=["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"].index(cur_m) if cur_m in ["ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD", "HOLD_PROTECT"] else 0)
+        if st.button("Save Ticker Mode", use_container_width=True):
+            pb["positions"][sel_t]["mode"] = new_m
+            save_pb(pb, file_sha, f"Set {sel_t} to {new_m}")
+            st.rerun()
+
 c_add, c_del = st.columns(2)
 with c_add:
     nt = st.text_input("Add Ticker", "").strip().upper()
     nn = st.text_input("Note", "AI sets levels & stops at 15:10 CET")
-    sh = st.checkbox("Start in NO_TRADE_EVENT_HOLD")
-    if st.button("Add Ticker", use_container_width=True) and nt and nt not in pb["positions"]:
-        pb["positions"][nt] = {"mode": "NO_TRADE_EVENT_HOLD" if sh else "ACTIVE_WATCH", "reason": nn, "tranche_budget": tr_cap, "shares_held": 0.0, "blended_gav": 0.0, "tranches_filled": 0, "watch_zones": [], "dip_zone_min": None, "dip_zone_max": None, "dip_confirm_15m_close_above": None, "breakout_15m_close_above": None, "stop_15m_below": None, "breakout_stop_15m_below": None, "profit_target": None, "last_alert_bar": ""}
-        sync_budgets(pb); save_pb(pb, file_sha, f"Add {nt}"); st.rerun()
+    sh = st.checkbox("Start in NO_TRADE_EVENT_HOLD", value=False)
+    if st.button("Add Ticker", use_container_width=True) and nt:
+        if nt not in pb["positions"]:
+            pb["positions"][nt] = {"mode": "NO_TRADE_EVENT_HOLD" if sh else "ACTIVE_WATCH", "shares_held": 0.0, "blended_gav": 0.0, "tranches_filled": 0, "reason": nn, "last_alert_bar": ""}
+            sync_budgets(pb)
+            save_pb(pb, file_sha, f"Add {nt}")
+            st.rerun()
+
 with c_del:
-    rem_list = [t for t, p in pb["positions"].items() if float(p["shares_held"]) == 0]
-    if rem_list:
-        dt = st.selectbox("Remove Ticker", rem_list)
-        if st.button("Remove Ticker", use_container_width=True): del pb["positions"][dt]; sync_budgets(pb); save_pb(pb, file_sha, f"Remove {dt}"); st.rerun()
-with st.expander("Adjust Cash & Monthly DKK Volume"):
-    nc = st.number_input("Pluto USD Cash Balance ($)", 0.0, value=float(cash_bal), step=10.0)
-    nv = st.number_input("Used Monthly Volume (DKK)", 0.0, value=float(vol_dkk), step=100.0)
-    if st.button("Update Account", use_container_width=True):
-        acct["cash_usd"], acct["monthly_volume_dkk"] = round(nc, 2), round(nv, 2); sync_budgets(pb); save_pb(pb, file_sha, "Update cash/volume"); st.rerun()
-hist = pb.get("trade_history", [])
-with st.expander(f"Closed Trades & Realized P&L ({len(hist)})"):
-    if not hist: st.caption("No closed trades logged yet.")
-    else:
-        tot_u = round(sum(x["pnl_usd"] for x in hist), 2); tot_d = round(sum(x["pnl_dkk"] for x in hist), 2)
-        st.write(f"**Cumulative Realized P&L:** `${tot_u:+.2f}` (`{tot_d:+.2f} DKK`)")
-        for x in hist[:15]: st.caption(f"{x['date']} | {x['ticker']} ({x['shares']} sh @ ${x['gav']} -> ${x['exit']}): ${x['pnl_usd']:+.2f} ({x['pnl_dkk']:+.2f} DKK)")
-st.divider(); st.subheader("Paste Sync Block")
-stxt = st.text_area("Paste JSON:", height=120)
-if st.button("Apply Sync Block", use_container_width=True):
-    try: upd = json.loads(stxt); sync_budgets(upd); save_pb(upd, file_sha, "Sync block"); st.rerun()
-    except Exception as e: st.error(f"Invalid JSON: {e}")
+    if pb["positions"]:
+        dt = st.selectbox("Remove Ticker", list(pb["positions"].keys()))
+        if st.button("Remove Ticker", use_container_width=True):
+            del pb["positions"][dt]
+            sync_budgets(pb)
+            save_pb(pb, file_sha, f"Remove {dt}")
+            st.rerun()
