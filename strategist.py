@@ -106,7 +106,7 @@ def call_gemini_strategist(pb, market_data, now_cph):
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
     for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
-        r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=30)
+        r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=90)
         resp = r
         if r.status_code == 200: break
     resp.raise_for_status()
