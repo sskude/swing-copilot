@@ -56,9 +56,9 @@
       "dip_zone_max": 68.0,
       "dip_confirm_15m_close_above": 68.5,
       "breakout_15m_close_above": 72.5,
-      "stop_15m_below": 64.8,
+      "stop_15m_below": 68.06,
       "profit_target": null,
-      "last_alert_bar": "",
+      "last_alert_bar": "2026-12-09 09:30:00",
       "breakout_stop_15m_below": 70.8
     },
     "PANW": {
@@ -67,7 +67,7 @@
       "blended_gav": 475.532,
       "tranches_filled": 1,
       "reason": "Holding 1 tranche from $475.53. Protecting position while stock trades near $461.47 support zone.",
-      "last_alert_bar": "",
+      "last_alert_bar": "2026-12-09 09:30:00",
       "tranche_budget": 455.57,
       "stop_15m_below": 464.0,
       "watch_zones": [
