@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0.0,
     "monthly_free_cap_dkk": 20000.0,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.8892,
+    "usd_dkk_rate": 6.8686,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 6296.56,
     "total_budget_usd": 2736.25,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
-    "last_brief_date": "2026-12-08",
+    "last_brief_date": "2026-12-09",
     "last_eod_date": "2026-12-08"
   },
   "ntfy": {
@@ -23,7 +23,7 @@
   "positions": {
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026 and funding transfer in transit.",
+      "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026. Maintaining hold until filing confirmation.",
       "tranche_budget": 455.57,
       "shares_held": 0.0,
       "blended_gav": 0.0,
@@ -33,17 +33,17 @@
         130.0
       ],
       "dip_zone_min": 124.5,
-      "dip_zone_max": 130.0,
-      "dip_confirm_15m_close_above": 126.0,
-      "breakout_15m_close_above": 142.0,
+      "dip_zone_max": 128.5,
+      "dip_confirm_15m_close_above": 129.5,
+      "breakout_15m_close_above": 135.0,
       "stop_15m_below": 122.0,
       "profit_target": null,
-      "last_alert_bar": "2026-12-08 14:45:00",
-      "breakout_stop_15m_below": 139.0
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": 132.5
     },
     "HOOD": {
       "mode": "HOLD_PROTECT",
-      "reason": "Active watch for conservative dip and breakout setups under volatile macro conditions.",
+      "reason": "Holding 1 tranche from $67.99. Price up to $71.68. Monitoring dip and breakout levels with macro caution.",
       "tranche_budget": 455.57,
       "shares_held": 6.7208,
       "blended_gav": 67.9904,
@@ -54,20 +54,20 @@
       ],
       "dip_zone_min": 66.0,
       "dip_zone_max": 68.0,
-      "dip_confirm_15m_close_above": 67.5,
-      "breakout_15m_close_above": 72.0,
+      "dip_confirm_15m_close_above": 68.5,
+      "breakout_15m_close_above": 72.5,
       "stop_15m_below": 64.8,
       "profit_target": null,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 70.2
+      "breakout_stop_15m_below": 70.8
     },
     "PANW": {
       "mode": "HOLD_PROTECT",
       "shares_held": 0.961092,
       "blended_gav": 475.532,
       "tranches_filled": 1,
-      "reason": "Monitoring momentum near support following recent cybersecurity gains amid high VIX.",
-      "last_alert_bar": "2026-12-08 13:15:00",
+      "reason": "Holding 1 tranche from $475.53. Protecting position while stock trades near $461.47 support zone.",
+      "last_alert_bar": "",
       "tranche_budget": 455.57,
       "stop_15m_below": 464.0,
       "watch_zones": [
