@@ -8,7 +8,7 @@
     "over_cap_fee_pct": 0.0003,
     "usd_dkk_rate": 6.8686,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 6296.56,
+    "monthly_volume_dkk": 9369.53,
     "total_budget_usd": 2736.25,
     "cash_usd": 2273.59,
     "per_stock_budget_usd": 912.08,
@@ -43,7 +43,7 @@
     },
     "HOOD": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding 1 tranche from $67.99. Price up to $71.68. Monitoring dip and breakout levels with macro caution.",
+      "reason": "Holding 1 tranche from $67.99. Breakeven stop locked at $68.06. Holding off on Tranche 2 until after 20:30 CET Fed presser.",
       "tranche_budget": 455.57,
       "shares_held": 6.7208,
       "blended_gav": 67.9904,
@@ -57,17 +57,26 @@
       "dip_confirm_15m_close_above": 68.5,
       "breakout_15m_close_above": 72.5,
       "stop_15m_below": 68.06,
-      "profit_target": null,
+      "profit_target": 72.5,
       "last_alert_bar": "2026-12-09 09:30:00",
       "breakout_stop_15m_below": 70.8
     },
     "PANW": {
-      "status": "NO_TRADE_EVENT_HOLD",
-      "shares_held": 0,
+      "mode": "NO_TRADE_EVENT_HOLD",
+      "reason": "Stopped out on 15m close <= $464.00; sold all at $466.23 on Dec 9, 2026.",
+      "tranche_budget": 455.57,
+      "shares_held": 0.0,
       "blended_gav": 0.0,
-      "tranches_used": 0,
-      "stop_15m_below": 0.0,
-      "profit_target": 0.0
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null
     }
   },
   "trade_history": [
