@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swing Copilot</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:12px;max-width:600px;margin:auto}
+.card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select,button{width:100%;padding:9px;margin-top:6px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box}
+button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer}
+h3{margin:0 0 8px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
+</style>
+</head>
+<body>
+<div class="card" id="cfg">
+  <h3>GitHub Setup</h3>
+  <input id="o" placeholder="GitHub Username"><input id="r" value="swing-copilot">
+  <input id="t" type="password" placeholder="Fine-grained PAT (Contents R/W)">
+  <button onclick="saveCfg()">Connect</button>
+</div>
+
+<div id="app" style="display:none">
+  <div class="card">
+    <h3>Account <button style="width:auto;float:right;padding:4px 10px;margin:0" onclick="load()">↻</button></h3>
+    <div id="stats"></div>
+    <div class="row"><input id="cash" type="number" step="0.01" placeholder="Cash USD"><input id="vol" type="number" step="0.01" placeholder="Vol DKK"></div>
+    <button onclick="saveAcc()">Update Cash & Volume</button>
+  </div>
+
+  <div class="card">
+    <h3>Log Trade Fill</h3>
+    <div class="row">
+      <select id="tk"></select>
+      <select id="act"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+      <input id="sh" type="number" step="0.0001" placeholder="Shares">
+      <input id="pr" type="number" step="0.01" placeholder="Price USD">
+    </div>
+    <input id="rsn" placeholder="Reason (optional)">
+    <button style="background:#22c55e" onclick="fill()">Commit Trade</button>
+  </div>
+
+  <div id="pos"></div>
+  <div class="card"><h3>History</h3><div id="hist"></div></div>
+</div>
+
+<script>
+let pb, sha;
+const g = id => document.getElementById(id);
+const c = () => ({ o: localStorage.o||'', r: localStorage.r||'swing-copilot', t: localStorage.t||'' });
+
+function saveCfg(){ localStorage.o=g('o').value.trim(); localStorage.r=g('r').value.trim(); localStorage.t=g('t').value.trim(); load(); }
+
+async function load(){
+  const {o,r,t} = c(); if(!o||!t) return;
+  const res = await fetch(`https://github.com{o}/${r}/contents/playbook.json?t=${Date.now()}`, {headers:{Authorization:`Bearer ${t}`}});
+  if(!res.ok) return alert('GitHub load error: '+res.status);
+  const d = await res.json(); sha = d.sha;
+  pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
+  render();
+}
+
+async function commit(msg){
+  const {o,r,t} = c();
+  const content = btoa(unescape(encodeURIComponent(JSON.stringify(pb,null,2)+'\n')));
+  const res = await fetch(`https://github.com{o}/${r}/contents/playbook.json`, {
+    method:'PUT', headers:{Authorization:`Bearer ${t}`,'Content-Type':'application/json'},
+    body: JSON.stringify({message:msg, content, sha})
+  });
+  if(!res.ok) return alert('Commit failed');
+  sha = (await res.json()).content.sha; render(); alert('Saved!');
+}
+
+function render(){
+  g('cfg').style.display='none'; g('app').style.display='block';
+  const a = pb.account, fx = a.usd_dkk_rate||6.87;
+  g('stats').innerHTML = `<small>Cash: <b>$${a.cash_usd.toFixed(2)}</b> (${Math.round(a.cash_usd*fx)} DKK) | Vol: <b>${a.monthly_volume_dkk.toFixed(0)}</b>/${a.monthly_free_cap_dkk} DKK</small>`;
+  g('cash').value = a.cash_usd; g('vol').value = a.monthly_volume_dkk;
+
+  g('tk').innerHTML = Object.keys(pb.positions).map(k=>`<option>${k}</option>`).join('');
+  g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>`
+    <div class="card">
+      <h3>${k}: ${p.shares_held} sh @ $${(p.blended_gav||0).toFixed(2)} <small>(${p.mode})</small></h3>
+      <div class="row">
+        <select id="m_${k}">${['HOLD_PROTECT','WATCH_DIP_AND_BREAKOUT','NO_TRADE_EVENT_HOLD'].map(m=>`<option ${p.mode===m?'selected':''}>${m}</option>`).join('')}</select>
+        <input id="s_${k}" type="number" step="0.01" value="${p.stop_15m_below??''}" placeholder="Stop">
+        <input id="p_${k}" type="number" step="0.01" value="${p.profit_target??''}" placeholder="Target">
+        <input id="b_${k}" type="number" step="0.01" value="${p.breakout_15m_close_above??''}" placeholder="Breakout">
+      </div>
+      <button onclick="savePos('${k}')">Save ${k}</button>
+    </div>`).join('');
+
+  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x=>`<small>${x.date} <b>${x.ticker}</b> ${x.action} ${x.shares} @ $${x.price} ${x.pnl_usd!=null?`($${x.pnl_usd})`:''}</small><br>`).join('');
+}
+
+function saveAcc(){ pb.account.cash_usd=+g('cash').value; pb.account.monthly_volume_dkk=+g('vol').value; commit('Admin: account'); }
+
+function savePos(k){
+  const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
+  p.mode=g(`m_${k}`).value; p.stop_15m_below=v(`s_${k}`); p.profit_target=v(`p_${k}`); p.breakout_15m_close_above=v(`b_${k}`);
+  commit(`Admin: ${k}`);
+}
+
+function fill(){
+  const k=g('tk').value, act=g('act').value, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
+  if(!sh||!pr) return alert('Enter shares & price');
+  const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10);
+  a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*(a.usd_dkk_rate||6.87)).toFixed(2);
+  if(act==='BUY'){
+    const tot = p.shares_held*p.blended_gav + usd;
+    p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
+    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; a.cash_usd=+(a.cash_usd-usd).toFixed(2);
+    pb.trade_history.push({date:dt,ticker:k,action:'BUY',shares:sh,price:pr,gav:p.blended_gav,reason:rsn});
+  } else {
+    const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
+    p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd=+(a.cash_usd+usd).toFixed(2);
+    if(p.shares_held===0){ p.mode='NO_TRADE_EVENT_HOLD'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; }
+    pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
+  }
+  commit(`Admin: ${act} ${sh} ${k}`);
+}
+window.onload = load;
+</script>
+</body>
+</html>
