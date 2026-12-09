@@ -51,6 +51,7 @@ h3{margin:0 0 8px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 <script>
 let pb, sha, mem = {};
 const g = id => document.getElementById(id);
+const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
 function say(txt, err){ const m=g('msg'); m.style.display='block'; m.style.background=err?'#ef4444':'#22c55e'; m.style.color=err?'#fff':'#052e16'; m.textContent=txt; }
 function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
 function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
@@ -67,29 +68,31 @@ function saveCfg(){
 async function load(){
   const {o,r,t} = c(); if(!t) return;
   try{
-    const res = await fetch(`https://github.com{o}/${r}/contents/playbook.json?t=${Date.now()}`, {headers:{Authorization:`Bearer ${t}`, Accept:'application/vnd.github+json'}});
+    const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
+    const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
     if(!res.ok){
       const err = await res.json().catch(()=>({}));
-      return say(`GitHub Error ${res.status}: ${err.message || 'Check token permissions (Contents: Read & Write) or repo name'}`, true);
+      return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token permissions'), true);
     }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     say('Connected! Loaded playbook.json', false);
     render();
-  }catch(e){ say('Network/Script Error: ' + e.message, true); }
+  }catch(e){ say('Error: ' + e.message, true); }
 }
 
 async function commit(msg){
   const {o,r,t} = c();
   say('Saving to GitHub...', false);
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(pb,null,2)+'\n')));
-  const res = await fetch(`https://github.com{o}/${r}/contents/playbook.json`, {
-    method:'PUT', headers:{Authorization:`Bearer ${t}`,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+  const url = apiBase() + o + '/' + r + '/contents/playbook.json';
+  const res = await fetch(url, {
+    method:'PUT', headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'Content-Type':'application/json'},
     body: JSON.stringify({message:msg, content, sha})
   });
   if(!res.ok){
     const err = await res.json().catch(()=>({}));
-    return say(`Save failed (${res.status}): ${err.message || 'Check Contents: Read & Write permission'}`, true);
+    return say('Save failed (' + res.status + '): ' + (err.message || 'Check Contents R/W permission'), true);
   }
   sha = (await res.json()).content.sha; render(); say('Committed to playbook.json!', false);
 }
@@ -97,9 +100,9 @@ async function commit(msg){
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
   const a = pb.account, fx = a.usd_dkk_rate||6.87;
-  g('stats').innerHTML = `<small>Cash: <b>$${a.cash_usd.toFixed(2)}</b> (${Math.round(a.cash_usd*fx)} DKK) | Vol: <b>${a.monthly_volume_dkk.toFixed(0)}</b>/${a.monthly_free_cap_dkk} DKK</small>`;
+  g('stats').innerHTML = '<small>Cash: <b>$' + a.cash_usd.toFixed(2) + '</b> (' + Math.round(a.cash_usd*fx) + ' DKK) | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
   g('cash').value = a.cash_usd; g('vol').value = a.monthly_volume_dkk;
-  g('tk').innerHTML = Object.keys(pb.positions).map(k=>`<option>${k}</option>`).join('');
+  g('tk').innerHTML = Object.keys(pb.positions).map(k=>'<option>'+k+'</option>').join('');
   g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>`
     <div class="card">
       <h3>${k}: ${p.shares_held} sh @ $${(p.blended_gav||0).toFixed(2)} <small>(${p.mode})</small></h3>
@@ -111,14 +114,14 @@ function render(){
       </div>
       <button type="button" onclick="savePos('${k}')">Save ${k}</button>
     </div>`).join('');
-  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x=>`<small>${x.date} <b>${x.ticker}</b> ${x.action} ${x.shares} @ $${x.price} ${x.pnl_usd!=null?`($${x.pnl_usd})`:''}</small><br>`).join('');
+  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x=>`<small>${x.date} <b>${x.ticker}</b> ${x.action} ${x.shares} @ $${x.price} ${x.pnl_usd!=null?'($'+x.pnl_usd+')':''}</small><br>`).join('');
 }
 
 function saveAcc(){ pb.account.cash_usd=+g('cash').value; pb.account.monthly_volume_dkk=+g('vol').value; commit('Admin: account'); }
 function savePos(k){
   const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
-  p.mode=g(`m_${k}`).value; p.stop_15m_below=v(`s_${k}`); p.profit_target=v(`p_${k}`); p.breakout_15m_close_above=v(`b_${k}`);
-  commit(`Admin: ${k}`);
+  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); p.profit_target=v('p_'+k); p.breakout_15m_close_above=v('b_'+k);
+  commit('Admin: ' + k);
 }
 function fill(){
   const k=g('tk').value, act=g('act').value, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
@@ -136,7 +139,7 @@ function fill(){
     if(p.shares_held===0){ p.mode='NO_TRADE_EVENT_HOLD'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; }
     pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
   }
-  commit(`Admin: ${act} ${sh} ${k}`);
+  commit('Admin: ' + act + ' ' + sh + ' ' + k);
 }
 window.onload = ()=>{ if(getStore('t','')){ g('t').value=getStore('t',''); load(); } };
 </script>
