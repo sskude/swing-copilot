@@ -56,9 +56,9 @@
       "dip_zone_max": 68,
       "dip_confirm_15m_close_above": 68.5,
       "breakout_15m_close_above": 72.5,
-      "stop_15m_below": 68.06,
+      "stop_15m_below": 70.8,
       "profit_target": 78,
-      "last_alert_bar": "2026-12-09 10:30:00",
+      "last_alert_bar": "2026-12-09 13:45:00",
       "breakout_stop_15m_below": 70.8
     },
     "PANW": {
