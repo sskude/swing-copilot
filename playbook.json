@@ -70,5 +70,17 @@
       "profit_target": 0.0
     }
   },
-  "trade_history": []
+  "trade_history": [
+    {
+      "date": "2026-12-09",
+      "ticker": "PANW",
+      "action": "SELL",
+      "shares": 0.9596,
+      "price": 466.23,
+      "gav": 475.53,
+      "pnl_usd": -8.92,
+      "pnl_pct": -1.96,
+      "reason": "Stop triggered (15m close <= $464.00)"
+    }
+  ]
 }
