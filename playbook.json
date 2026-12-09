@@ -10,7 +10,7 @@
     "volume_month": "2026-12",
     "monthly_volume_dkk": 6296.56,
     "total_budget_usd": 2736.25,
-    "cash_usd": 1822.27,
+    "cash_usd": 2273.59,
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
@@ -62,24 +62,12 @@
       "breakout_stop_15m_below": 70.8
     },
     "PANW": {
-      "mode": "HOLD_PROTECT",
-      "shares_held": 0.961092,
-      "blended_gav": 475.532,
-      "tranches_filled": 1,
-      "reason": "Holding 1 tranche from $475.53. Protecting position while stock trades near $461.47 support zone.",
-      "last_alert_bar": "2026-12-09 09:30:00",
-      "tranche_budget": 455.57,
-      "stop_15m_below": 464.0,
-      "watch_zones": [
-        445.0,
-        465.0
-      ],
-      "dip_zone_min": 445.0,
-      "dip_zone_max": 452.0,
-      "dip_confirm_15m_close_above": 453.5,
-      "breakout_15m_close_above": 474.0,
-      "breakout_stop_15m_below": 464.0,
-      "profit_target": null
+      "status": "NO_TRADE_EVENT_HOLD",
+      "shares_held": 0,
+      "blended_gav": 0.0,
+      "tranches_used": 0,
+      "stop_15m_below": 0.0,
+      "profit_target": 0.0
     }
   },
   "trade_history": []
