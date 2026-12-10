@@ -13,6 +13,7 @@ body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:1
 label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
 input,select,button{width:100%;padding:9px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:15px}
 button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer;margin-top:10px}
+.btn-del{width:auto;float:right;padding:3px 8px;margin:0;background:#ef4444;color:#fff;font-size:11px}
 h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 .rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px;line-height:1.35}
 .tot{font-size:0.85rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:7px 10px;border-radius:6px;border:1px solid #334155}
@@ -56,11 +57,19 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
     <button type="button" style="background:#22c55e" onclick="fill()">Commit Trade</button>
   </div>
 
+  <div class="card">
+    <h3>Watchlist</h3>
+    <div class="row">
+      <div class="fld"><label for="new_tk">New Ticker Symbol</label><input id="new_tk" placeholder="e.g. AMD" style="text-transform:uppercase"></div>
+      <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add Ticker</button></div>
+    </div>
+  </div>
+
   <div id="pos"></div>
   <div class="card"><h3>History</h3><div id="hist"></div></div>
 </div>
 
-<script>
+  <script>
 let pb, sha, mem = {};
 const g = id => document.getElementById(id);
 const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
@@ -117,7 +126,8 @@ function render(){
   g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>{
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => '<option' + (p.mode===m?' selected':'') + '>' + m + '</option>').join('');
-    return '<div class="card"><h3>' + k + ': ' + p.shares_held + ' sh @ $' + (p.blended_gav||0).toFixed(2) + ' <small>(' + (p.tranches_filled||0) + '/2 tr)</small></h3>' +
+    const delBtn = (!p.shares_held || p.shares_held === 0) ? '<button type="button" class="btn-del" onclick="delTk(\'' + k + '\')">Remove</button>' : '';
+    return '<div class="card"><h3>' + k + ': ' + p.shares_held + ' sh @ $' + (p.blended_gav||0).toFixed(2) + ' <small>(' + (p.tranches_filled||0) + '/2 tr)</small>' + delBtn + '</h3>' +
       '<div class="rsn">' + (p.reason || 'No strategist note yet.') + '</div>' +
       '<div class="row">' +
         '<div class="fld"><label for="m_' + k + '">Mode</label><select id="m_' + k + '">' + opts + '</select></div>' +
@@ -135,6 +145,27 @@ function render(){
       '<button type="button" onclick="savePos(\'' + k + '\')">Save ' + k + '</button></div>';
   }).join('');
   g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x => '<small>' + x.date + ' <b>' + x.ticker + '</b> ' + x.action + ' ' + x.shares + ' @ $' + x.price + (x.pnl_usd!=null?' ($'+x.pnl_usd+')':'') + '</small><br>').join('');
+}
+
+function addTk(){
+  const sym = g('new_tk').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');
+  if(!sym) return say('Enter a valid ticker symbol.', true);
+  if(pb.positions[sym]) return say(sym + ' is already in your watchlist.', true);
+  pb.positions[sym] = {
+    mode: 'ACTIVE_WATCH', reason: 'Added manually. Awaiting morning strategist levels.',
+    tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
+    watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
+    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null
+  };
+  g('new_tk').value = '';
+  commit('Admin: add ' + sym);
+}
+
+function delTk(k){
+  if(pb.positions[k].shares_held > 0) return say('Sell shares before removing ' + k, true);
+  if(!confirm('Remove ' + k + ' from watchlist?')) return;
+  delete pb.positions[k];
+  commit('Admin: remove ' + k);
 }
 
 function saveAcc(){
