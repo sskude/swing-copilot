@@ -6,15 +6,15 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.8686,
+    "usd_dkk_rate": 6.903,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 9369.53,
     "total_budget_usd": 2736.25,
-    "cash_usd": 2274.84,
+    "cash_usd": 2263.51,
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
-    "last_brief_date": "2026-12-09",
+    "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
     "cash_usd_bal": 0,
     "cash_dkk_bal": 15625
@@ -24,61 +24,66 @@
   },
   "positions": {
     "NVDA": {
-      "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Pending Q3 Form 10-Q filing deadline on Dec 9, 2026. Maintaining hold until filing confirmation.",
+      "mode": "ACTIVE_WATCH",
+      "reason": "NVDA 10-Q filing is out, lifting event hold. Setting up conservative dip and breakout parameters given macro softness.",
       "tranche_budget": 455.57,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        124.5,
-        130
+        126.0,
+        130.0,
+        135.0
       ],
-      "dip_zone_min": 124.5,
-      "dip_zone_max": 128.5,
-      "dip_confirm_15m_close_above": 129.5,
-      "breakout_15m_close_above": 135,
-      "stop_15m_below": 122,
-      "profit_target": null,
+      "dip_zone_min": 126.0,
+      "dip_zone_max": 130.0,
+      "dip_confirm_15m_close_above": 131.0,
+      "breakout_15m_close_above": 136.0,
+      "stop_15m_below": 123.5,
+      "profit_target": 142.0,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 132.5
+      "breakout_stop_15m_below": 133.0
     },
     "HOOD": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding 1 tranche from $67.99. Breakeven stop locked at $68.06. Holding off on Tranche 2 until after 20:30 CET Fed presser.",
+      "reason": "Holding 1 tranche from $67.99. Stop protected at $70.80. Watching for pullback or continuation above 72.50.",
       "tranche_budget": 455.57,
       "shares_held": 6.7208,
       "blended_gav": 67.9904,
       "tranches_filled": 1,
       "watch_zones": [
-        66,
-        72
+        68.0,
+        72.5
       ],
-      "dip_zone_min": 66,
-      "dip_zone_max": 68,
-      "dip_confirm_15m_close_above": 68.5,
-      "breakout_15m_close_above": 72.5,
+      "dip_zone_min": 68.0,
+      "dip_zone_max": 70.0,
+      "dip_confirm_15m_close_above": 70.5,
+      "breakout_15m_close_above": 74.5,
       "stop_15m_below": 70.8,
-      "profit_target": 78,
-      "last_alert_bar": "2026-12-09 15:30:00",
-      "breakout_stop_15m_below": 70.8
+      "profit_target": 78.0,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": 72.0
     },
     "PANW": {
-      "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Stopped out on 15m close <= $464.00; sold all at $466.23 on Dec 9, 2026.",
+      "mode": "ACTIVE_WATCH",
+      "reason": "Stopped out yesterday on 15m close <= $464. Re-evaluating watch levels for dip entry near 445-450 support.",
       "tranche_budget": 455.57,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
-      "watch_zones": [],
-      "dip_zone_min": null,
-      "dip_zone_max": null,
-      "dip_confirm_15m_close_above": null,
-      "breakout_15m_close_above": null,
-      "stop_15m_below": null,
-      "profit_target": null,
+      "watch_zones": [
+        445.0,
+        455.0,
+        470.0
+      ],
+      "dip_zone_min": 445.0,
+      "dip_zone_max": 452.0,
+      "dip_confirm_15m_close_above": 456.0,
+      "breakout_15m_close_above": 472.0,
+      "stop_15m_below": 438.0,
+      "profit_target": 490.0,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": null
+      "breakout_stop_15m_below": 462.0
     }
   },
   "trade_history": [
