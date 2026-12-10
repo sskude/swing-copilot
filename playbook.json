@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2729.97,
     "cash_usd": 2729.97,
-    "per_stock_budget_usd": 682.49,
-    "tranche_budget_usd": 341.25,
+    "per_stock_budget_usd": 909.99,
+    "tranche_budget_usd": 454.99,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -26,7 +26,7 @@
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Pending delayed 10-Q SEC filing headline active within 48h; holding off new entries until resolution.",
-      "tranche_budget": 341.25,
+      "tranche_budget": 454.99,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -47,7 +47,7 @@
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Re-evaluating at conservative dip zones following recent stop out amid broader market pullback.",
-      "tranche_budget": 341.25,
+      "tranche_budget": 454.99,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -68,7 +68,7 @@
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Resetting levels after stop hit; focusing on lower support near 440-448 range given defensive macro stance.",
-      "tranche_budget": 341.25,
+      "tranche_budget": 454.99,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -85,27 +85,6 @@
       "profit_target": 476,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 451
-    },
-    "TSLA": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Macro regime defensive (VIX > 22, QQQ < -2%); prioritizing conservative dip buy levels around 346-350.",
-      "tranche_budget": 341.25,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        346.0,
-        350.0,
-        362.5
-      ],
-      "dip_zone_min": 346.0,
-      "dip_zone_max": 350.0,
-      "dip_confirm_15m_close_above": 351.5,
-      "breakout_15m_close_above": 362.5,
-      "stop_15m_below": 340.0,
-      "profit_target": 375.0,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 355.0
     }
   },
   "trade_history": [
