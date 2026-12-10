@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2731.63,
     "cash_usd": 2731.63,
-    "per_stock_budget_usd": 682.91,
-    "tranche_budget_usd": 341.45,
+    "per_stock_budget_usd": 910.54,
+    "tranche_budget_usd": 455.27,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -26,7 +26,7 @@
     "NVDA": {
       "mode": "ACTIVE_WATCH",
       "reason": "NVDA 10-Q filing is out. Setting conservative dip parameters amid soft macro regime.",
-      "tranche_budget": 341.45,
+      "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -47,7 +47,7 @@
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Stopped out today on 15m close below 70.8. Re-evaluating levels for lower support.",
-      "tranche_budget": 341.45,
+      "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -68,7 +68,7 @@
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Stopped out previously. Watching lower support zone around 440-450.",
-      "tranche_budget": 341.45,
+      "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -85,26 +85,6 @@
       "profit_target": 482,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 457
-    },
-    "AMD": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Approaching multi-day support near recent lows under macro pressure. Watching conservative dip zone.",
-      "tranche_budget": 341.45,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        415.0,
-        422.0
-      ],
-      "dip_zone_min": 412.0,
-      "dip_zone_max": 417.0,
-      "dip_confirm_15m_close_above": 418.5,
-      "breakout_15m_close_above": 435.0,
-      "stop_15m_below": 405.0,
-      "profit_target": 445.0,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 425.0
     }
   },
   "trade_history": [
