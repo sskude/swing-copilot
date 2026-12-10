@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2729.97,
     "cash_usd": 2729.97,
-    "per_stock_budget_usd": 909.99,
-    "tranche_budget_usd": 454.99,
+    "per_stock_budget_usd": 1364.98,
+    "tranche_budget_usd": 682.49,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -23,31 +23,10 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "NVDA": {
-      "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Pending delayed 10-Q SEC filing headline active within 48h; holding off new entries until resolution.",
-      "tranche_budget": 454.99,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        123,
-        126,
-        131
-      ],
-      "dip_zone_min": 123,
-      "dip_zone_max": 126.5,
-      "dip_confirm_15m_close_above": 127.5,
-      "breakout_15m_close_above": 133,
-      "stop_15m_below": 120,
-      "profit_target": 138,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 130
-    },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Re-evaluating at conservative dip zones following recent stop out amid broader market pullback.",
-      "tranche_budget": 454.99,
+      "tranche_budget": 682.49,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -68,7 +47,7 @@
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Resetting levels after stop hit; focusing on lower support near 440-448 range given defensive macro stance.",
-      "tranche_budget": 454.99,
+      "tranche_budget": 682.49,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
