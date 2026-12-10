@@ -25,7 +25,7 @@
   "positions": {
     "NVDA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "NVDA 10-Q filing is out. Setting conservative dip parameters amid soft macro regime.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
@@ -46,7 +46,7 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Stopped out today on 15m close below 70.8. Re-evaluating levels for lower support.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
@@ -67,7 +67,7 @@
     },
     "PANW": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Stopped out previously. Watching lower support zone around 440-450.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 455.27,
       "shares_held": 0,
       "blended_gav": 0,
