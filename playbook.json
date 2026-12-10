@@ -25,7 +25,7 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Added manually. Running AI strategist now...",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 454.95,
       "shares_held": 0,
       "blended_gav": 0,
@@ -42,7 +42,7 @@
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Added manually. Running AI strategist now...",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 454.95,
       "shares_held": 0,
       "blended_gav": 0,
@@ -59,24 +59,24 @@
     },
     "VRT": {
       "mode": "ACTIVE_WATCH",
-      "reason": "VRT pulled back toward recent lows around $173.23 amid sector-wide AI capex concerns. Establishing conservative dip zones given high VIX.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 454.95,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        170.0,
-        173.0,
-        175.0
+        170,
+        173,
+        175
       ],
-      "dip_zone_min": 170.0,
-      "dip_zone_max": 174.0,
+      "dip_zone_min": 170,
+      "dip_zone_max": 174,
       "dip_confirm_15m_close_above": 175.5,
-      "breakout_15m_close_above": 181.0,
+      "breakout_15m_close_above": 181,
       "stop_15m_below": 167.5,
-      "profit_target": 192.0,
+      "profit_target": 192,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 177.0
+      "breakout_stop_15m_below": 177
     }
   },
   "trade_history": [
