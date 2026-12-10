@@ -3,10 +3,16 @@ name: Daily Pre-Market AI Strategist
 on:
   workflow_dispatch:
     inputs:
-      force_run:
-        description: "Force run outside 15:10 CET (e.g. weekend test)"
+      force:
+        description: 'Force full strategist run outside 15:00 CET'
         required: false
-        default: "true"
+        type: boolean
+        default: true
+      ticker:
+        description: 'Optional single ticker symbol (e.g. AMD)'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -32,7 +38,9 @@ jobs:
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ -n "${{ github.event.inputs.ticker }}" ]; then
+            python strategist.py --ticker "${{ github.event.inputs.ticker }}"
+          elif [ "${{ github.event.inputs.force }}" = "true" ]; then
             python strategist.py --force
           else
             python strategist.py
