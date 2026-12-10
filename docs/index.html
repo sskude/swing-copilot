@@ -75,6 +75,19 @@ function saveCfg(){
   say('Connecting to GitHub...', false); load();
 }
 
+function syncBudgets(){
+  const a = pb.account;
+  const isFlat = Object.values(pb.positions).every(p => (p.shares_held || 0) === 0);
+  if (isFlat) {
+    const nTickers = Object.keys(pb.positions).length || 3;
+    const maxTr = a.max_tranches || 2;
+    a.total_budget_usd = +a.cash_usd.toFixed(2);
+    a.per_stock_budget_usd = +(a.cash_usd / nTickers).toFixed(2);
+    a.tranche_budget_usd = +(a.cash_usd / (nTickers * maxTr)).toFixed(2);
+    Object.values(pb.positions).forEach(p => { p.tranche_budget = a.tranche_budget_usd; });
+  }
+}
+  
 async function load(){
   const {o,r,t} = c(); if(!t) return;
   try{
@@ -108,7 +121,7 @@ function render(){
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
-  g('stats').innerHTML = '<small>Collective Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
+  g('stats').innerHTML = '<small>Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b> | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
   g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
   g('tk').innerHTML = Object.keys(pb.positions).map(k=>'<option>'+k+'</option>').join('');
   const modes = ['HOLD_PROTECT','WATCH_DIP_AND_BREAKOUT','NO_TRADE_EVENT_HOLD'];
@@ -131,6 +144,7 @@ function saveAcc(){
   a.cash_dkk_bal = +(+g('cash_dkk').value || 0).toFixed(2);
   a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
   a.monthly_volume_dkk = +(+g('vol').value || 0).toFixed(2);
+  syncBudgets();
   commit('Admin: account');
 }
 
@@ -159,6 +173,7 @@ function fill(){
     pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
   }
   a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
+  syncBudgets();
   commit('Admin: ' + act + ' ' + sh + ' ' + k);
 }
 window.onload = ()=>{ if(getStore('t','')){ g('t').value=getStore('t',''); load(); } };
