@@ -6,6 +6,22 @@ TD_KEY, FH_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip(), os.environ.ge
 NTFY_HOST, TD_HOST, FH_HOST, GEMINI_HOST = "ntfy" + ".sh", "api" + ".twelvedata.com", "finnhub" + ".io", "generativelanguage" + ".googleapis.com"
 def load_playbook():
     with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f: return json.load(f)
+def sync_tranche_budgets(pb):
+    acc = pb["account"]
+    positions = pb["positions"]
+    total_shares = sum(p.get("shares_held", 0) for p in positions.values())
+
+    if total_shares == 0:
+        n_tickers = len(positions) or 3
+        max_tr = acc.get("max_tranches", 2)
+        cash = acc["cash_usd"]
+        acc["total_budget_usd"] = round(cash, 2)
+        acc["per_stock_budget_usd"] = round(cash / n_tickers, 2)
+        acc["tranche_budget_usd"] = round(cash / (n_tickers * max_tr), 2)
+        for p in positions.values():
+            p["tranche_budget"] = acc["tranche_budget_usd"]
+
+    return acc["tranche_budget_usd"]
 def save_playbook(data):
     with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
 def send_ntfy(topic, title, message, priority="default", tags="newspaper"):
@@ -135,7 +151,18 @@ if __name__ == "__main__":
     if not force and (now_cph.weekday() >= 5 or now_cph.hour != 15): sys.exit(0)
     pb = load_playbook()
     if not force and pb["account"].get("last_brief_date") == today_s: sys.exit(0)
-    pb["account"]["usd_dkk_rate"] = fetch_usd_dkk(pb["account"].get("usd_dkk_rate", 6.95))
+    
+    # 1. Refresh live USD/DKK FX rate and recalculate total USD cash
+    fx = fetch_usd_dkk(pb["account"].get("usd_dkk_rate", 6.95))
+    pb["account"]["usd_dkk_rate"] = fx
+    if pb["account"].get("cash_dkk_bal") is not None:
+        usd_bal = pb["account"].get("cash_usd_bal", 0)
+        dkk_bal = pb["account"].get("cash_dkk_bal", 0)
+        pb["account"]["cash_usd"] = round(usd_bal + (dkk_bal / fx), 2)
+
+    # 2. Recalculate tranche budgets ONLY if 100% flat (0 shares held across all tickers)
+    sync_tranche_budgets(pb)
+
     mdata = gather_market_context(list(pb["positions"].keys()))
     ai_res = call_gemini_strategist(pb, mdata, now_cph)
     upd = merge_with_guardrails(pb, ai_res)
