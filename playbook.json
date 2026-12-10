@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2729.97,
     "cash_usd": 2729.97,
-    "per_stock_budget_usd": 1364.98,
-    "tranche_budget_usd": 682.49,
+    "per_stock_budget_usd": 2729.97,
+    "tranche_budget_usd": 1364.98,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -23,31 +23,10 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "HOOD": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Re-evaluating at conservative dip zones following recent stop out amid broader market pullback.",
-      "tranche_budget": 682.49,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        66,
-        69,
-        72
-      ],
-      "dip_zone_min": 66,
-      "dip_zone_max": 69,
-      "dip_confirm_15m_close_above": 69.8,
-      "breakout_15m_close_above": 72.5,
-      "stop_15m_below": 64.5,
-      "profit_target": 75.5,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 71
-    },
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Resetting levels after stop hit; focusing on lower support near 440-448 range given defensive macro stance.",
-      "tranche_budget": 682.49,
+      "tranche_budget": 1364.98,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
