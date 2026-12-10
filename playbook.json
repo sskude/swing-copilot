@@ -8,15 +8,15 @@
     "over_cap_fee_pct": 0.0003,
     "usd_dkk_rate": 6.903,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 9369.53,
+    "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2736.25,
-    "cash_usd": 2263.51,
+    "cash_usd": 2737.33,
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
-    "cash_usd_bal": 0,
+    "cash_usd_bal": 473.82,
     "cash_dkk_bal": 15625
   },
   "ntfy": {
@@ -45,12 +45,12 @@
       "breakout_stop_15m_below": 133
     },
     "HOOD": {
-      "mode": "HOLD_PROTECT",
+      "mode": "ACTIVE_WATCH",
       "reason": "Holding 1 tranche from $67.99. Stop protected at $70.80. Watching for pullback or continuation above 72.50.",
       "tranche_budget": 455.57,
-      "shares_held": 6.7208,
-      "blended_gav": 67.9904,
-      "tranches_filled": 1,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
       "watch_zones": [
         68,
         72.5
@@ -59,8 +59,8 @@
       "dip_zone_max": 70,
       "dip_confirm_15m_close_above": 70.5,
       "breakout_15m_close_above": null,
-      "stop_15m_below": 70.8,
-      "profit_target": 78,
+      "stop_15m_below": null,
+      "profit_target": null,
       "last_alert_bar": "2026-12-10 11:00:00",
       "breakout_stop_15m_below": 72
     },
@@ -97,6 +97,17 @@
       "pnl_usd": -8.92,
       "pnl_pct": -1.96,
       "reason": "Stop triggered (15m close <= $464.00)"
+    },
+    {
+      "date": "2026-12-10",
+      "ticker": "HOOD",
+      "action": "SELL",
+      "shares": 6.7208,
+      "price": 70.5,
+      "gav": 67.9904,
+      "pnl_usd": 16.87,
+      "pnl_pct": 3.69,
+      "reason": "Stopped out on 15 min below 70.8"
     }
   ]
 }
