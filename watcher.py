@@ -61,7 +61,9 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     bar = get_last_completed_15m_bar(ticker)
     if not bar or bar["time"] == pos.get("last_alert_bar"): return False
     close_p, low_p, src = bar["close"], bar["low"], bar["source"]
-    tranche = float(pos.get("tranche_budget") or account.get("tranche_budget_usd", 672.50))
+    tranche = float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / 6, 2))
+    avail_cash = max(0.0, float(account.get("cash_usd", 0)) - 1.0)
+    tranche = min(tranche, round(avail_cash, 2))
     mode, topic = pos["mode"], ntfy_cfg.get("topic", "")
     title, body, priority, tags = None, None, "high", "bell"
     if mode == "NO_TRADE_EVENT_HOLD":
