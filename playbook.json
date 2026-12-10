@@ -10,12 +10,14 @@
     "volume_month": "2026-12",
     "monthly_volume_dkk": 9369.53,
     "total_budget_usd": 2736.25,
-    "cash_usd": 2273.59,
+    "cash_usd": 2274.84,
     "per_stock_budget_usd": 912.08,
     "tranche_budget_usd": 455.57,
     "max_tranches": 2,
     "last_brief_date": "2026-12-09",
-    "last_eod_date": "2026-12-09"
+    "last_eod_date": "2026-12-09",
+    "cash_usd_bal": 0,
+    "cash_dkk_bal": 15625
   },
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
