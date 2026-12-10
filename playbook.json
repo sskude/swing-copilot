@@ -31,18 +31,18 @@
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        126.0,
-        130.0,
-        135.0
+        126,
+        130,
+        135
       ],
-      "dip_zone_min": 126.0,
-      "dip_zone_max": 130.0,
-      "dip_confirm_15m_close_above": 131.0,
-      "breakout_15m_close_above": 136.0,
+      "dip_zone_min": 126,
+      "dip_zone_max": 130,
+      "dip_confirm_15m_close_above": 131,
+      "breakout_15m_close_above": 136,
       "stop_15m_below": 123.5,
-      "profit_target": 142.0,
+      "profit_target": 142,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 133.0
+      "breakout_stop_15m_below": 133
     },
     "HOOD": {
       "mode": "HOLD_PROTECT",
@@ -52,17 +52,17 @@
       "blended_gav": 67.9904,
       "tranches_filled": 1,
       "watch_zones": [
-        68.0,
+        68,
         72.5
       ],
-      "dip_zone_min": 68.0,
-      "dip_zone_max": 70.0,
+      "dip_zone_min": 68,
+      "dip_zone_max": 70,
       "dip_confirm_15m_close_above": 70.5,
-      "breakout_15m_close_above": 74.5,
-      "stop_15m_below": 72.0,
-      "profit_target": 78.0,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": 72,
+      "profit_target": 78,
       "last_alert_bar": "2026-12-10 09:30:00",
-      "breakout_stop_15m_below": 72.0
+      "breakout_stop_15m_below": 72
     },
     "PANW": {
       "mode": "ACTIVE_WATCH",
@@ -72,18 +72,18 @@
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        445.0,
-        455.0,
-        470.0
+        445,
+        455,
+        470
       ],
-      "dip_zone_min": 445.0,
-      "dip_zone_max": 452.0,
-      "dip_confirm_15m_close_above": 456.0,
-      "breakout_15m_close_above": 472.0,
-      "stop_15m_below": 438.0,
-      "profit_target": 490.0,
+      "dip_zone_min": 445,
+      "dip_zone_max": 452,
+      "dip_confirm_15m_close_above": 456,
+      "breakout_15m_close_above": 472,
+      "stop_15m_below": 438,
+      "profit_target": 490,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 462.0
+      "breakout_stop_15m_below": 462
     }
   },
   "trade_history": [
