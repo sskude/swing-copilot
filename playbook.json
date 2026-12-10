@@ -59,7 +59,7 @@
       "dip_zone_max": 70,
       "dip_confirm_15m_close_above": 70.5,
       "breakout_15m_close_above": null,
-      "stop_15m_below": 72,
+      "stop_15m_below": 70.8,
       "profit_target": 78,
       "last_alert_bar": "2026-12-10 10:15:00",
       "breakout_stop_15m_below": 72
