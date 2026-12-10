@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2729.58,
     "cash_usd": 2729.58,
-    "per_stock_budget_usd": 909.86,
-    "tranche_budget_usd": 454.93,
+    "per_stock_budget_usd": 1364.79,
+    "tranche_budget_usd": 682.39,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -26,65 +26,44 @@
     "TSLA": {
       "mode": "ACTIVE_WATCH",
       "reason": "VIX elevated; waiting for a conservative dip into the low $340s before setting entry triggers.",
-      "tranche_budget": 454.93,
+      "tranche_budget": 682.39,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        340.0,
-        345.0,
-        350.0
+        340,
+        345,
+        350
       ],
-      "dip_zone_min": 340.0,
-      "dip_zone_max": 346.0,
+      "dip_zone_min": 340,
+      "dip_zone_max": 346,
       "dip_confirm_15m_close_above": 348.5,
-      "breakout_15m_close_above": 363.0,
-      "stop_15m_below": 332.0,
-      "profit_target": 380.0,
+      "breakout_15m_close_above": 363,
+      "stop_15m_below": 332,
+      "profit_target": 380,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 355.0
+      "breakout_stop_15m_below": 355
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
       "reason": "Broadcom showing relative strength despite broader tech pullback. Watching for dip near $310-$315 support.",
-      "tranche_budget": 454.93,
+      "tranche_budget": 682.39,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        310.0,
-        315.0,
-        320.0
+        310,
+        315,
+        320
       ],
-      "dip_zone_min": 310.0,
-      "dip_zone_max": 316.0,
+      "dip_zone_min": 310,
+      "dip_zone_max": 316,
       "dip_confirm_15m_close_above": 318.5,
-      "breakout_15m_close_above": 332.0,
-      "stop_15m_below": 302.0,
-      "profit_target": 355.0,
+      "breakout_15m_close_above": 332,
+      "stop_15m_below": 302,
+      "profit_target": 355,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 325.0
-    },
-    "VRT": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Retreating toward strong $170 support zone amid broader AI capex fears. Excellent value dip setup.",
-      "tranche_budget": 454.93,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        170.0,
-        172.5,
-        175.0
-      ],
-      "dip_zone_min": 170.0,
-      "dip_zone_max": 173.5,
-      "dip_confirm_15m_close_above": 175.5,
-      "breakout_15m_close_above": 182.0,
-      "stop_15m_below": 166.5,
-      "profit_target": 192.0,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 178.0
+      "breakout_stop_15m_below": 325
     }
   },
   "trade_history": [
