@@ -6,11 +6,16 @@
 <style>
 body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:12px;max-width:600px;margin:auto}
 .card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:12px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-input,select,button{width:100%;padding:10px;margin-top:6px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:16px}
-button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+.fld{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.row .fld,.row3 .fld{margin-top:0}
+label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
+input,select,button{width:100%;padding:10px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:16px}
+button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer;margin-top:10px}
 h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 .rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px;line-height:1.35}
+.tot{font-size:0.85rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:7px 10px;border-radius:6px;border:1px solid #334155}
 #msg{padding:10px;border-radius:8px;margin-bottom:10px;font-weight:600;display:none}
 </style>
 </head>
@@ -19,9 +24,9 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 
 <div class="card" id="cfg">
   <h3>GitHub Setup</h3>
-  <input id="o" value="sskude" placeholder="GitHub Username">
-  <input id="r" value="swing-copilot" placeholder="Repo Name">
-  <input id="t" type="password" placeholder="Fine-grained PAT (Contents R/W)">
+  <div class="fld"><label for="o">GitHub Username</label><input id="o" value="sskude" placeholder="GitHub Username"></div>
+  <div class="fld"><label for="r">Repository Name</label><input id="r" value="swing-copilot" placeholder="Repo Name"></div>
+  <div class="fld"><label for="t">Fine-Grained PAT (Contents R/W)</label><input id="t" type="password" placeholder="github_pat_..."></div>
   <button type="button" onclick="saveCfg()">Connect</button>
 </div>
 
@@ -29,26 +34,31 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
   <div class="card">
     <h3>Account <button type="button" style="width:auto;float:right;padding:4px 10px;margin:0" onclick="load()">↻</button></h3>
     <div id="stats"></div>
-    <div class="row"><input id="cash" type="number" step="0.01"><input id="vol" type="number" step="0.01"></div>
+    <div class="row3">
+      <div class="fld"><label for="cash_usd">Cash (USD)</label><input id="cash_usd" type="number" step="0.01" oninput="previewCash()"></div>
+      <div class="fld"><label for="cash_dkk">Cash (DKK)</label><input id="cash_dkk" type="number" step="0.01" oninput="previewCash()"></div>
+      <div class="fld"><label for="vol">Monthly Vol (DKK)</label><input id="vol" type="number" step="0.01"></div>
+    </div>
+    <div class="tot" id="cash_tot">Collective Cash: $0.00 (0 DKK)</div>
     <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
   </div>
 
   <div class="card">
     <h3>Log Trade Fill</h3>
     <div class="row">
-      <select id="tk"></select>
-      <select id="act"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
-      <input id="sh" type="number" step="0.0001" placeholder="Shares">
-      <input id="pr" type="number" step="0.01" placeholder="Price USD">
+      <div class="fld"><label for="tk">Ticker</label><select id="tk"></select></div>
+      <div class="fld"><label for="act">Action</label><select id="act"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
+      <div class="fld"><label for="sh">Shares</label><input id="sh" type="number" step="0.0001" placeholder="0.0000"></div>
+      <div class="fld"><label for="pr">Fill Price (USD)</label><input id="pr" type="number" step="0.01" placeholder="0.00"></div>
     </div>
-    <input id="rsn" placeholder="Reason (optional)">
+    <div class="fld"><label for="rsn">Trade Note / Reason (Optional)</label><input id="rsn" placeholder="e.g. Tranche 2 breakout"></div>
     <button type="button" style="background:#22c55e" onclick="fill()">Commit Trade</button>
   </div>
 
   <div id="pos"></div>
   <div class="card"><h3>History</h3><div id="hist"></div></div>
 </div>
-
+  
 <script>
 let pb, sha, mem = {};
 const g = id => document.getElementById(id);
@@ -62,8 +72,7 @@ function saveCfg(){
   const {o,r,t} = c();
   if(!o || !r || !t) return say('Please paste your GitHub token first.', true);
   setStore('o',o); setStore('r',r); setStore('t',t);
-  say('Connecting to GitHub...', false);
-  load();
+  say('Connecting to GitHub...', false); load();
 }
 
 async function load(){
@@ -71,76 +80,85 @@ async function load(){
   try{
     const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
     const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
-    if(!res.ok){
-      const err = await res.json().catch(()=>({}));
-      return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token permissions'), true);
-    }
+    if(!res.ok){ const err = await res.json().catch(()=>({})); return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true); }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
-    say('Connected! Loaded playbook.json', false);
-    render();
+    say('Connected! Loaded playbook.json', false); render();
   }catch(e){ say('Error: ' + e.message, true); }
 }
 
 async function commit(msg){
-  const {o,r,t} = c();
-  say('Saving to GitHub...', false);
+  const {o,r,t} = c(); say('Saving to GitHub...', false);
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(pb,null,2)+'\n')));
   const url = apiBase() + o + '/' + r + '/contents/playbook.json';
-  const res = await fetch(url, {
-    method:'PUT', headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'Content-Type':'application/json'},
-    body: JSON.stringify({message:msg, content, sha})
-  });
-  if(!res.ok){
-    const err = await res.json().catch(()=>({}));
-    return say('Save failed (' + res.status + '): ' + (err.message || 'Check Contents R/W permission'), true);
-  }
+  const res = await fetch(url, {method:'PUT', headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'Content-Type':'application/json'}, body: JSON.stringify({message:msg, content, sha})});
+  if(!res.ok){ const err = await res.json().catch(()=>({})); return say('Save failed (' + res.status + '): ' + (err.message || 'Check R/W permission'), true); }
   sha = (await res.json()).content.sha; render(); say('Committed to playbook.json!', false);
+}
+
+function previewCash(){
+  const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.87;
+  const usd = +g('cash_usd').value || 0, dkk = +g('cash_dkk').value || 0;
+  g('cash_tot').textContent = 'Collective Cash: $' + (usd + dkk/fx).toFixed(2) + ' (' + Math.round(dkk + usd*fx) + ' DKK) @ ' + fx + ' FX';
 }
 
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
-  const a = pb.account, fx = a.usd_dkk_rate||6.87;
-  g('stats').innerHTML = '<small>Cash: <b>$' + a.cash_usd.toFixed(2) + '</b> (' + Math.round(a.cash_usd*fx) + ' DKK) | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
-  g('cash').value = a.cash_usd; g('vol').value = a.monthly_volume_dkk;
+  const a = pb.account, fx = a.usd_dkk_rate || 6.87;
+  const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
+  const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
+  const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
+  g('stats').innerHTML = '<small>Collective Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
+  g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
   g('tk').innerHTML = Object.keys(pb.positions).map(k=>'<option>'+k+'</option>').join('');
-  g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>`
-    <div class="card">
-      <h3>${k}: ${p.shares_held} sh @ $${(p.blended_gav||0).toFixed(2)} <small>(${p.mode})</small></h3>
-      <div class="rsn">${p.reason || 'No strategist note yet.'}</div>
-      <div class="row">
-        <select id="m_${k}">${['HOLD_PROTECT','WATCH_DIP_AND_BREAKOUT','NO_TRADE_EVENT_HOLD'].map(m=>`<option ${p.mode===m?'selected':''}>${m}</option>`).join('')}</select>
-        <input id="s_${k}" type="number" step="0.01" value="${p.stop_15m_below??''}" placeholder="Stop">
-        <input id="p_${k}" type="number" step="0.01" value="${p.profit_target??''}" placeholder="Target">
-        <input id="b_${k}" type="number" step="0.01" value="${p.breakout_15m_close_above??''}" placeholder="Breakout">
-      </div>
-      <button type="button" onclick="savePos('${k}')">Save ${k}</button>
-    </div>`).join('');
-  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x=>`<small>${x.date} <b>${x.ticker}</b> ${x.action} ${x.shares} @ $${x.price} ${x.pnl_usd!=null?'($'+x.pnl_usd+')':''}</small><br>`).join('');
+  const modes = ['HOLD_PROTECT','WATCH_DIP_AND_BREAKOUT','NO_TRADE_EVENT_HOLD'];
+  g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>{
+    const opts = modes.map(m => '<option' + (p.mode===m?' selected':'') + '>' + m + '</option>').join('');
+    return '<div class="card"><h3>' + k + ': ' + p.shares_held + ' sh @ $' + (p.blended_gav||0).toFixed(2) + ' <small>(' + p.mode + ')</small></h3>' +
+      '<div class="rsn">' + (p.reason || 'No strategist note yet.') + '</div><div class="row">' +
+      '<div class="fld"><label for="m_' + k + '">Playbook Mode</label><select id="m_' + k + '">' + opts + '</select></div>' +
+      '<div class="fld"><label for="s_' + k + '">15m Stop Below ($)</label><input id="s_' + k + '" type="number" step="0.01" value="' + (p.stop_15m_below!=null?p.stop_15m_below:'') + '" placeholder="None"></div>' +
+      '<div class="fld"><label for="p_' + k + '">Profit Target ($)</label><input id="p_' + k + '" type="number" step="0.01" value="' + (p.profit_target!=null?p.profit_target:'') + '" placeholder="None"></div>' +
+      '<div class="fld"><label for="b_' + k + '">15m Breakout Above ($)</label><input id="b_' + k + '" type="number" step="0.01" value="' + (p.breakout_15m_close_above!=null?p.breakout_15m_close_above:'') + '" placeholder="None"></div>' +
+      '</div><button type="button" onclick="savePos(\'' + k + '\')">Save ' + k + '</button></div>';
+  }).join('');
+  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x => '<small>' + x.date + ' <b>' + x.ticker + '</b> ' + x.action + ' ' + x.shares + ' @ $' + x.price + (x.pnl_usd!=null?' ($'+x.pnl_usd+')':'') + '</small><br>').join('');
 }
 
-function saveAcc(){ pb.account.cash_usd=+g('cash').value; pb.account.monthly_volume_dkk=+g('vol').value; commit('Admin: account'); }
+function saveAcc(){
+  const a = pb.account, fx = a.usd_dkk_rate || 6.87;
+  a.cash_usd_bal = +(+g('cash_usd').value || 0).toFixed(2);
+  a.cash_dkk_bal = +(+g('cash_dkk').value || 0).toFixed(2);
+  a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
+  a.monthly_volume_dkk = +(+g('vol').value || 0).toFixed(2);
+  commit('Admin: account');
+}
+
 function savePos(k){
   const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
   p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); p.profit_target=v('p_'+k); p.breakout_15m_close_above=v('b_'+k);
   commit('Admin: ' + k);
 }
+
 function fill(){
   const k=g('tk').value, act=g('act').value, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
   if(!sh||!pr) return say('Enter shares & price first.', true);
-  const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10);
-  a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*(a.usd_dkk_rate||6.87)).toFixed(2);
+  const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10), fx=a.usd_dkk_rate||6.87;
+  if(a.cash_usd_bal == null) a.cash_usd_bal = a.cash_usd || 0;
+  if(a.cash_dkk_bal == null) a.cash_dkk_bal = 0;
+  a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*fx).toFixed(2);
   if(act==='BUY'){
     const tot = p.shares_held*p.blended_gav + usd;
     p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
-    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; a.cash_usd=+(a.cash_usd-usd).toFixed(2);
+    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
     pb.trade_history.push({date:dt,ticker:k,action:'BUY',shares:sh,price:pr,gav:p.blended_gav,reason:rsn});
   } else {
     const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
-    p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd=+(a.cash_usd+usd).toFixed(2);
+    p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
     if(p.shares_held===0){ p.mode='NO_TRADE_EVENT_HOLD'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; }
     pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
   }
+  a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
   commit('Admin: ' + act + ' ' + sh + ' ' + k);
 }
 window.onload = ()=>{ if(getStore('t','')){ g('t').value=getStore('t',''); load(); } };
