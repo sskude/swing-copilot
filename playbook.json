@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2729.58,
     "cash_usd": 2729.58,
-    "per_stock_budget_usd": 1364.79,
-    "tranche_budget_usd": 682.39,
+    "per_stock_budget_usd": 909.86,
+    "tranche_budget_usd": 454.93,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -26,7 +26,7 @@
     "TSLA": {
       "mode": "ACTIVE_WATCH",
       "reason": "VIX elevated; waiting for a conservative dip into the low $340s before setting entry triggers.",
-      "tranche_budget": 682.39,
+      "tranche_budget": 454.93,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -47,7 +47,7 @@
     "AVGO": {
       "mode": "ACTIVE_WATCH",
       "reason": "Broadcom showing relative strength despite broader tech pullback. Watching for dip near $310-$315 support.",
-      "tranche_budget": 682.39,
+      "tranche_budget": 454.93,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -64,6 +64,23 @@
       "profit_target": 355,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 325
+    },
+    "COIN": {
+      "mode": "ACTIVE_WATCH",
+      "reason": "Added manually. Running AI strategist now...",
+      "tranche_budget": 454.93,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null
     }
   },
   "trade_history": [
