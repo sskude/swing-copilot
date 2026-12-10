@@ -147,18 +147,72 @@ function render(){
   g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x => '<small>' + x.date + ' <b>' + x.ticker + '</b> ' + x.action + ' ' + x.shares + ' @ $' + x.price + (x.pnl_usd!=null?' ($'+x.pnl_usd+')':'') + '</small><br>').join('');
 }
 
-function addTk(){
+const WORKFLOW_FILE = 'strategist.yml'; // match your exact filename in .github/workflows/
+
+function pollForLevels(sym, attempts = 0){
+  if(attempts >= 12) return say('Strategist is still running in GitHub Actions — tap ↻ in a moment.', false);
+  setTimeout(async () => {
+    await load();
+    const p = pb && pb.positions && pb.positions[sym];
+    if(p && p.reason && !p.reason.includes('Running AI strategist')){
+      say(sym + ' levels ready!', false);
+    } else {
+      pollForLevels(sym, attempts + 1);
+    }
+  }, 5000);
+}
+
+async function triggerStrategist(sym){
+  const {o,r,t} = c();
+  const url = apiBase() + o + '/' + r + '/actions/workflows/' + WORKFLOW_FILE + '/dispatches';
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + t,
+      Accept: 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      ref: 'main',
+      inputs: {
+        ticker: sym,
+        force: 'true'
+      }
+    })
+  });
+  if(res.ok){
+    say('Added ' + sym + '! AI Strategist running (auto-refreshing)...', false);
+    pollForLevels(sym);
+  } else {
+    const err = await res.json().catch(()=>({}));
+    say('Added ' + sym + ', but workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
+  }
+}
+
+async function addTk(){
   const sym = g('new_tk').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');
   if(!sym) return say('Enter a valid ticker symbol.', true);
   if(pb.positions[sym]) return say(sym + ' is already in your watchlist.', true);
   pb.positions[sym] = {
-    mode: 'ACTIVE_WATCH', reason: 'Added manually. Awaiting morning strategist levels.',
-    tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
-    watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
-    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null
+    mode: 'ACTIVE_WATCH',
+    reason: 'Added manually. Running AI strategist now...',
+    tranche_budget: pb.account.tranche_budget_usd || 0,
+    shares_held: 0,
+    blended_gav: 0,
+    tranches_filled: 0,
+    watch_zones: [],
+    dip_zone_min: null,
+    dip_zone_max: null,
+    dip_confirm_15m_close_above: null,
+    breakout_15m_close_above: null,
+    stop_15m_below: null,
+    profit_target: null,
+    last_alert_bar: '',
+    breakout_stop_15m_below: null
   };
   g('new_tk').value = '';
-  commit('Admin: add ' + sym);
+  await commit('Admin: add ' + sym);
+  await triggerStrategist(sym);
 }
 
 function delTk(k){
