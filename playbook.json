@@ -22,29 +22,7 @@
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
   },
-  "positions": {
-    "PANW": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Resetting levels after stop hit; focusing on lower support near 440-448 range given defensive macro stance.",
-      "tranche_budget": 1364.98,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        435,
-        445,
-        460
-      ],
-      "dip_zone_min": 435,
-      "dip_zone_max": 445,
-      "dip_confirm_15m_close_above": 447.5,
-      "breakout_15m_close_above": 461,
-      "stop_15m_below": 426,
-      "profit_target": 476,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 451
-    }
-  },
+  "positions": {},
   "trade_history": [
     {
       "date": "2026-12-09",
