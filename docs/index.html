@@ -14,6 +14,7 @@ label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.0
 input,select,button{width:100%;padding:9px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:15px}
 button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer;margin-top:10px}
 .btn-del{width:auto;float:right;padding:3px 8px;margin:0;background:#ef4444;color:#fff;font-size:11px}
+.btn-fresh{background:#a855f7;color:#fff}
 h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 .rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px;line-height:1.35}
 .tot{font-size:0.85rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:7px 10px;border-radius:6px;border:1px solid #334155}
@@ -28,7 +29,7 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
   <h3>GitHub Setup</h3>
   <div class="fld"><label for="o">GitHub Username</label><input id="o" value="sskude"></div>
   <div class="fld"><label for="r">Repository Name</label><input id="r" value="swing-copilot"></div>
-  <div class="fld"><label for="t">Fine-Grained PAT (Contents R/W)</label><input id="t" type="password" placeholder="github_pat_..."></div>
+  <div class="fld"><label for="t">Fine-Grained PAT (Contents + Actions R/W)</label><input id="t" type="password" placeholder="github_pat_..."></div>
   <button type="button" onclick="saveCfg()">Connect</button>
 </div>
 
@@ -63,6 +64,7 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
       <div class="fld"><label for="new_tk">New Ticker Symbol</label><input id="new_tk" placeholder="e.g. AMD" style="text-transform:uppercase"></div>
       <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add Ticker</button></div>
     </div>
+    <div id="fresh_wrap"></div>
   </div>
 
   <div id="pos"></div>
@@ -71,6 +73,7 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 
   <script>
 let pb, sha, mem = {};
+const WORKFLOW_FILE = 'strategist.yml';
 const g = id => document.getElementById(id);
 const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
 function say(txt, err){ const m=g('msg'); m.style.display='block'; m.style.background=err?'#ef4444':'#22c55e'; m.style.color=err?'#fff':'#052e16'; m.textContent=txt; }
@@ -106,6 +109,18 @@ async function commit(msg){
   sha = (await res.json()).content.sha; render(); say('Committed to playbook.json!', false);
 }
 
+function syncFlatBudgets(){
+  const a = pb.account, pos = Object.values(pb.positions);
+  const totShares = pos.reduce((s, p) => s + (+p.shares_held || 0), 0);
+  if(totShares === 0 && pos.length > 0){
+    const maxTr = a.max_tranches || 2, cash = +a.cash_usd || 0;
+    a.total_budget_usd = +cash.toFixed(2);
+    a.per_stock_budget_usd = +(cash / pos.length).toFixed(2);
+    a.tranche_budget_usd = +(cash / (pos.length * maxTr)).toFixed(2);
+    pos.forEach(p => p.tranche_budget = a.tranche_budget_usd);
+  }
+}
+
 function previewCash(){
   const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.903;
   const usd = +g('cash_usd').value || 0, dkk = +g('cash_dkk').value || 0;
@@ -118,9 +133,15 @@ function render(){
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
-  g('stats').innerHTML = '<small>Collective Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
+  g('stats').innerHTML = '<small>Collective Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b> | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
   g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
   g('tk').innerHTML = Object.keys(pb.positions).map(k=>'<option>'+k+'</option>').join('');
+
+  const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
+  g('fresh_wrap').innerHTML = (allFlat && Object.keys(pb.positions).length > 0)
+    ? '<button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist (All Tickers)</button>'
+    : '';
+
   const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
   const val = v => v != null ? v : '';
   g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>{
@@ -147,46 +168,43 @@ function render(){
   g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x => '<small>' + x.date + ' <b>' + x.ticker + '</b> ' + x.action + ' ' + x.shares + ' @ $' + x.price + (x.pnl_usd!=null?' ($'+x.pnl_usd+')':'') + '</small><br>').join('');
 }
 
-const WORKFLOW_FILE = 'strategist.yml'; // match your exact filename in .github/workflows/
-
-function pollForLevels(sym, attempts = 0){
-  if(attempts >= 12) return say('Strategist is still running in GitHub Actions — tap ↻ in a moment.', false);
+    function pollForLevels(sym, prevSha, attempts = 0){
+  if(attempts >= 15) return say('Strategist still running in GitHub Actions — tap ↻ in a moment.', false);
   setTimeout(async () => {
     await load();
-    const p = pb && pb.positions && pb.positions[sym];
-    if(p && p.reason && !p.reason.includes('Running AI strategist')){
-      say(sym + ' levels ready!', false);
+    if(sha !== prevSha){
+      say(sym ? (sym + ' levels ready!') : 'Fresh Start complete — all tickers updated!', false);
     } else {
-      pollForLevels(sym, attempts + 1);
+      pollForLevels(sym, prevSha, attempts + 1);
     }
   }, 5000);
 }
 
-async function triggerStrategist(sym){
-  const {o,r,t} = c();
+async function triggerStrategist(sym = ''){
+  const {o,r,t} = c(), prevSha = sha;
   const url = apiBase() + o + '/' + r + '/actions/workflows/' + WORKFLOW_FILE + '/dispatches';
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + t,
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      ref: 'main',
-      inputs: {
-        ticker: sym,
-        force: 'true'
-      }
-    })
+    headers: {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
+    body: JSON.stringify({ref: 'main', inputs: {ticker: sym, force: 'true'}})
   });
   if(res.ok){
-    say('Added ' + sym + '! AI Strategist running (auto-refreshing)...', false);
-    pollForLevels(sym);
+    say((sym ? 'Running AI Strategist for ' + sym : 'Running AI Strategist for all tickers') + ' (auto-refreshing)...', false);
+    pollForLevels(sym, prevSha);
   } else {
     const err = await res.json().catch(()=>({}));
-    say('Added ' + sym + ', but workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
+    say('Workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
   }
+}
+
+async function runFreshStart(){
+  const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
+  if(!allFlat) return say('Fresh Start is only available when 0 shares are held across all tickers.', true);
+  if(!confirm('Run AI Strategist across ALL tickers and reset tranche budgets?')) return;
+  syncFlatBudgets();
+  Object.values(pb.positions).forEach(p => { p.reason = 'Fresh Start requested. Running AI strategist...'; });
+  await commit('Admin: fresh start reset');
+  await triggerStrategist('');
 }
 
 async function addTk(){
@@ -194,32 +212,23 @@ async function addTk(){
   if(!sym) return say('Enter a valid ticker symbol.', true);
   if(pb.positions[sym]) return say(sym + ' is already in your watchlist.', true);
   pb.positions[sym] = {
-    mode: 'ACTIVE_WATCH',
-    reason: 'Added manually. Running AI strategist now...',
-    tranche_budget: pb.account.tranche_budget_usd || 0,
-    shares_held: 0,
-    blended_gav: 0,
-    tranches_filled: 0,
-    watch_zones: [],
-    dip_zone_min: null,
-    dip_zone_max: null,
-    dip_confirm_15m_close_above: null,
-    breakout_15m_close_above: null,
-    stop_15m_below: null,
-    profit_target: null,
-    last_alert_bar: '',
-    breakout_stop_15m_below: null
+    mode: 'ACTIVE_WATCH', reason: 'Added manually. Running AI strategist now...',
+    tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
+    watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
+    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null
   };
+  syncFlatBudgets();
   g('new_tk').value = '';
   await commit('Admin: add ' + sym);
   await triggerStrategist(sym);
 }
 
-function delTk(k){
+async function delTk(k){
   if(pb.positions[k].shares_held > 0) return say('Sell shares before removing ' + k, true);
   if(!confirm('Remove ' + k + ' from watchlist?')) return;
   delete pb.positions[k];
-  commit('Admin: remove ' + k);
+  syncFlatBudgets();
+  await commit('Admin: remove ' + k);
 }
 
 function saveAcc(){
@@ -228,6 +237,7 @@ function saveAcc(){
   a.cash_dkk_bal = +(+g('cash_dkk').value || 0).toFixed(2);
   a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
   a.monthly_volume_dkk = +(+g('vol').value || 0).toFixed(2);
+  syncFlatBudgets();
   commit('Admin: account');
 }
 
@@ -238,13 +248,14 @@ function savePos(k){
   commit('Admin: ' + k);
 }
 
-function fill(){
+async function fill(){
   const k=g('tk').value, act=g('act').value, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
   if(!sh||!pr) return say('Enter shares & price first.', true);
   const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10), fx=a.usd_dkk_rate||6.903;
   if(a.cash_usd_bal == null) a.cash_usd_bal = a.cash_usd || 0;
   if(a.cash_dkk_bal == null) a.cash_dkk_bal = 0;
   a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*fx).toFixed(2);
+  let closedTicker = false;
   if(act==='BUY'){
     const tot = p.shares_held*p.blended_gav + usd;
     p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
@@ -253,11 +264,20 @@ function fill(){
   } else {
     const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
     p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
-    if(p.shares_held===0){ p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; }
+    if(p.shares_held===0){
+      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null;
+      p.reason='Position closed. Running AI strategist for fresh levels...';
+      closedTicker = true;
+    }
     pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
   }
   a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
-  commit('Admin: ' + act + ' ' + sh + ' ' + k);
+  syncFlatBudgets();
+  await commit('Admin: ' + act + ' ' + sh + ' ' + k);
+  if(closedTicker){
+    const allFlat = Object.values(pb.positions).every(pos => !pos.shares_held || +pos.shares_held === 0);
+    await triggerStrategist(allFlat ? '' : k);
+  }
 }
 window.onload = ()=>{ if(getStore('t','')){ g('t').value=getStore('t',''); load(); } };
 </script>
