@@ -25,7 +25,7 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "VIX elevated; waiting for a conservative dip into the low $340s before setting entry triggers.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
@@ -46,7 +46,7 @@
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Broadcom showing relative strength despite broader tech pullback. Watching for dip near $310-$315 support.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
@@ -67,21 +67,21 @@
     },
     "COIN": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Macro regime is risk-off (VIX > 22, QQQ 5d < -2%), favoring a conservative dip zone accumulation near support.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        96.0,
+        96,
         98.5
       ],
-      "dip_zone_min": 96.0,
+      "dip_zone_min": 96,
       "dip_zone_max": 98.5,
       "dip_confirm_15m_close_above": 99.2,
-      "breakout_15m_close_above": 104.0,
+      "breakout_15m_close_above": 104,
       "stop_15m_below": 96.5,
-      "profit_target": 108.0,
+      "profit_target": 108,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 101.5
     }
