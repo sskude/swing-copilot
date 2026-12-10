@@ -22,7 +22,25 @@
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
   },
-  "positions": {},
+  "positions": {
+    "TSLA": {
+      "mode": "ACTIVE_WATCH",
+      "reason": "Added manually. Running AI strategist now...",
+      "tranche_budget": 1364.98,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null
+    }
+  },
   "trade_history": [
     {
       "date": "2026-12-09",
