@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2731.18,
     "cash_usd": 2731.18,
-    "per_stock_budget_usd": 910.39,
-    "tranche_budget_usd": 455.2,
+    "per_stock_budget_usd": 682.79,
+    "tranche_budget_usd": 341.4,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
     "last_eod_date": "2026-12-09",
@@ -26,65 +26,82 @@
     "NVDA": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Pending delayed 10-Q SEC filing headline active within 48h; holding off new entries until resolution.",
-      "tranche_budget": 455.2,
+      "tranche_budget": 341.4,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        123.0,
-        126.0,
-        131.0
+        123,
+        126,
+        131
       ],
-      "dip_zone_min": 123.0,
+      "dip_zone_min": 123,
       "dip_zone_max": 126.5,
       "dip_confirm_15m_close_above": 127.5,
-      "breakout_15m_close_above": 133.0,
-      "stop_15m_below": 120.0,
-      "profit_target": 138.0,
+      "breakout_15m_close_above": 133,
+      "stop_15m_below": 120,
+      "profit_target": 138,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 130.0
+      "breakout_stop_15m_below": 130
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
       "reason": "Re-evaluating at conservative dip zones following recent stop out amid broader market pullback.",
-      "tranche_budget": 455.2,
+      "tranche_budget": 341.4,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        66.0,
-        69.0,
-        72.0
+        66,
+        69,
+        72
       ],
-      "dip_zone_min": 66.0,
-      "dip_zone_max": 69.0,
+      "dip_zone_min": 66,
+      "dip_zone_max": 69,
       "dip_confirm_15m_close_above": 69.8,
       "breakout_15m_close_above": 72.5,
       "stop_15m_below": 64.5,
       "profit_target": 75.5,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 71.0
+      "breakout_stop_15m_below": 71
     },
     "PANW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Resetting levels after stop hit; focusing on lower support near 440-448 range given defensive macro stance.",
-      "tranche_budget": 455.2,
+      "tranche_budget": 341.4,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        435.0,
-        445.0,
-        460.0
+        435,
+        445,
+        460
       ],
-      "dip_zone_min": 435.0,
-      "dip_zone_max": 445.0,
+      "dip_zone_min": 435,
+      "dip_zone_max": 445,
       "dip_confirm_15m_close_above": 447.5,
-      "breakout_15m_close_above": 461.0,
-      "stop_15m_below": 426.0,
-      "profit_target": 476.0,
+      "breakout_15m_close_above": 461,
+      "stop_15m_below": 426,
+      "profit_target": 476,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 451.0
+      "breakout_stop_15m_below": 451
+    },
+    "TSLA": {
+      "mode": "ACTIVE_WATCH",
+      "reason": "Added manually. Running AI strategist now...",
+      "tranche_budget": 341.4,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null
     }
   },
   "trade_history": [
