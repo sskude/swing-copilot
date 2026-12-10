@@ -4,22 +4,43 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swing Copilot</title>
 <style>
-body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:12px;max-width:600px;margin:auto}
-.card{background:#1e293b;border-radius:10px;padding:12px;margin-bottom:12px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
-.fld{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:10px 12px 24px;max-width:560px;margin:auto}
+.top{position:sticky;top:0;z-index:10;background:#0f172a;padding:6px 0 8px;border-bottom:1px solid #1e293b;margin-bottom:10px}
+.top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi{font-size:12px;color:#94a3b8;line-height:1.35}.kpi b{color:#f8fafc}
+.btn-ic{width:34px;height:34px;padding:0;margin:0;border-radius:8px;background:#1e293b;color:#38bdf8;border:1px solid #334155;font-size:16px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.tab{padding:8px 4px;margin:0;border-radius:8px;background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:12px;font-weight:700}
+.tab.on{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.pill{width:auto;padding:7px 12px;margin:0;border-radius:99px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;font-size:13px;white-space:nowrap}
+.pill.on{background:#0284c7;color:#fff;border-color:#38bdf8}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px}
+.card{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #263348}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .row .fld,.row3 .fld{margin-top:0}
 label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
-input,select,button{width:100%;padding:9px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:15px}
+input,select,button{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:15px}
 button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer;margin-top:10px}
-.btn-del{width:auto;float:right;padding:3px 8px;margin:0;background:#ef4444;color:#fff;font-size:11px}
-.btn-fresh{background:#a855f7;color:#fff}
-h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
-.rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:6px;margin-bottom:6px;line-height:1.35}
-.tot{font-size:0.85rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:7px 10px;border-radius:6px;border:1px solid #334155}
-.sec{font-size:11px;font-weight:700;color:#64748b;margin:8px 0 4px;border-top:1px solid #334155;padding-top:6px}
-#msg{padding:10px;border-radius:8px;margin-bottom:10px;font-weight:600;display:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{margin:0;background:#0f172a;color:#94a3b8;border:1px solid #334155}
+.seg button.buy{background:#22c55e;color:#052e16;border-color:#22c55e}
+.seg button.sell{background:#ef4444;color:#fff;border-color:#ef4444}
+.btn-del{width:auto;padding:5px 10px;margin:0;background:#ef4444;color:#fff;font-size:11px}
+.btn-fresh{background:#a855f7;color:#fff;margin-top:0;margin-bottom:10px}
+.btn-max{width:auto;padding:2px 7px;margin:0 0 0 6px;background:#334155;color:#38bdf8;font-size:10px;border-radius:4px}
+h3{margin:0 0 6px;color:#38bdf8;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
+small{color:#94a3b8}
+.rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:9px;border-radius:8px;margin:6px 0;line-height:1.4;border-left:3px solid #38bdf8}
+.tot{font-size:0.82rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155}
+.sec{font-size:10px;font-weight:700;color:#64748b;margin:10px 0 2px;border-top:1px solid #334155;padding-top:8px;letter-spacing:0.05em}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #263348}
+.wrow:last-child{border-bottom:none}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
+.hrow:last-child{border-bottom:none}
+#msg{padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600;display:none}
 </style>
 </head>
 <body>
@@ -34,45 +55,75 @@ h3{margin:0 0 6px;color:#38bdf8;font-size:1rem}small{color:#94a3b8}
 </div>
 
 <div id="app" style="display:none">
-  <div class="card">
-    <h3>Account <button type="button" style="width:auto;float:right;padding:4px 10px;margin:0" onclick="load()">↻</button></h3>
-    <div id="stats"></div>
-    <div class="row3">
-      <div class="fld"><label for="cash_usd">Cash (USD)</label><input id="cash_usd" type="number" step="0.01" oninput="previewCash()"></div>
-      <div class="fld"><label for="cash_dkk">Cash (DKK)</label><input id="cash_dkk" type="number" step="0.01" oninput="previewCash()"></div>
-      <div class="fld"><label for="vol">Monthly Vol (DKK)</label><input id="vol" type="number" step="0.01"></div>
+  <div class="top">
+    <div class="top-row">
+      <div class="kpi" id="stats">Loading...</div>
+      <button type="button" class="btn-ic" onclick="load()" title="Refresh">↻</button>
     </div>
-    <div class="tot" id="cash_tot">Collective Cash: $0.00 (0 DKK)</div>
-    <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
+    <div class="tabs">
+      <button type="button" class="tab on" id="tb_play" onclick="setTab('play')">Playbook</button>
+      <button type="button" class="tab" id="tb_trade" onclick="setTab('trade')">Trade</button>
+      <button type="button" class="tab" id="tb_acc" onclick="setTab('acc')">Account</button>
+      <button type="button" class="tab" id="tb_hist" onclick="setTab('hist')">History</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h3>Log Trade Fill</h3>
-    <div class="row">
-      <div class="fld"><label for="tk">Ticker</label><select id="tk"></select></div>
-      <div class="fld"><label for="act">Action</label><select id="act"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></div>
-      <div class="fld"><label for="sh">Shares</label><input id="sh" type="number" step="0.0001" placeholder="0.0000"></div>
-      <div class="fld"><label for="pr">Fill Price (USD)</label><input id="pr" type="number" step="0.01" placeholder="0.00"></div>
-    </div>
-    <div class="fld"><label for="rsn">Trade Note / Reason (Optional)</label><input id="rsn" placeholder="e.g. Tranche 2 dip confirm"></div>
-    <button type="button" style="background:#22c55e" onclick="fill()">Commit Trade</button>
-  </div>
-
-  <div class="card">
-    <h3>Watchlist</h3>
-    <div class="row">
-      <div class="fld"><label for="new_tk">New Ticker Symbol</label><input id="new_tk" placeholder="e.g. AMD" style="text-transform:uppercase"></div>
-      <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add Ticker</button></div>
-    </div>
+  <div id="v_play">
     <div id="fresh_wrap"></div>
+    <div class="pills" id="pills"></div>
+    <div id="pos_card"></div>
   </div>
 
-  <div id="pos"></div>
-  <div class="card"><h3>History</h3><div id="hist"></div></div>
+  <div id="v_trade" style="display:none">
+    <div class="card">
+      <h3>Log Trade Fill</h3>
+      <div class="fld"><label for="tk">Ticker</label><select id="tk" onchange="updTradeHint()"></select></div>
+      <div class="fld"><label>Action</label>
+        <div class="seg">
+          <button type="button" id="b_buy" class="buy" onclick="setAct('BUY')">BUY</button>
+          <button type="button" id="b_sell" onclick="setAct('SELL')">SELL</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="fld"><label for="sh">Shares <button type="button" id="btn_max" class="btn-max" style="display:none" onclick="fillMax()">Max</button></label><input id="sh" type="number" step="0.0001" placeholder="0.0000"></div>
+        <div class="fld"><label for="pr">Fill Price (USD)</label><input id="pr" type="number" step="0.01" placeholder="0.00"></div>
+      </div>
+      <div class="fld"><label for="rsn">Trade Note (Optional)</label><input id="rsn" placeholder="e.g. Tranche 1 dip confirm"></div>
+      <button type="button" style="background:#22c55e" onclick="fill()">Commit Trade</button>
+    </div>
+  </div>
+
+  <div id="v_acc" style="display:none">
+    <div class="card">
+      <h3>Cash & Fee Cap</h3>
+      <div class="row3">
+        <div class="fld"><label for="cash_usd">Cash (USD)</label><input id="cash_usd" type="number" step="0.01" oninput="previewCash()"></div>
+        <div class="fld"><label for="cash_dkk">Cash (DKK)</label><input id="cash_dkk" type="number" step="0.01" oninput="previewCash()"></div>
+        <div class="fld"><label for="vol">Monthly Vol</label><input id="vol" type="number" step="0.01"></div>
+      </div>
+      <div class="tot" id="cash_tot">Collective Cash: $0.00 (0 DKK)</div>
+      <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
+    </div>
+    <div class="card">
+      <h3>Watchlist</h3>
+      <div class="row">
+        <div class="fld"><label for="new_tk">New Symbol</label><input id="new_tk" placeholder="e.g. AMD" style="text-transform:uppercase"></div>
+        <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add</button></div>
+      </div>
+      <div id="wlist" style="margin-top:8px"></div>
+    </div>
+  </div>
+
+  <div id="v_hist" style="display:none">
+    <div class="card">
+      <h3>Trade History <small id="pnl_tot"></small></h3>
+      <div id="hist"></div>
+    </div>
+  </div>
 </div>
 
-  <script>
-let pb, sha, mem = {};
+<script>
+let pb, sha, mem = {}, curTab = 'play', selTk = '', curAct = 'BUY';
 const WORKFLOW_FILE = 'strategist.yml';
 const g = id => document.getElementById(id);
 const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
@@ -80,6 +131,35 @@ function say(txt, err){ const m=g('msg'); m.style.display='block'; m.style.backg
 function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
 function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
 const c = () => ({ o: g('o').value.trim() || getStore('o','sskude'), r: g('r').value.trim() || getStore('r','swing-copilot'), t: g('t').value.trim() || getStore('t','') });
+
+function setTab(t){
+  curTab = t;
+  ['play','trade','acc','hist'].forEach(x => {
+    g('v_'+x).style.display = x===t ? 'block' : 'none';
+    g('tb_'+x).classList.toggle('on', x===t);
+  });
+  if(t==='trade'){ g('tk').value = selTk; updTradeHint(); }
+}
+
+function setAct(a){
+  curAct = a;
+  g('b_buy').className = a==='BUY' ? 'buy' : '';
+  g('b_sell').className = a==='SELL' ? 'sell' : '';
+  updTradeHint();
+}
+
+function updTradeHint(){
+  const p = pb && pb.positions && pb.positions[g('tk').value];
+  const held = p ? (+p.shares_held || 0) : 0;
+  const btn = g('btn_max');
+  if(curAct==='SELL' && held > 0){ btn.style.display='inline-block'; btn.textContent='Max ('+held+')'; }
+  else { btn.style.display='none'; }
+}
+
+function fillMax(){
+  const p = pb && pb.positions && pb.positions[g('tk').value];
+  if(p && +p.shares_held > 0) g('sh').value = +p.shares_held;
+}
 
 function saveCfg(){
   const {o,r,t} = c();
@@ -96,7 +176,7 @@ async function load(){
     if(!res.ok){ const err = await res.json().catch(()=>({})); return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true); }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
-    say('Connected! Loaded playbook.json', false); render();
+    say('Synced with GitHub', false); render();
   }catch(e){ say('Error: ' + e.message, true); }
 }
 
@@ -129,46 +209,64 @@ function previewCash(){
 
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
-  const a = pb.account, fx = a.usd_dkk_rate || 6.903;
+  const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
+  if(!selTk || !pb.positions[selTk]) selTk = keys[0] || '';
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
-  g('stats').innerHTML = '<small>Collective Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) | Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b> | Vol: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b>/' + a.monthly_free_cap_dkk + ' DKK</small>';
+
+  g('stats').innerHTML = 'Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) · Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b><br>Fee Cap: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b> / ' + a.monthly_free_cap_dkk + ' DKK';
   g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
-  g('tk').innerHTML = Object.keys(pb.positions).map(k=>'<option>'+k+'</option>').join('');
+  g('tk').innerHTML = keys.map(k=>'<option'+(k===selTk?' selected':'')+'>'+k+'</option>').join('');
+  updTradeHint();
 
-  const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
-  g('fresh_wrap').innerHTML = (allFlat && Object.keys(pb.positions).length > 0)
-    ? '<button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist (All Tickers)</button>'
-    : '';
+  const allFlat = keys.length > 0 && keys.every(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
+  g('fresh_wrap').innerHTML = allFlat ? '<button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist (All Tickers)</button>' : '';
 
-  const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
-  const val = v => v != null ? v : '';
-  g('pos').innerHTML = Object.entries(pb.positions).map(([k,p])=>{
+  g('pills').innerHTML = keys.map(k => {
+    const held = +pb.positions[k].shares_held > 0;
+    return '<button type="button" class="pill'+(k===selTk?' on':'')+'" onclick="selTk=\''+k+'\';render()">'+(held?'<span class="dot"></span>':'')+k+'</button>';
+  }).join('');
+
+  if(selTk && pb.positions[selTk]){
+    const k = selTk, p = pb.positions[k], val = v => v != null ? v : '';
+    const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
-    const opts = allModes.map(m => '<option' + (p.mode===m?' selected':'') + '>' + m + '</option>').join('');
-    const delBtn = (!p.shares_held || p.shares_held === 0) ? '<button type="button" class="btn-del" onclick="delTk(\'' + k + '\')">Remove</button>' : '';
-    return '<div class="card"><h3>' + k + ': ' + p.shares_held + ' sh @ $' + (p.blended_gav||0).toFixed(2) + ' <small>(' + (p.tranches_filled||0) + '/2 tr)</small>' + delBtn + '</h3>' +
-      '<div class="rsn">' + (p.reason || 'No strategist note yet.') + '</div>' +
+    const opts = allModes.map(m => '<option'+(p.mode===m?' selected':'')+'>'+m+'</option>').join('');
+    g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tr</small></h3>' +
+      '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
       '<div class="row">' +
-        '<div class="fld"><label for="m_' + k + '">Mode</label><select id="m_' + k + '">' + opts + '</select></div>' +
-        '<div class="fld"><label for="s_' + k + '">Main Stop Below ($)</label><input id="s_' + k + '" type="number" step="0.01" value="' + val(p.stop_15m_below) + '" placeholder="None"></div>' +
-        '<div class="fld"><label for="p_' + k + '">Profit Target ($)</label><input id="p_' + k + '" type="number" step="0.01" value="' + val(p.profit_target) + '" placeholder="None"></div>' +
-        '<div class="fld"><label for="bs_' + k + '">Breakout Stop ($)</label><input id="bs_' + k + '" type="number" step="0.01" value="' + val(p.breakout_stop_15m_below) + '" placeholder="None"></div>' +
+        '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
+        '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(p.stop_15m_below)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="p_'+k+'">Profit Target ($)</label><input id="p_'+k+'" type="number" step="0.01" value="'+val(p.profit_target)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="bs_'+k+'">Breakout Stop ($)</label><input id="bs_'+k+'" type="number" step="0.01" value="'+val(p.breakout_stop_15m_below)+'" placeholder="None"></div>' +
       '</div>' +
       '<div class="sec">TRANCHE 1 / TRANCHE 2 ENTRY TRIGGERS</div>' +
       '<div class="row">' +
-        '<div class="fld"><label for="dmin_' + k + '">Dip Zone Min ($)</label><input id="dmin_' + k + '" type="number" step="0.01" value="' + val(p.dip_zone_min) + '" placeholder="None"></div>' +
-        '<div class="fld"><label for="dmax_' + k + '">Dip Zone Max ($)</label><input id="dmax_' + k + '" type="number" step="0.01" value="' + val(p.dip_zone_max) + '" placeholder="None"></div>' +
-        '<div class="fld"><label for="dc_' + k + '">Dip Confirm Above ($)</label><input id="dc_' + k + '" type="number" step="0.01" value="' + val(p.dip_confirm_15m_close_above) + '" placeholder="None"></div>' +
-        '<div class="fld"><label for="b_' + k + '">Breakout Above ($)</label><input id="b_' + k + '" type="number" step="0.01" value="' + val(p.breakout_15m_close_above) + '" placeholder="None"></div>' +
+        '<div class="fld"><label for="dmin_'+k+'">Dip Min ($)</label><input id="dmin_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_min)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="dmax_'+k+'">Dip Max ($)</label><input id="dmax_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_max)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="dc_'+k+'">Dip Confirm ($)</label><input id="dc_'+k+'" type="number" step="0.01" value="'+val(p.dip_confirm_15m_close_above)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="b_'+k+'">Breakout ($)</label><input id="b_'+k+'" type="number" step="0.01" value="'+val(p.breakout_15m_close_above)+'" placeholder="None"></div>' +
       '</div>' +
-      '<button type="button" onclick="savePos(\'' + k + '\')">Save ' + k + '</button></div>';
+      '<button type="button" onclick="savePos(\''+k+'\')">Save '+k+' Levels</button></div>';
+  } else { g('pos_card').innerHTML = ''; }
+
+  g('wlist').innerHTML = keys.map(k => {
+    const held = +pb.positions[k].shares_held || 0;
+    const act = held === 0 ? '<button type="button" class="btn-del" onclick="delTk(\''+k+'\')">Remove</button>' : '<small>'+held+' sh held</small>';
+    return '<div class="wrow"><b>'+k+'</b>'+act+'</div>';
   }).join('');
-  g('hist').innerHTML = (pb.trade_history||[]).slice().reverse().map(x => '<small>' + x.date + ' <b>' + x.ticker + '</b> ' + x.action + ' ' + x.shares + ' @ $' + x.price + (x.pnl_usd!=null?' ($'+x.pnl_usd+')':'') + '</small><br>').join('');
+
+  const hist = (pb.trade_history||[]).slice().reverse();
+  const netPnl = hist.reduce((s, x) => s + (+x.pnl_usd || 0), 0);
+  g('pnl_tot').textContent = 'Net: ' + (netPnl>=0?'+':'') + '$' + netPnl.toFixed(2);
+  g('hist').innerHTML = hist.length ? hist.map(x => {
+    const pTxt = x.pnl_usd!=null ? '<b style="color:'+(x.pnl_usd>=0?'#22c55e':'#ef4444')+'">'+(x.pnl_usd>=0?'+':'')+'$'+x.pnl_usd+'</b>' : '<small>OPEN</small>';
+    return '<div class="hrow"><div><b>'+x.ticker+'</b> <small>'+x.action+' '+x.shares+' @ $'+x.price+'</small><br><small>'+x.date+(x.reason?' · '+x.reason:'')+'</small></div><div>'+pTxt+'</div></div>';
+  }).join('') : '<small>No trades logged yet.</small>';
 }
 
-    function pollForLevels(sym, prevSha, attempts = 0){
+function pollForLevels(sym, prevSha, attempts = 0){
   if(attempts >= 15) return say('Strategist still running in GitHub Actions — tap ↻ in a moment.', false);
   setTimeout(async () => {
     await load();
@@ -217,8 +315,10 @@ async function addTk(){
     watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
     breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null
   };
+  selTk = sym;
   syncFlatBudgets();
   g('new_tk').value = '';
+  setTab('play');
   await commit('Admin: add ' + sym);
   await triggerStrategist(sym);
 }
@@ -227,6 +327,7 @@ async function delTk(k){
   if(pb.positions[k].shares_held > 0) return say('Sell shares before removing ' + k, true);
   if(!confirm('Remove ' + k + ' from watchlist?')) return;
   delete pb.positions[k];
+  if(selTk === k) selTk = Object.keys(pb.positions)[0] || '';
   syncFlatBudgets();
   await commit('Admin: remove ' + k);
 }
@@ -249,7 +350,7 @@ function savePos(k){
 }
 
 async function fill(){
-  const k=g('tk').value, act=g('act').value, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
+  const k=g('tk').value, act=curAct, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
   if(!sh||!pr) return say('Enter shares & price first.', true);
   const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10), fx=a.usd_dkk_rate||6.903;
   if(a.cash_usd_bal == null) a.cash_usd_bal = a.cash_usd || 0;
@@ -272,7 +373,9 @@ async function fill(){
     pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
   }
   a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
+  selTk = k; g('sh').value=''; g('pr').value=''; g('rsn').value='';
   syncFlatBudgets();
+  setTab('play');
   await commit('Admin: ' + act + ' ' + sh + ' ' + k);
   if(closedTicker){
     const allFlat = Object.values(pb.positions).every(pos => !pos.shares_held || +pos.shares_held === 0);
