@@ -147,11 +147,20 @@ def merge_with_guardrails(pb, ai_out):
     return upd
 if __name__ == "__main__":
     now_cph, force = datetime.now(CPH_TZ), "--force" in sys.argv
+    only_tk = None
+    if "--ticker" in sys.argv:
+        idx = sys.argv.index("--ticker")
+        if idx + 1 < len(sys.argv):
+            only_tk = sys.argv[idx + 1].strip().upper()
+            force = True
+
     today_s = now_cph.strftime("%Y-%m-%d")
-    if not force and (now_cph.weekday() >= 5 or now_cph.hour != 15): sys.exit(0)
+    if not force and (now_cph.weekday() >= 5 or now_cph.hour != 15):
+        sys.exit(0)
     pb = load_playbook()
-    if not force and pb["account"].get("last_brief_date") == today_s: sys.exit(0)
-    
+    if not force and pb["account"].get("last_brief_date") == today_s:
+        sys.exit(0)
+
     # 1. Refresh live USD/DKK FX rate and recalculate total USD cash
     fx = fetch_usd_dkk(pb["account"].get("usd_dkk_rate", 6.95))
     pb["account"]["usd_dkk_rate"] = fx
@@ -163,10 +172,22 @@ if __name__ == "__main__":
     # 2. Recalculate tranche budgets ONLY if 100% flat (0 shares held across all tickers)
     sync_tranche_budgets(pb)
 
-    mdata = gather_market_context(list(pb["positions"].keys()))
-    ai_res = call_gemini_strategist(pb, mdata, now_cph)
-    upd = merge_with_guardrails(pb, ai_res)
-    upd["account"]["last_brief_date"] = today_s
-    save_playbook(upd)
-    srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
-    send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | FX {upd['account']['usd_dkk_rate']} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
+    if only_tk:
+        if only_tk not in pb["positions"]:
+            sys.exit(0)
+        sub_pb = copy.deepcopy(pb)
+        sub_pb["positions"] = {only_tk: pb["positions"][only_tk]}
+        mdata = gather_market_context([only_tk])
+        ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
+        upd = merge_with_guardrails(pb, ai_res)
+        save_playbook(upd)
+        src = f"{mdata[only_tk]['price_source']}+{mdata[only_tk]['news_source']}"
+        send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {only_tk} ({src})", ai_res["positions"][only_tk]["reason"], priority="default", tags="sparkles")
+    else:
+        mdata = gather_market_context(list(pb["positions"].keys()))
+        ai_res = call_gemini_strategist(pb, mdata, now_cph)
+        upd = merge_with_guardrails(pb, ai_res)
+        upd["account"]["last_brief_date"] = today_s
+        save_playbook(upd)
+        srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
+        send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | FX {upd['account']['usd_dkk_rate']} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
