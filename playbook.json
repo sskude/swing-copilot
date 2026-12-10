@@ -11,7 +11,7 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2732.02,
     "cash_usd": 2732.02,
-    "per_stock_budget_usd": 683.0,
+    "per_stock_budget_usd": 683,
     "tranche_budget_usd": 341.5,
     "max_tranches": 2,
     "last_brief_date": "2026-12-10",
@@ -84,26 +84,6 @@
       "profit_target": 490,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 462
-    },
-    "AMD": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Tracking conservative dip zone amid macro risk-off regime.",
-      "tranche_budget": 341.5,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        414.0,
-        416.5
-      ],
-      "dip_zone_min": 414.0,
-      "dip_zone_max": 416.5,
-      "dip_confirm_15m_close_above": 418.5,
-      "breakout_15m_close_above": 435.0,
-      "stop_15m_below": 408.0,
-      "profit_target": 445.0,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 425.0
     }
   },
   "trade_history": [
