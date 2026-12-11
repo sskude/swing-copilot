@@ -1,7 +1,7 @@
 import copy, json, os, pytz, requests, sys, yfinance as yf
 from datetime import datetime, timedelta
 PLAYBOOK_FILE, CPH_TZ = "playbook.json", pytz.timezone("Europe/Copenhagen")
-GEMINI_API_KEY, GEMINI_MODEL = os.environ.get("GEMINI_API_KEY", ""), "gemini-3.5-flash-lite"
+GEMINI_API_KEY, GEMINI_MODEL = os.environ.get("GEMINI_API_KEY", ""), "gemini-2.5-flash"
 TD_KEY, FH_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip(), os.environ.get("FINNHUB_API_KEY", "").strip()
 NTFY_HOST, TD_HOST, FH_HOST, GEMINI_HOST = "ntfy" + ".sh", "api" + ".twelvedata.com", "finnhub" + ".io", "generativelanguage" + ".googleapis.com"
 def load_playbook():
@@ -199,19 +199,29 @@ def call_gemini_strategist(pb, market_data, now_cph):
         f"{friday_rule}Keep daily_brief < 600 chars."
     )
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
+    import time as _time
     resp, last_err = None, None
-    for m in [GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
-        try:
-            r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=45)
-            resp = r
-            if r.status_code == 200:
-                break
-        except requests.RequestException as e:
-            last_err = e
+    for m in [GEMINI_MODEL, "gemini-3-flash-preview", "gemini-2.5-pro"]:
+        for attempt in range(2):
+            try:
+                r = requests.post(
+                    f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}",
+                    json=body,
+                    timeout=45,
+                )
+                resp = r
+                if r.status_code == 200:
+                    return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                if r.status_code in (429, 500, 502, 503, 504):
+                    _time.sleep(3 * (attempt + 1))
+                    continue
+                break  # Non-retryable 4xx (e.g., 400/404) -> try next model immediately
+            except requests.RequestException as e:
+                last_err = e
+                _time.sleep(2)
     if resp is None:
         raise last_err
-    resp.raise_for_status()
-    return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
+    raise RuntimeError(f"Gemini API failed ({resp.status_code}): {resp.text[:300]}")
 
 def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_ticker=None):
     if not ai_res or "positions" not in ai_res:
