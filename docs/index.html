@@ -557,6 +557,24 @@ document.addEventListener('visibilitychange', () => {
 
 // Boot on page load
 if (c().t) load();
+
+// 1. Force all fetch() calls (GitHub, Finnhub, TwelveData) to bypass iOS Safari cache
+const _origFetch = window.fetch;
+window.fetch = function(resource, init = {}) {
+  return _origFetch(resource, { ...init, cache: 'no-store' });
+};
+
+// 2. Immediately re-sync when waking iPhone Safari or returning to the tab
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (typeof load === 'function') load();
+    else if (typeof refreshLiveQuotes === 'function') refreshLiveQuotes();
+  }
+});
+
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted && typeof load === 'function') load();
+});
 </script>
 </body>
 </html>
