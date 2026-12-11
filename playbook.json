@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2728.02,
     "cash_usd": 2728.02,
-    "per_stock_budget_usd": 909.34,
-    "tranche_budget_usd": 454.67,
+    "per_stock_budget_usd": 682,
+    "tranche_budget_usd": 341,
     "max_tranches": 2,
     "last_brief_date": "2026-12-11",
     "last_eod_date": "2026-12-10",
@@ -26,7 +26,7 @@
     "TSLA": {
       "mode": "ACTIVE_WATCH",
       "reason": "Tesla pulled back following the canceled SpaceX merger talks. VIX > 22 warrants a conservative dip setup.",
-      "tranche_budget": 454.67,
+      "tranche_budget": 341,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -47,7 +47,7 @@
     "AVGO": {
       "mode": "ACTIVE_WATCH",
       "reason": "Strong Q4 earnings and AI revenue guidance support Broadcom, but high VIX dictates waiting for a dip zone near support.",
-      "tranche_budget": 454.67,
+      "tranche_budget": 341,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -68,7 +68,7 @@
     "COIN": {
       "mode": "ACTIVE_WATCH",
       "reason": "Bitcoin and crypto proxies retreating under hawkish Fed pressure. Watching conservative dip zone around 96-98.5.",
-      "tranche_budget": 454.67,
+      "tranche_budget": 341,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -84,6 +84,24 @@
       "profit_target": 108,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 101.5
+    },
+    "NVDA": {
+      "mode": "ACTIVE_WATCH",
+      "reason": "Added manually. Running AI strategist now...",
+      "tranche_budget": 341,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "breakout_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "breakout_stop_15m_below": null,
+      "dip_zone_touched": false
     }
   },
   "trade_history": [
