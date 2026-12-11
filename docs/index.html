@@ -325,9 +325,14 @@ function render(){
 
   if(selTk && pb.positions[selTk]){
     const k = selTk, p = pb.positions[k], val = v => v != null ? v : '';
+    const modeLbl = {
+      ACTIVE_WATCH: '🔍 Waiting For Entry',
+      HOLD_PROTECT: '🛡️ Holding & Trailing',
+      NO_TRADE_EVENT_HOLD: '⏸️ Paused (Event / Earnings)'
+    };
     const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
-    const opts = allModes.map(m => '<option'+(p.mode===m?' selected':'')+'>'+m+'</option>').join('');
+    const opts = allModes.map(m => '<option value="'+m+'"'+(p.mode===m?' selected':'')+'>'+(modeLbl[m]||m)+'</option>').join('');
     g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tr</small></h3>' +
       '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
