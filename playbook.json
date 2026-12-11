@@ -25,7 +25,7 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Tesla pulled back following the canceled SpaceX merger talks. VIX > 22 warrants a conservative dip setup.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 457.43,
       "shares_held": 0,
       "blended_gav": 0,
@@ -42,11 +42,12 @@
       "stop_15m_below": 332,
       "profit_target": 380,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 355
+      "breakout_stop_15m_below": 355,
+      "dip_zone_touched": false
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Strong Q4 earnings and AI revenue guidance support Broadcom, but high VIX dictates waiting for a dip zone near support.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 457.43,
       "shares_held": 0,
       "blended_gav": 0,
@@ -63,11 +64,12 @@
       "stop_15m_below": 302,
       "profit_target": 355,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 325
+      "breakout_stop_15m_below": 325,
+      "dip_zone_touched": false
     },
     "COIN": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Bitcoin and crypto proxies retreating under hawkish Fed pressure. Watching conservative dip zone around 96-98.5.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 457.43,
       "shares_held": 0,
       "blended_gav": 0,
@@ -83,7 +85,8 @@
       "stop_15m_below": 94.5,
       "profit_target": 108,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 101.5
+      "breakout_stop_15m_below": 101.5,
+      "dip_zone_touched": false
     }
   },
   "trade_history": [
