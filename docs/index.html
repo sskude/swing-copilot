@@ -249,11 +249,15 @@ async function commit(msg){
 }
 
 function syncFlatBudgets(){
-  const a = pb.account, pos = Object.values(pb.positions);
+  const a = pb.account, fx = a.usd_dkk_rate || 6.8853, pos = Object.values(pb.positions);
+  const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
+  const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
+  const cash = +(usdBal + dkkBal / fx).toFixed(2);
+  a.cash_usd = cash;
   const totShares = pos.reduce((s, p) => s + (+p.shares_held || 0), 0);
   if(totShares === 0 && pos.length > 0){
-    const maxTr = a.max_tranches || 2, cash = +a.cash_usd || 0;
-    a.total_budget_usd = +cash.toFixed(2);
+    const maxTr = a.max_tranches || 2;
+    a.total_budget_usd = cash;
     a.per_stock_budget_usd = +(cash / pos.length).toFixed(2);
     a.tranche_budget_usd = +(cash / (pos.length * maxTr)).toFixed(2);
     pos.forEach(p => p.tranche_budget = a.tranche_budget_usd);
@@ -322,8 +326,9 @@ function render(){
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
+  const totDkk = Math.round(dkkBal + usdBal * fx);
 
-  g('stats').innerHTML = 'Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + Math.round(totUsd*fx) + ' DKK) · Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b><br>Fee Cap: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b> / ' + a.monthly_free_cap_dkk + ' DKK';
+  g('stats').innerHTML = 'Cash: <b>$' + totUsd.toFixed(2) + '</b> (' + totDkk + ' DKK) · Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b><br>Fee Cap: <b>' + a.monthly_volume_dkk.toFixed(0) + '</b> / ' + a.monthly_free_cap_dkk + ' DKK';
   g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
   g('tk').innerHTML = keys.map(k=>'<option'+(k===selTk?' selected':'')+'>'+k+'</option>').join('');
   updTradeHint();
