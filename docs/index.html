@@ -47,11 +47,10 @@ small{color:#94a3b8}
 .sec{font-size:10px;font-weight:700;color:#64748b;margin:10px 0 2px;border-top:1px solid #334155;padding-top:8px;letter-spacing:0.05em}
 .wrow,.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
 .wrow:last-child,.hrow:last-child{border-bottom:none}
-#msg{padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600;display:none;opacity:1;transition:opacity 0.4s ease}
+#msg{padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px;opacity:0;transition:opacity 0.3s ease;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="msg"></div>
 
 <div class="card" id="cfg">
   <h3>GitHub Setup</h3>
@@ -64,7 +63,10 @@ small{color:#94a3b8}
   <div class="top">
     <div class="top-row">
       <div class="kpi" id="stats">Loading...</div>
-      <button type="button" class="btn-ic" onclick="load()" title="Refresh">↻</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <div id="msg"></div>
+        <button type="button" class="btn-ic" onclick="load()" title="Refresh">↻</button>
+      </div>
     </div>
     <div class="tabs">
       <button type="button" class="tab on" id="tb_play" onclick="setTab('play')">Playbook</button>
@@ -140,14 +142,13 @@ const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
 const fhBase = () => 'https://' + ['finnhub','io'].join('.') + '/api/v1/quote';
 let msgTmr;
 function say(txt, err){
-  const m=g('msg');
+  const m=g('msg'); if(!m) return;
   clearTimeout(msgTmr);
-  m.style.display='block';
-  m.style.opacity='1';
   m.style.background=err?'#ef4444':'#22c55e';
   m.style.color=err?'#fff':'#052e16';
   m.textContent=txt;
-  msgTmr = setTimeout(()=>{ m.style.opacity='0'; setTimeout(()=>{ m.style.display='none'; }, 400); }, err ? 6000 : 2500);
+  m.style.opacity='1';
+  msgTmr = setTimeout(()=>{ m.style.opacity='0'; }, err ? 6000 : 2500);
 }
 function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
 function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
