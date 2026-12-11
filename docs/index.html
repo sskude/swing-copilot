@@ -159,20 +159,30 @@ const c = () => ({
 });
 
 async function fetchFx(){
+  const fh = getStore('fh','');
+  // 1. Live intraday FX via Finnhub (if key is saved)
+  if(fh){
+    try{
+      const fhFxUrl = 'https://' + ['finnhub','io'].join('.') + '/api/v1/forex/rates?base=USD&token=' + fh;
+      const r = await fetch(fhFxUrl);
+      const d = await r.json();
+      if(d && d.quote && d.quote.DKK && pb && pb.account){
+        pb.account.usd_dkk_rate = +d.quote.DKK.toFixed(4);
+        syncFlatBudgets();
+        render();
+        return;
+      }
+    }catch(e){}
+  }
+
+  // 2. Fallback: daily ECB rate via Frankfurter
   try{
-    const r = await fetch('https://' + ['open','er-api','com'].join('.') + '/v6/latest/USD');
-    const d = await r.json();
-    if(d && d.rates && d.rates.DKK && pb && pb.account){
-      pb.account.usd_dkk_rate = +d.rates.DKK.toFixed(4);
-      render();
-      return;
-    }
-  }catch(e){}
-  try{
-    const r2 = await fetch('https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK');
+    const fbUrl = 'https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK';
+    const r2 = await fetch(fbUrl);
     const d2 = await r2.json();
     if(d2 && d2.rates && d2.rates.DKK && pb && pb.account){
       pb.account.usd_dkk_rate = +d2.rates.DKK.toFixed(4);
+      syncFlatBudgets();
       render();
     }
   }catch(e){}
