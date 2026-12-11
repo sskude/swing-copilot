@@ -226,7 +226,6 @@ async function fetchQuotes(){
   }));
   const qw = g('qbox_wrap');
   if(qw && selTk && pb.positions[selTk]) qw.innerHTML = buildStatusHtml(selTk, pb.positions[selTk]);
-  render();
 }
 
 async function load(quiet = false){
@@ -520,6 +519,34 @@ window.onload = ()=>{
     if(wd >= 1 && wd <= 5 && mins >= 930 && mins <= 1320) fetchQuotes();
   }, 15000);
 };
+  // Auto-refresh live quotes every 20s and sync playbook.json every 60s during market hours
+setInterval(() => {
+  if (document.hidden || !pb) return;
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  if (activeTag === 'INPUT' || activeTag === 'SELECT') return; // Don't interrupt typing
+
+  if (getStore('fh', '')) {
+    fetchQuotes();
+  }
+}, 20000);
+
+setInterval(() => {
+  if (document.hidden || !pb) return;
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  if (activeTag === 'INPUT' || activeTag === 'SELECT') return;
+
+  load(true);
+}, 60000);
+
+// Immediately refresh when switching back to the browser tab / unlocking phone
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && pb) {
+    load(true);
+  }
+});
+
+// Boot on page load
+if (c().t) load();
 </script>
 </body>
 </html>
