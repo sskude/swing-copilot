@@ -307,7 +307,7 @@ function buildStatusHtml(k, p){
   } else {
     rows.push([inHours ? '✅ My Session Window' : '⏳ My Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
-      const inDip = px >= p.dip_zone_min && px <= p.dip_zone_max;
+      const inDip = inHours && px >= p.dip_zone_min && px <= p.dip_zone_max;
       const s1 = p.dip_zone_touched || inDip;
       rows.push([s1 ? '✅ 1. Dip Zone Touched' : '⏳ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')', s1 ? (inDip ? 'Inside zone now' : 'Touched earlier') : pct(p.dip_zone_max)+'% away']);
       if(p.dip_confirm_15m_close_above){
