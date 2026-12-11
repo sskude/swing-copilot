@@ -127,24 +127,46 @@ def call_gemini_strategist(pb, market_data, now_cph):
         if r.status_code == 200: break
     resp.raise_for_status()
     return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
-def merge_with_guardrails(pb, ai_out):
-    upd = copy.deepcopy(pb)
-    for sym, ap in ai_out["positions"].items():
-        if sym not in upd["positions"]: continue
-        cur = upd["positions"][sym]
-        if float(cur["shares_held"]) > 0:
+def merge_with_guardrails(pb, ai_res, target_ticker=None):
+    if not ai_res or "positions" not in ai_res:
+        return pb
+    for sym, new_p in ai_res["positions"].items():
+        if target_ticker and sym != target_ticker:
+            continue
+        if sym not in pb.get("positions", {}):
+            continue
+        cur = pb["positions"][sym]
+        held = float(cur.get("shares_held", 0) or 0)
+        gav = float(cur.get("blended_gav", 0) or 0)
+
+        cur["reason"] = new_p.get("reason", cur.get("reason", ""))
+        cur["watch_zones"] = new_p.get("watch_zones", cur.get("watch_zones", []))
+        cur["dip_zone_min"] = new_p.get("dip_zone_min")
+        cur["dip_zone_max"] = new_p.get("dip_zone_max")
+        cur["dip_confirm_15m_close_above"] = new_p.get("dip_confirm_15m_close_above")
+        cur["breakout_15m_close_above"] = new_p.get("breakout_15m_close_above")
+        cur["breakout_stop_15m_below"] = new_p.get("breakout_stop_15m_below")
+        cur["profit_target"] = new_p.get("profit_target")
+
+        new_stop = new_p.get("stop_15m_below")
+        if held > 0:
             cur["mode"] = "HOLD_PROTECT"
-            os_, ns = cur.get("stop_15m_below"), ap.get("stop_15m_below")
-            if os_ and ns and ns >= os_: cur["stop_15m_below"] = round(float(ns), 2)
+            old_stop = cur.get("stop_15m_below")
+            if new_stop is not None:
+                if old_stop is not None and gav > 0:
+                    cur["stop_15m_below"] = max(float(old_stop), float(new_stop))
+                else:
+                    cur["stop_15m_below"] = float(new_stop)
         else:
-            cur["mode"] = ap["mode"]
-            cur["stop_15m_below"] = round(float(ap["stop_15m_below"]), 2) if ap.get("stop_15m_below") is not None else None
-        cur["reason"] = ap["reason"]
-        cur["watch_zones"] = [round(float(x), 2) for x in ap.get("watch_zones", [])]
-        for f in ["dip_zone_min", "dip_zone_max", "dip_confirm_15m_close_above", "breakout_15m_close_above", "breakout_stop_15m_below", "profit_target"]:
-            cur[f] = round(float(ap[f]), 2) if ap.get(f) is not None else None
+            proposed_mode = new_p.get("mode", "ACTIVE_WATCH")
+            cur["mode"] = proposed_mode if proposed_mode in ("ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD") else "ACTIVE_WATCH"
+            cur["stop_15m_below"] = float(new_stop) if new_stop is not None else None
+
+        # Reset two-step dip state & bar lock whenever fresh levels are applied
+        cur["dip_zone_touched"] = False
         cur["last_alert_bar"] = ""
-    return upd
+
+    return pb
 if __name__ == "__main__":
     now_cph, force = datetime.now(CPH_TZ), "--force" in sys.argv
     only_tk = None
