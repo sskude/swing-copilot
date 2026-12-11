@@ -15,7 +15,7 @@
     "tranche_budget_usd": 341.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-11",
-    "last_eod_date": "2026-12-10",
+    "last_eod_date": "2026-12-11",
     "cash_usd_bal": 131.88,
     "cash_dkk_bal": 15625
   },
@@ -43,9 +43,10 @@
       "last_alert_bar": "",
       "breakout_stop_15m_below": 418.27,
       "dip_zone_touched": false,
-      "last_price": 348.83,
-      "price_updated_at": "21:52 CET",
-      "session_date": "2026-12-11"
+      "last_price": 349.17,
+      "price_updated_at": "22:07 CET",
+      "session_date": "2026-12-11",
+      "prev_close": 347.87
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
@@ -67,9 +68,10 @@
       "last_alert_bar": "",
       "breakout_stop_15m_below": 336.21,
       "dip_zone_touched": false,
-      "last_price": 348.1,
-      "price_updated_at": "21:52 CET",
-      "session_date": "2026-12-11"
+      "last_price": 350.8,
+      "price_updated_at": "22:07 CET",
+      "session_date": "2026-12-11",
+      "prev_close": 322.66
     },
     "COIN": {
       "mode": "NO_TRADE_EVENT_HOLD",
@@ -91,9 +93,10 @@
       "last_alert_bar": "",
       "breakout_stop_15m_below": 109,
       "dip_zone_touched": false,
-      "last_price": 97.86,
-      "price_updated_at": "21:52 CET",
-      "session_date": "2026-12-11"
+      "last_price": 97.53,
+      "price_updated_at": "22:07 CET",
+      "session_date": "2026-12-11",
+      "prev_close": 100.59
     },
     "HOOD": {
       "mode": "NO_TRADE_EVENT_HOLD",
@@ -115,9 +118,10 @@
       "last_alert_bar": "",
       "breakout_stop_15m_below": 73.28,
       "dip_zone_touched": false,
-      "last_price": 66.93,
-      "price_updated_at": "21:52 CET",
-      "session_date": "2026-12-11"
+      "last_price": 67.13,
+      "price_updated_at": "22:07 CET",
+      "session_date": "2026-12-11",
+      "prev_close": 69.2
     }
   },
   "trade_history": [
