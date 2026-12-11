@@ -158,6 +158,17 @@ const c = () => ({
   t: getStore('t','') || g('t').value.trim()
 });
 
+async function fetchFx(){
+  try{
+    const r = await fetch('https://' + ['api','frankfurter','app'].join('.') + '/latest?from=USD&to=DKK');
+    const d = await r.json();
+    if(d && d.rates && d.rates.DKK && pb && pb.account){
+      pb.account.usd_dkk_rate = +d.rates.DKK.toFixed(4);
+      render();
+    }
+  }catch(e){}
+}
+
 function setTab(t){
   curTab = t;
   ['play','trade','acc','hist'].forEach(x => {
@@ -224,7 +235,7 @@ async function load(quiet = false){
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
     if(!quiet) say('Synced ' + ts, false);
-    render(); fetchQuotes();
+    render(); fetchQuotes(); fetchFx();
   }catch(e){ if(!quiet) say('Sync failed', true); }
 }
 
