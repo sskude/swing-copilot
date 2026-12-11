@@ -199,11 +199,17 @@ def call_gemini_strategist(pb, market_data, now_cph):
         f"{friday_rule}Keep daily_brief < 600 chars."
     )
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
-    resp = None
-    for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
-        r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=90)
-        resp = r
-        if r.status_code == 200: break
+    resp, last_err = None, None
+    for m in [GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
+        try:
+            r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=45)
+            resp = r
+            if r.status_code == 200:
+                break
+        except requests.RequestException as e:
+            last_err = e
+    if resp is None:
+        raise last_err
     resp.raise_for_status()
     return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
 
