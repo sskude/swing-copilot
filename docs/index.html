@@ -185,16 +185,17 @@ function saveCfg(){
 
 async function fetchQuotes(){
   const fh = getStore('fh',''); if(!fh || !pb) return;
+  const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
   await Promise.all(Object.keys(pb.positions).map(async sym => {
     try{
       const r = await fetch(fhBase() + '?symbol=' + sym + '&token=' + fh);
       const d = await r.json();
-      const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
       if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live · ' + ts};
     }catch(e){}
   }));
   const qw = g('qbox_wrap');
   if(qw && selTk && pb.positions[selTk]) qw.innerHTML = buildStatusHtml(selTk, pb.positions[selTk]);
+  render();
 }
 
 async function load(){
