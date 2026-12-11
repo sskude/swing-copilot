@@ -25,7 +25,7 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Maintaining ACTIVE_WATCH for Friday. Anchored near 10d swing low ($345.75) with strict 15m reclaim confirmation.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -42,13 +42,13 @@
       "profit_target": 420,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 417.2,
-      "dip_zone_touched": true,
+      "dip_zone_touched": false,
       "last_price": 347.35,
       "price_updated_at": "15:52 CET"
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Maintaining ACTIVE_WATCH for Friday. Dip zone aligned near swing support zone ($304.5-$316.0) offering >2.2:1 R:R.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -71,7 +71,7 @@
     },
     "COIN": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Friday weekend-gap hold: 24/7 crypto market volatility over weekend. Standing aside until Monday.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -94,7 +94,7 @@
     },
     "HOOD": {
       "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Friday weekend-gap hold: 24h market and crypto asset exposure risk into the weekend. Standing aside until Monday.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
