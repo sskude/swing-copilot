@@ -42,7 +42,9 @@
       "profit_target": 420,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 417.2,
-      "dip_zone_touched": false
+      "dip_zone_touched": true,
+      "last_price": 352.35,
+      "price_updated_at": "15:37 CET"
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
@@ -63,7 +65,9 @@
       "profit_target": 374,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 334.7,
-      "dip_zone_touched": false
+      "dip_zone_touched": false,
+      "last_price": 334.69,
+      "price_updated_at": "15:37 CET"
     },
     "COIN": {
       "mode": "NO_TRADE_EVENT_HOLD",
@@ -84,7 +88,9 @@
       "profit_target": 125,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 108.6,
-      "dip_zone_touched": false
+      "dip_zone_touched": false,
+      "last_price": 99.19,
+      "price_updated_at": "15:37 CET"
     },
     "HOOD": {
       "mode": "NO_TRADE_EVENT_HOLD",
@@ -105,7 +111,9 @@
       "profit_target": 85.46,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 73,
-      "dip_zone_touched": false
+      "dip_zone_touched": false,
+      "last_price": 67.91,
+      "price_updated_at": "15:37 CET"
     }
   },
   "trade_history": [
