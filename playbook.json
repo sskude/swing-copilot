@@ -8,15 +8,15 @@
     "over_cap_fee_pct": 0.0003,
     "usd_dkk_rate": 6.9086,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 12640.28,
+    "monthly_volume_dkk": 15002.93,
     "total_budget_usd": 2735.55,
-    "cash_usd": 2735.55,
+    "cash_usd": 2393.56,
     "per_stock_budget_usd": 683.89,
     "tranche_budget_usd": 341.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-11",
     "last_eod_date": "2026-12-10",
-    "cash_usd_bal": 473.88,
+    "cash_usd_bal": 131.89,
     "cash_dkk_bal": 15625
   },
   "ntfy": {
@@ -24,12 +24,12 @@
   },
   "positions": {
     "TSLA": {
-      "mode": "ACTIVE_WATCH",
+      "mode": "HOLD_PROTECT",
       "reason": "Friday low-risk pick. Anchoring dip zone to swing_10d_low support as VIX > 22 suggests volatility near recent lows.",
       "tranche_budget": 341.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
+      "shares_held": 0.9876,
+      "blended_gav": 346.28,
+      "tranches_filled": 1,
       "watch_zones": [
         333.25,
         345.25
@@ -42,7 +42,7 @@
       "profit_target": 385,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 418.27,
-      "dip_zone_touched": true,
+      "dip_zone_touched": false,
       "last_price": 346.6,
       "price_updated_at": "16:37 CET",
       "session_date": "2026-12-11"
@@ -142,6 +142,15 @@
       "pnl_usd": 16.87,
       "pnl_pct": 3.69,
       "reason": "Stopped out on 15 min below 70.8"
+    },
+    {
+      "date": "2026-12-11",
+      "ticker": "TSLA",
+      "action": "BUY",
+      "shares": 0.9876,
+      "price": 346.28,
+      "gav": 346.28,
+      "reason": "Trache 1 bought on 15 min dip confirm"
     }
   ]
 }
