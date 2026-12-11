@@ -33,13 +33,20 @@ button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:point
 .btn-max{width:auto;padding:2px 7px;margin:0 0 0 6px;background:#334155;color:#38bdf8;font-size:10px;border-radius:4px}
 h3{margin:0 0 6px;color:#38bdf8;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
 small{color:#94a3b8}
-.rsn{font-size:0.82rem;color:#cbd5e1;background:#0f172a;padding:9px;border-radius:8px;margin:6px 0;line-height:1.4;border-left:3px solid #38bdf8}
+.qbox{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px 10px;margin-bottom:8px}
+.qtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.qpx{font-size:1.15rem;font-weight:800;color:#f8fafc}
+.bar{position:relative;height:8px;background:#1e293b;border-radius:99px;margin:8px 0 4px}
+.bar-dip{position:absolute;top:0;height:8px;background:rgba(56,189,248,0.35);border-radius:4px}
+.bar-pin{position:absolute;top:-3px;width:4px;height:14px;background:#f8fafc;border-radius:2px;transform:translateX(-50%)}
+.bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#64748b}
+.chk{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid #1e293b;font-size:12px}
+.chk-r{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.rsn{font-size:0.8rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:8px;margin:6px 0;line-height:1.35;border-left:3px solid #38bdf8}
 .tot{font-size:0.82rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155}
 .sec{font-size:10px;font-weight:700;color:#64748b;margin:10px 0 2px;border-top:1px solid #334155;padding-top:8px;letter-spacing:0.05em}
-.wrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #263348}
-.wrow:last-child{border-bottom:none}
-.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
-.hrow:last-child{border-bottom:none}
+.wrow,.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
+.wrow:last-child,.hrow:last-child{border-bottom:none}
 #msg{padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600;display:none}
 </style>
 </head>
@@ -53,7 +60,6 @@ small{color:#94a3b8}
   <div class="fld"><label for="t">Fine-Grained PAT (Contents + Actions R/W)</label><input id="t" type="password" placeholder="github_pat_..."></div>
   <button type="button" onclick="saveCfg()">Connect</button>
 </div>
-
 <div id="app" style="display:none">
   <div class="top">
     <div class="top-row">
@@ -105,9 +111,14 @@ small{color:#94a3b8}
       <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
     </div>
     <div class="card">
+      <h3>Live Quote Feed (Optional)</h3>
+      <div class="fld"><label for="fh_key">Finnhub API Key (Stored locally on phone)</label><input id="fh_key" type="password" placeholder="Paste Finnhub key for instant live quotes"></div>
+      <button type="button" onclick="saveFh()">Save Live Feed Key</button>
+    </div>
+    <div class="card">
       <h3>Watchlist</h3>
       <div class="row">
-        <div class="fld"><label for="new_tk">New Symbol</label><input id="new_tk" placeholder="e.g. AMD" style="text-transform:uppercase"></div>
+        <div class="fld"><label for="new_tk">New Symbol</label><input id="new_tk" placeholder="e.g. TSLA" style="text-transform:uppercase"></div>
         <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add</button></div>
       </div>
       <div id="wlist" style="margin-top:8px"></div>
@@ -121,12 +132,12 @@ small{color:#94a3b8}
     </div>
   </div>
 </div>
-
 <script>
-let pb, sha, mem = {}, curTab = 'play', selTk = '', curAct = 'BUY';
+let pb, sha, mem = {}, quotes = {}, curTab = 'play', selTk = '', curAct = 'BUY';
 const WORKFLOW_FILE = 'strategist.yml';
 const g = id => document.getElementById(id);
 const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
+const fhBase = () => 'https://' + ['finnhub','io'].join('.') + '/api/v1/quote';
 function say(txt, err){ const m=g('msg'); m.style.display='block'; m.style.background=err?'#ef4444':'#22c55e'; m.style.color=err?'#fff':'#052e16'; m.textContent=txt; }
 function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
 function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
@@ -156,16 +167,26 @@ function updTradeHint(){
   else { btn.style.display='none'; }
 }
 
-function fillMax(){
-  const p = pb && pb.positions && pb.positions[g('tk').value];
-  if(p && +p.shares_held > 0) g('sh').value = +p.shares_held;
-}
+function fillMax(){ const p = pb && pb.positions && pb.positions[g('tk').value]; if(p && +p.shares_held > 0) g('sh').value = +p.shares_held; }
+function saveFh(){ setStore('fh', g('fh_key').value.trim()); say('Finnhub key saved locally!', false); fetchQuotes(); }
 
 function saveCfg(){
   const {o,r,t} = c();
   if(!o || !r || !t) return say('Please paste your GitHub token first.', true);
   setStore('o',o); setStore('r',r); setStore('t',t);
   say('Connecting to GitHub...', false); load();
+}
+
+async function fetchQuotes(){
+  const fh = getStore('fh',''); if(!fh || !pb) return;
+  await Promise.all(Object.keys(pb.positions).map(async sym => {
+    try{
+      const r = await fetch(fhBase() + '?symbol=' + sym + '&token=' + fh);
+      const d = await r.json();
+      if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live'};
+    }catch(e){}
+  }));
+  render();
 }
 
 async function load(){
@@ -176,7 +197,7 @@ async function load(){
     if(!res.ok){ const err = await res.json().catch(()=>({})); return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true); }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
-    say('Synced with GitHub', false); render();
+    say('Synced with GitHub', false); render(); fetchQuotes();
   }catch(e){ say('Error: ' + e.message, true); }
 }
 
@@ -185,7 +206,7 @@ async function commit(msg){
   const content = btoa(unescape(encodeURIComponent(JSON.stringify(pb,null,2)+'\n')));
   const url = apiBase() + o + '/' + r + '/contents/playbook.json';
   const res = await fetch(url, {method:'PUT', headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'Content-Type':'application/json'}, body: JSON.stringify({message:msg, content, sha})});
-  if(!res.ok){ const err = await res.json().catch(()=>({})); return say('Save failed (' + res.status + '): ' + (err.message || 'Check R/W permission'), true); }
+  if(!res.ok){ const err = await res.json().catch(()=>({})); return say('Save failed (' + res.status + ': ' + (err.message || 'Check R/W permission'), true); }
   sha = (await res.json()).content.sha; render(); say('Committed to playbook.json!', false);
 }
 
@@ -207,10 +228,60 @@ function previewCash(){
   g('cash_tot').textContent = 'Collective Cash: $' + (usd + dkk/fx).toFixed(2) + ' (' + Math.round(dkk + usd*fx) + ' DKK) @ ' + fx + ' FX';
 }
 
+function buildStatusHtml(k, p){
+  const q = quotes[k] || (p.last_price ? {px: +p.last_price, pc: +(p.prev_close||p.last_price), dp: p.prev_close ? +(((p.last_price-p.prev_close)/p.prev_close)*100).toFixed(2) : 0, src: p.price_updated_at || 'Cached'} : null);
+  if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
+  const px = q.px, pct = (t) => (((t - px) / px) * 100).toFixed(2);
+  const lo = +(p.stop_15m_below || px * 0.94), hi = +(p.profit_target || p.breakout_15m_close_above || px * 1.06);
+  const span = Math.max(0.01, hi - lo);
+  const clamp = v => Math.max(0, Math.min(100, ((v - lo) / span) * 100));
+  const pinPct = clamp(px);
+  const dipBar = (p.dip_zone_min && p.dip_zone_max) ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(4, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
+
+  const now = new Date();
+  const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
+  const [hh, mm] = cphStr.split(':').map(Number);
+  const mins = hh*60 + mm, wd = now.getDay();
+  const inHours = wd >= 1 && wd <= 5 && mins >= 960 && mins <= 1330;
+
+  let rows = [];
+  if(p.mode === 'NO_TRADE_EVENT_HOLD'){
+    rows.push(['🚫 Entry Gate', 'Blocked (Event Hold)']);
+  } else if(+p.shares_held > 0){
+    const gav = +p.blended_gav, upnl = (px - gav) * (+p.shares_held), upct = ((px - gav)/gav)*100;
+    rows.push(['💰 Unrealized P&L', '<b style="color:'+(upnl>=0?'#22c55e':'#ef4444')+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+upct.toFixed(2)+'%)</b>']);
+    rows.push([upct >= 3 ? '✅ +3% Breakeven Lock' : '⏳ +3% Breakeven Lock', upct >= 3 ? 'Unlocked ($'+(gav*1.001).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')']);
+    if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Cushion' : '🚨 Stop Breached', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
+    if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '⏳ Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
+  } else {
+    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET ('+cphStr+')']);
+    if(p.dip_zone_min && p.dip_zone_max){
+      const inDip = px >= p.dip_zone_min && px <= p.dip_zone_max;
+      const s1 = p.dip_zone_touched || inDip;
+      rows.push([s1 ? '✅ 1. Dip Zone Touched' : '⏳ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')', s1 ? (inDip ? 'Inside zone now' : 'Touched earlier') : pct(p.dip_zone_max)+'% away']);
+      if(p.dip_confirm_15m_close_above){
+        const s2 = s1 && px >= p.dip_confirm_15m_close_above;
+        rows.push([s2 ? '✅ 2. Dip Confirm' : '⏳ 2. Dip Confirm (>$'+p.dip_confirm_15m_close_above+')', s2 ? 'Holding above confirm!' : (s1 ? '+'+pct(p.dip_confirm_15m_close_above)+'% needed' : 'Waiting for Step 1')]);
+      }
+    }
+    if(p.breakout_15m_close_above){
+      const bo = px >= p.breakout_15m_close_above;
+      rows.push([bo ? '✅ Breakout Trigger' : '⏳ Breakout (>$'+p.breakout_15m_close_above+')', bo ? 'Above breakout!' : '+'+pct(p.breakout_15m_close_above)+'% away']);
+    }
+    if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
+  }
+
+  return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
+    '<div class="bar">'+dipBar+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
+    '<div class="bar-lbl"><span>Stop $'+lo.toFixed(1)+'</span><span>Target $'+hi.toFixed(1)+'</span></div>' +
+    '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
+}
+
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
   const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
   if(!selTk || !pb.positions[selTk]) selTk = keys[0] || '';
+  g('fh_key').value = getStore('fh','');
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
@@ -234,6 +305,7 @@ function render(){
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => '<option'+(p.mode===m?' selected':'')+'>'+m+'</option>').join('');
     g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tr</small></h3>' +
+      buildStatusHtml(k, p) +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
       '<div class="row">' +
         '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
@@ -294,13 +366,12 @@ async function triggerStrategist(sym = ''){
     say('Workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
   }
 }
-
 async function runFreshStart(){
   const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
   if(!allFlat) return say('Fresh Start is only available when 0 shares are held across all tickers.', true);
   if(!confirm('Run AI Strategist across ALL tickers and reset tranche budgets?')) return;
   syncFlatBudgets();
-  Object.values(pb.positions).forEach(p => { p.reason = 'Fresh Start requested. Running AI strategist...'; });
+  Object.values(pb.positions).forEach(p => { p.reason = 'Fresh Start requested. Running AI strategist...'; p.dip_zone_touched = false; });
   await commit('Admin: fresh start reset');
   await triggerStrategist('');
 }
@@ -313,7 +384,7 @@ async function addTk(){
     mode: 'ACTIVE_WATCH', reason: 'Added manually. Running AI strategist now...',
     tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
     watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
-    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null
+    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null, dip_zone_touched: false
   };
   selTk = sym;
   syncFlatBudgets();
@@ -360,13 +431,13 @@ async function fill(){
   if(act==='BUY'){
     const tot = p.shares_held*p.blended_gav + usd;
     p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
-    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
+    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; p.dip_zone_touched=false; a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
     pb.trade_history.push({date:dt,ticker:k,action:'BUY',shares:sh,price:pr,gav:p.blended_gav,reason:rsn});
   } else {
     const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
     p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
     if(p.shares_held===0){
-      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null;
+      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; p.dip_zone_touched=false;
       p.reason='Position closed. Running AI strategist for fresh levels...';
       closedTicker = true;
     }
