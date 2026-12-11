@@ -180,7 +180,7 @@ function saveCfg(){
   const t = g('t').value.trim();
   if(!o || !r || !t) return say('Please paste your GitHub token first.', true);
   setStore('o',o); setStore('r',r); setStore('t',t);
-  say('Connecting to GitHub...', false); load();
+  load();
 }
 
 async function fetchQuotes(){
@@ -189,7 +189,8 @@ async function fetchQuotes(){
     try{
       const r = await fetch(fhBase() + '?symbol=' + sym + '&token=' + fh);
       const d = await r.json();
-      if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live'};
+      const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live · ' + ts};
     }catch(e){}
   }));
   const qw = g('qbox_wrap');
@@ -198,14 +199,19 @@ async function fetchQuotes(){
 
 async function load(){
   const {o,r,t} = c(); if(!t) return;
+  say('Syncing with GitHub...', false);
   try{
     const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
     const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
-    if(!res.ok){ const err = await res.json().catch(()=>({})); return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true); }
-    if(res.status === 401){ g('cfg').style.display='block'; }
+    if(!res.ok){
+      if(res.status === 401){ g('cfg').style.display='block'; }
+      const err = await res.json().catch(()=>({}));
+      return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true);
+    }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
-    say('Synced with GitHub', false); render(); fetchQuotes();
+    const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    say('Synced at ' + ts, false); render(); fetchQuotes();
   }catch(e){ say('Error: ' + e.message, true); }
 }
 
@@ -284,7 +290,6 @@ function buildStatusHtml(k, p){
     '<div class="bar-lbl"><span>Stop $'+lo.toFixed(1)+'</span><span>Target $'+hi.toFixed(1)+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
-
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
   const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
@@ -300,7 +305,7 @@ function render(){
   updTradeHint();
 
   const allFlat = keys.length > 0 && keys.every(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
-  g('fresh_wrap').innerHTML = allFlat ? '<div class="card"><h3>Portfolio Reset</h3><small>Recalculate equal tranche budgets and run AI Strategist across all flat tickers.</small><button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist</button></div>' : '';
+  if(g('fresh_wrap')) g('fresh_wrap').innerHTML = allFlat ? '<div class="card"><h3>Portfolio Reset</h3><small>Recalculate equal tranche budgets and run AI Strategist across all flat tickers.</small><button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist</button></div>' : '';
 
   g('pills').innerHTML = keys.map(k => {
     const held = +pb.positions[k].shares_held > 0;
@@ -374,6 +379,7 @@ async function triggerStrategist(sym = ''){
     say('Workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
   }
 }
+
 async function runFreshStart(){
   const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
   if(!allFlat) return say('Fresh Start is only available when 0 shares are held across all tickers.', true);
@@ -463,7 +469,7 @@ async function fill(){
 }
 window.onload = ()=>{
   if(getStore('t','')){ g('t').value=getStore('t',''); load(); }
-  setInterval(()=>{ if(!document.hidden && pb && getStore('fh','')) fetchQuotes(); }, 15000);
+  setInterval(()=>{ if(!document.hidden && pb && getStore('fh','')) fetchQuotes(); }, 30000);
 };
 </script>
 </body>
