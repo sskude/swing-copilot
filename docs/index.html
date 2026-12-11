@@ -160,7 +160,7 @@ const c = () => ({
 
 async function fetchFx(){
   try{
-    const r = await fetch('https://' + ['api','frankfurter','app'].join('.') + '/latest?from=USD&to=DKK');
+    const r = await fetch('https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK');
     const d = await r.json();
     if(d && d.rates && d.rates.DKK && pb && pb.account){
       pb.account.usd_dkk_rate = +d.rates.DKK.toFixed(4);
