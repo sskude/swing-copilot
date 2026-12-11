@@ -141,7 +141,11 @@ const fhBase = () => 'https://' + ['finnhub','io'].join('.') + '/api/v1/quote';
 function say(txt, err){ const m=g('msg'); m.style.display='block'; m.style.background=err?'#ef4444':'#22c55e'; m.style.color=err?'#fff':'#052e16'; m.textContent=txt; }
 function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
 function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
-const c = () => ({ o: g('o').value.trim() || getStore('o','sskude'), r: g('r').value.trim() || getStore('r','swing-copilot'), t: g('t').value.trim() || getStore('t','') });
+const c = () => ({
+  o: getStore('o','') || g('o').value.trim() || 'sskude',
+  r: getStore('r','') || g('r').value.trim() || 'swing-copilot',
+  t: getStore('t','') || g('t').value.trim()
+});
 
 function setTab(t){
   curTab = t;
@@ -169,12 +173,6 @@ function updTradeHint(){
 
 function fillMax(){ const p = pb && pb.positions && pb.positions[g('tk').value]; if(p && +p.shares_held > 0) g('sh').value = +p.shares_held; }
 function saveFh(){ setStore('fh', g('fh_key').value.trim()); say('Finnhub key saved locally!', false); fetchQuotes(); }
-
-const c = () => ({
-  o: getStore('o','') || g('o').value.trim() || 'sskude',
-  r: getStore('r','') || g('r').value.trim() || 'swing-copilot',
-  t: getStore('t','') || g('t').value.trim()
-});
 
 function saveCfg(){
   const o = g('o').value.trim() || 'sskude';
