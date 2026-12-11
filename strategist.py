@@ -175,10 +175,9 @@ def call_gemini_strategist(pb, market_data, now_cph):
     tickers, acct = list(pb["positions"].keys()), pb["account"]
     is_friday = (now_cph.weekday() == 4)
     friday_rule = (
-        "TODAY IS FRIDAY (OVER-WEEKEND HOLD EVALUATION): Only allow ACTIVE_WATCH on max-viability, lower-gap-risk tickers "
-        "(daily_atr_pct <= 4.5%, no 24/7 crypto/commodity weekend exposure, no Monday binary events, supportive trend). "
-        "For flat tickers with high weekend gap risk (e.g., crypto-linked COIN/HOOD or daily_atr_pct > 4.5%), "
-        "set mode to NO_TRADE_EVENT_HOLD with reason starting 'Friday weekend-gap hold:' so they resume Monday. "
+        "TODAY IS FRIDAY (OVER-WEEKEND HOLD EVALUATION): Keep the top 1-2 lower-weekend-risk non-crypto tickers (such as AVGO, TSLA) "
+        "in ACTIVE_WATCH with clean levels for a Tranche 1 entry, while setting 24/7 crypto-exposed tickers (COIN, HOOD) "
+        "to NO_TRADE_EVENT_HOLD with reason starting 'Friday weekend-gap hold:' so they resume Monday. "
     ) if is_friday else ""
     sys_rules = (
         f"Quantitative swing-trading strategist for Copenhagen trader on Pluto.markets. "
@@ -211,6 +210,22 @@ def call_gemini_strategist(pb, market_data, now_cph):
 def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_ticker=None):
     if not ai_res or "positions" not in ai_res:
         return pb
+
+    friday_allowed = set()
+    if now_cph and now_cph.weekday() == 4:
+        scored = []
+        for s in ai_res["positions"].keys():
+            if s in WEEKEND_GAP_TICKERS:
+                continue
+            s_ind = (market_data or {}).get(s, {}).get("technical_indicators", {})
+            s_atr = float(s_ind.get("daily_atr_pct") or 5.0)
+            s_px = float((market_data or {}).get(s, {}).get("latest_price_incl_premarket") or 0)
+            s_ema20 = float(s_ind.get("daily_ema_20") or 0)
+            score = (10.0 - s_atr) + (1.5 if (s_px > s_ema20 > 0) else 0.0)
+            scored.append((score, s))
+        scored.sort(reverse=True)
+        friday_allowed = {s for _, s in scored[:2]}
+
     for sym, new_p in ai_res["positions"].items():
         if target_ticker and sym != target_ticker:
             continue
@@ -279,8 +294,11 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         else:
             proposed_mode = new_p.get("mode", "ACTIVE_WATCH")
             d_atr_pct = float(ind.get("daily_atr_pct") or 0)
-            if now_cph and now_cph.weekday() == 4 and proposed_mode == "ACTIVE_WATCH":
-                if sym in WEEKEND_GAP_TICKERS or d_atr_pct > 4.5:
+            if now_cph and now_cph.weekday() == 4:
+                if sym in friday_allowed:
+                    if proposed_mode == "NO_TRADE_EVENT_HOLD" and "weekend" in cur["reason"].lower():
+                        proposed_mode = "ACTIVE_WATCH"
+                else:
                     proposed_mode = "NO_TRADE_EVENT_HOLD"
                     if not cur["reason"].startswith("Friday weekend-gap hold:"):
                         cur["reason"] = f"Friday weekend-gap hold (ATR {d_atr_pct:.1f}% / weekend exposure) — resumes Monday. " + cur["reason"]
