@@ -186,7 +186,8 @@ async function fetchQuotes(){
       if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live'};
     }catch(e){}
   }));
-  render();
+  const qw = g('qbox_wrap');
+  if(qw && selTk && pb.positions[selTk]) qw.innerHTML = buildStatusHtml(selTk, pb.positions[selTk]);
 }
 
 async function load(){
@@ -305,7 +306,7 @@ function render(){
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => '<option'+(p.mode===m?' selected':'')+'>'+m+'</option>').join('');
     g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tr</small></h3>' +
-      buildStatusHtml(k, p) +
+      '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
       '<div class="row">' +
         '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
@@ -453,7 +454,10 @@ async function fill(){
     await triggerStrategist(allFlat ? '' : k);
   }
 }
-window.onload = ()=>{ if(getStore('t','')){ g('t').value=getStore('t',''); load(); } };
+window.onload = ()=>{
+  if(getStore('t','')){ g('t').value=getStore('t',''); load(); }
+  setInterval(()=>{ if(!document.hidden && pb && getStore('fh','')) fetchQuotes(); }, 15000);
+};
 </script>
 </body>
 </html>
