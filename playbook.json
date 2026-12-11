@@ -38,7 +38,7 @@
       "dip_zone_max": 345.25,
       "dip_confirm_15m_close_above": 346.12,
       "breakout_15m_close_above": 430.76,
-      "stop_15m_below": 320.76,
+      "stop_15m_below": 329,
       "profit_target": 385,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 418.27,
