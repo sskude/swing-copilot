@@ -25,63 +25,63 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "VIX elevated above 22, focusing on conservative dip-buying setup near support.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        340.0,
-        345.0,
-        350.0
+        340,
+        345,
+        350
       ],
-      "dip_zone_min": 340.0,
-      "dip_zone_max": 346.0,
+      "dip_zone_min": 340,
+      "dip_zone_max": 346,
       "dip_confirm_15m_close_above": 348.5,
-      "breakout_15m_close_above": 363.0,
-      "stop_15m_below": 332.0,
-      "profit_target": 380.0,
+      "breakout_15m_close_above": 363,
+      "stop_15m_below": 332,
+      "profit_target": 380,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 355.0
+      "breakout_stop_15m_below": 355
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Tracking defensive support and pullback entry amid broader chip sector caution.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        310.0,
-        315.0,
-        320.0
+        310,
+        315,
+        320
       ],
-      "dip_zone_min": 310.0,
-      "dip_zone_max": 316.0,
+      "dip_zone_min": 310,
+      "dip_zone_max": 316,
       "dip_confirm_15m_close_above": 318.5,
-      "breakout_15m_close_above": 332.0,
-      "stop_15m_below": 302.0,
-      "profit_target": 355.0,
+      "breakout_15m_close_above": 332,
+      "stop_15m_below": 302,
+      "profit_target": 355,
       "last_alert_bar": "",
-      "breakout_stop_15m_below": 325.0
+      "breakout_stop_15m_below": 325
     },
     "COIN": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Quantum-resistant upgrade deadline in January is weeks away; near-term macro sell-off provides attractive conservative dip levels.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 453.69,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        96.0,
+        96,
         98.5
       ],
-      "dip_zone_min": 96.0,
+      "dip_zone_min": 96,
       "dip_zone_max": 98.5,
       "dip_confirm_15m_close_above": 99.2,
-      "breakout_15m_close_above": 104.0,
+      "breakout_15m_close_above": 104,
       "stop_15m_below": 96.5,
-      "profit_target": 108.0,
+      "profit_target": 108,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 101.5
     }
