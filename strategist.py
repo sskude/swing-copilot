@@ -274,8 +274,8 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                 dconf = round(float(dconf), 2)
 
             if new_stop is not None and d_atr > 0:
-                max_stop = round(dmin - 0.4 * d_atr, 2)
-                min_stop = round(dconf - 1.7 * d_atr, 2)
+                max_stop = round(min(dmin - 0.2 * d_atr, dconf - 0.75 * d_atr), 2)
+                min_stop = round(dconf - 1.15 * d_atr, 2)
                 new_stop = round(max(min_stop, min(float(new_stop), max_stop)), 2)
 
             if dconf and new_stop and target is not None:
