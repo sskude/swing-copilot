@@ -68,58 +68,128 @@ def get_news_and_earnings(sym, tk):
             t = c.get("title") or item.get("title")
             if t: news.append(t)
     return news, n_src, next_earn
+def calc_indicators(daily_bars, intra_bars):
+    if len(daily_bars) < 5:
+        return {}
+    closes = [b["close"] for b in daily_bars]
+    highs = [b["high"] for b in daily_bars]
+    lows = [b["low"] for b in daily_bars]
+
+    def ema(vals, period):
+        k = 2 / (period + 1)
+        e = vals[0]
+        for v in vals[1:]:
+            e = v * k + e * (1 - k)
+        return round(e, 2)
+
+    trs = [highs[0] - lows[0]]
+    for i in range(1, len(daily_bars)):
+        trs.append(max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1])))
+    atr_14 = round(sum(trs[-14:]) / min(14, len(trs)), 2)
+
+    deltas = [closes[i] - closes[i - 1] for i in range(1, len(closes))][-14:]
+    gains = [d for d in deltas if d > 0]
+    losses = [-d for d in deltas if d < 0]
+    avg_g = sum(gains) / 14 if deltas else 0
+    avg_l = sum(losses) / 14 if deltas else 0
+    rsi_14 = round(100 - (100 / (1 + (avg_g / avg_l))), 1) if avg_l > 0 else 100.0
+
+    ema_20 = ema(closes[-30:], 20)
+    sma_50 = round(sum(closes[-50:]) / len(closes[-50:]), 2)
+    swing_10d_high = round(max(highs[-10:]), 2)
+    swing_10d_low = round(min(lows[-10:]), 2)
+
+    atr_15m, ema_15m_20 = None, None
+    if len(intra_bars) >= 5:
+        ic = [b["close"] for b in intra_bars]
+        ih = [b["high"] for b in intra_bars]
+        il = [b["low"] for b in intra_bars]
+        itrs = [ih[0] - il[0]] + [max(ih[i] - il[i], abs(ih[i] - ic[i - 1]), abs(il[i] - ic[i - 1])) for i in range(1, len(intra_bars))]
+        atr_15m = round(sum(itrs[-14:]) / min(14, len(itrs)), 2)
+        ema_15m_20 = ema(ic[-25:], 20)
+
+    return {
+        "daily_atr_14": atr_14,
+        "daily_atr_pct": round((atr_14 / closes[-1]) * 100, 2) if closes[-1] else 0,
+        "daily_ema_20": ema_20,
+        "daily_sma_50": sma_50,
+        "daily_rsi_14": rsi_14,
+        "swing_10d_high": swing_10d_high,
+        "swing_10d_low": swing_10d_low,
+        "intra_15m_atr_14": atr_15m,
+        "intra_15m_ema_20": ema_15m_20,
+    }
+
 def gather_market_context(tickers):
     context = {"_macro_regime": get_market_regime()}
     for sym in tickers:
         tk = yf.Ticker(sym)
-        td_d = td_get("time_series", {"symbol": sym, "interval": "1day", "outputsize": 10})
-        td_i = td_get("time_series", {"symbol": sym, "interval": "15min", "outputsize": 24, "prepost": "true"})
+        td_d = td_get("time_series", {"symbol": sym, "interval": "1day", "outputsize": 60})
+        td_i = td_get("time_series", {"symbol": sym, "interval": "15min", "outputsize": 40, "prepost": "true"})
         td_q = td_get("quote", {"symbol": sym, "prepost": "true"})
-        recent_days, p_src = [], "TwelveData"
+        all_days, intra_bars, p_src = [], [], "TwelveData"
         if td_d and td_d.get("values"):
-            for v in reversed(td_d["values"][:5]):
-                recent_days.append({"date": v["datetime"], "open": round(float(v["open"]), 2), "high": round(float(v["high"]), 2), "low": round(float(v["low"]), 2), "close": round(float(v["close"]), 2), "volume": int(float(v.get("volume") or 0))})
+            for v in reversed(td_d["values"]):
+                all_days.append({"date": v["datetime"], "open": round(float(v["open"]), 2), "high": round(float(v["high"]), 2), "low": round(float(v["low"]), 2), "close": round(float(v["close"]), 2), "volume": int(float(v.get("volume") or 0))})
         else:
             p_src = "yfinance"
-            for idx, row in tk.history(period="10d", interval="1d", prepost=True).tail(5).iterrows():
-                recent_days.append({"date": str(idx.date()), "open": round(float(row["Open"]), 2), "high": round(float(row["High"]), 2), "low": round(float(row["Low"]), 2), "close": round(float(row["Close"]), 2), "volume": int(row["Volume"])})
+            for idx, row in tk.history(period="3mo", interval="1d", prepost=True).iterrows():
+                all_days.append({"date": str(idx.date()), "open": round(float(row["Open"]), 2), "high": round(float(row["High"]), 2), "low": round(float(row["Low"]), 2), "close": round(float(row["Close"]), 2), "volume": int(row["Volume"])})
         if td_i and td_i.get("values"):
-            vals = td_i["values"]
-            latest_px = round(float(td_q["close"]), 2) if (td_q and td_q.get("close")) else round(float(vals[0]["close"]), 2)
-            pm_high, pm_low = round(max(float(v["high"]) for v in vals), 2), round(min(float(v["low"]) for v in vals), 2)
+            for v in reversed(td_i["values"]):
+                intra_bars.append({"open": round(float(v["open"]), 2), "high": round(float(v["high"]), 2), "low": round(float(v["low"]), 2), "close": round(float(v["close"]), 2)})
+            latest_px = round(float(td_q["close"]), 2) if (td_q and td_q.get("close")) else intra_bars[-1]["close"]
         else:
-            intra = tk.history(period="2d", interval="15m", prepost=True)
-            latest_px = round(float(intra["Close"].iloc[-1]), 2) if not intra.empty else (recent_days[-1]["close"] if recent_days else None)
-            pm_high = round(float(intra.tail(24)["High"].max()), 2) if not intra.empty else None
-            pm_low = round(float(intra.tail(24)["Low"].min()), 2) if not intra.empty else None
+            intra = tk.history(period="3d", interval="15m", prepost=True)
+            for _, row in intra.tail(40).iterrows():
+                intra_bars.append({"open": round(float(row["Open"]), 2), "high": round(float(row["High"]), 2), "low": round(float(row["Low"]), 2), "close": round(float(row["Close"]), 2)})
+            latest_px = intra_bars[-1]["close"] if intra_bars else (all_days[-1]["close"] if all_days else None)
+
+        pm_high = round(max(b["high"] for b in intra_bars[-24:]), 2) if intra_bars else None
+        pm_low = round(min(b["low"] for b in intra_bars[-24:]), 2) if intra_bars else None
+        indicators = calc_indicators(all_days, intra_bars)
         headlines, n_src, next_earn = get_news_and_earnings(sym, tk)
-        context[sym] = {"price_source": p_src, "news_source": n_src, "next_earnings_within_7d": next_earn, "latest_price_incl_premarket": latest_px, "recent_24bar_high": pm_high, "recent_24bar_low": pm_low, "last_5_daily_bars": recent_days, "recent_headlines": headlines}
+        context[sym] = {
+            "price_source": p_src,
+            "news_source": n_src,
+            "next_earnings_within_7d": next_earn,
+            "latest_price_incl_premarket": latest_px,
+            "recent_24bar_high": pm_high,
+            "recent_24bar_low": pm_low,
+            "technical_indicators": indicators,
+            "last_5_daily_bars": all_days[-5:],
+            "recent_headlines": headlines,
+        }
     return context
+
 def build_response_schema(tickers):
     props = {}
     for sym in tickers:
         props[sym] = {"type": "OBJECT", "properties": {"mode": {"type": "STRING", "enum": ["NO_TRADE_EVENT_HOLD", "ACTIVE_WATCH", "HOLD_PROTECT"]}, "reason": {"type": "STRING"}, "watch_zones": {"type": "ARRAY", "items": {"type": "NUMBER"}}, "dip_zone_min": {"type": "NUMBER", "nullable": True}, "dip_zone_max": {"type": "NUMBER", "nullable": True}, "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True}, "breakout_15m_close_above": {"type": "NUMBER", "nullable": True}, "stop_15m_below": {"type": "NUMBER", "nullable": True}, "breakout_stop_15m_below": {"type": "NUMBER", "nullable": True}, "profit_target": {"type": "NUMBER", "nullable": True}}, "required": ["mode", "reason", "watch_zones", "dip_zone_min", "dip_zone_max", "dip_confirm_15m_close_above", "breakout_15m_close_above", "stop_15m_below", "breakout_stop_15m_below", "profit_target"]}
     return {"type": "OBJECT", "properties": {"daily_brief": {"type": "STRING"}, "positions": {"type": "OBJECT", "properties": props, "required": tickers}}, "required": ["daily_brief", "positions"]}
+
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
     sys_rules = (
-        f"Autonomous swing-trading strategist for Copenhagen trader on Pluto.markets. "
+        f"Quantitative swing-trading strategist for Copenhagen trader on Pluto.markets. "
         f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
-        f"Fractional USD orders; $0 fee up to {acct.get('monthly_free_cap_dkk', 20000)} DKK/mo "
-        f"({acct.get('monthly_volume_dkk', 0)} used), then 0.03%. "
         f"Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | "
-        f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular hours 15:30-22:00 CET. "
-        f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor conservative dip zones over breakouts. "
-        f"Set stop_15m_below and breakout_stop_15m_below (~1.5-2.5% below breakout). "
+        f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular entry window 16:00-22:10 CET. "
+        f"Anchor all levels strictly to technical_indicators (daily_ema_20, daily_sma_50, daily_atr_14, daily_rsi_14, swing_10d_high/low, intra_15m_atr_14, intra_15m_ema_20): "
+        f"1) dip_zone_min..dip_zone_max: anchor to daily_ema_20, daily_sma_50, or swing_10d_low support, width ~0.5x-0.8x daily_atr_14. "
+        f"2) dip_confirm_15m_close_above: MUST be strictly above dip_zone_max by at least 0.35x-0.6x intra_15m_atr_14 (aligned with intra_15m_ema_20 reclaim). "
+        f"3) stop_15m_below: place ~0.5x-0.8x daily_atr_14 below dip_zone_min (total stop risk from dip_confirm ~1.0x-1.5x daily_atr_14). "
+        f"4) breakout_15m_close_above: place ~0.15x intra_15m_atr_14 above swing_10d_high/resistance, with breakout_stop_15m_below ~0.6x daily_atr_14 below breakout. "
+        f"5) profit_target: align with next daily resistance, ensuring >= 2.2:1 reward-to-risk ratio. "
+        f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor deeper dip zones near daily_sma_50/swing_10d_low. "
         f"If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. "
         f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
         f"Re-evaluate any existing NO_TRADE_EVENT_HOLD daily against current date ({now_cph.strftime('%Y-%m-%d')}) and recent_headlines: "
-        f"keep NO_TRADE_EVENT_HOLD ONLY if a binary catalyst/deadline (e.g., SEC filing deadline or congressional hearing) is still upcoming within 48h or a new delay headline appears; "
-        f"once the scheduled event date has passed without a new delay headline, automatically lift the hold to ACTIVE_WATCH with fresh dip/breakout levels. "
-        f"Keep daily_brief < 600 chars."
+        f"keep NO_TRADE_EVENT_HOLD ONLY if a binary catalyst/deadline is still upcoming within 48h or a new delay headline appears; "
+        f"once passed without delay, lift hold to ACTIVE_WATCH with fresh levels. Keep daily_brief < 600 chars."
     )
-    body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
+    body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
     for m in [GEMINI_MODEL, "gemini-3.5-flash", "gemini-2.5-flash-lite"]:
         r = requests.post(f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}", json=body, timeout=90)
@@ -127,7 +197,7 @@ def call_gemini_strategist(pb, market_data, now_cph):
         if r.status_code == 200: break
     resp.raise_for_status()
     return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
-def merge_with_guardrails(pb, ai_res, target_ticker=None):
+def merge_with_guardrails(pb, ai_res, market_data=None, target_ticker=None):
     if not ai_res or "positions" not in ai_res:
         return pb
     for sym, new_p in ai_res["positions"].items():
@@ -138,17 +208,55 @@ def merge_with_guardrails(pb, ai_res, target_ticker=None):
         cur = pb["positions"][sym]
         held = float(cur.get("shares_held", 0) or 0)
         gav = float(cur.get("blended_gav", 0) or 0)
+        ind = (market_data or {}).get(sym, {}).get("technical_indicators", {})
+        d_atr = float(ind.get("daily_atr_14") or 0)
+        m_atr = float(ind.get("intra_15m_atr_14") or (d_atr * 0.25))
 
         cur["reason"] = new_p.get("reason", cur.get("reason", ""))
         cur["watch_zones"] = new_p.get("watch_zones", cur.get("watch_zones", []))
-        cur["dip_zone_min"] = new_p.get("dip_zone_min")
-        cur["dip_zone_max"] = new_p.get("dip_zone_max")
-        cur["dip_confirm_15m_close_above"] = new_p.get("dip_confirm_15m_close_above")
-        cur["breakout_15m_close_above"] = new_p.get("breakout_15m_close_above")
-        cur["breakout_stop_15m_below"] = new_p.get("breakout_stop_15m_below")
-        cur["profit_target"] = new_p.get("profit_target")
 
+        dmin = new_p.get("dip_zone_min")
+        dmax = new_p.get("dip_zone_max")
+        dconf = new_p.get("dip_confirm_15m_close_above")
+        bo = new_p.get("breakout_15m_close_above")
+        bo_stop = new_p.get("breakout_stop_15m_below")
+        target = new_p.get("profit_target")
         new_stop = new_p.get("stop_15m_below")
+
+        if dmin is not None and dmax is not None:
+            dmin, dmax = min(float(dmin), float(dmax)), max(float(dmin), float(dmax))
+            min_buf = max(0.05, round(m_atr * 0.35, 2)) if m_atr > 0 else round(dmax * 0.004, 2)
+            if dconf is None or float(dconf) < dmax + min_buf:
+                dconf = round(dmax + min_buf, 2)
+            else:
+                dconf = round(float(dconf), 2)
+
+            if new_stop is not None and d_atr > 0:
+                max_stop = round(dmin - 0.4 * d_atr, 2)
+                min_stop = round(dconf - 1.7 * d_atr, 2)
+                new_stop = round(max(min_stop, min(float(new_stop), max_stop)), 2)
+
+            if dconf and new_stop and target is not None:
+                risk = max(0.01, dconf - float(new_stop))
+                min_target = round(dconf + 2.2 * risk, 2)
+                if float(target) < min_target:
+                    target = min_target
+                else:
+                    target = round(float(target), 2)
+
+        if bo is not None and bo_stop is not None and d_atr > 0:
+            bo = round(float(bo), 2)
+            max_bo_stop = round(bo - 0.4 * d_atr, 2)
+            min_bo_stop = round(bo - 1.0 * d_atr, 2)
+            bo_stop = round(max(min_bo_stop, min(float(bo_stop), max_bo_stop)), 2)
+
+        cur["dip_zone_min"] = dmin
+        cur["dip_zone_max"] = dmax
+        cur["dip_confirm_15m_close_above"] = dconf
+        cur["breakout_15m_close_above"] = bo
+        cur["breakout_stop_15m_below"] = bo_stop
+        cur["profit_target"] = target
+
         if held > 0:
             cur["mode"] = "HOLD_PROTECT"
             old_stop = cur.get("stop_15m_below")
@@ -162,7 +270,6 @@ def merge_with_guardrails(pb, ai_res, target_ticker=None):
             cur["mode"] = proposed_mode if proposed_mode in ("ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD") else "ACTIVE_WATCH"
             cur["stop_15m_below"] = float(new_stop) if new_stop is not None else None
 
-        # Reset two-step dip state & bar lock whenever fresh levels are applied
         cur["dip_zone_touched"] = False
         cur["last_alert_bar"] = ""
 
@@ -201,14 +308,14 @@ if __name__ == "__main__":
         sub_pb["positions"] = {only_tk: pb["positions"][only_tk]}
         mdata = gather_market_context([only_tk])
         ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
-        upd = merge_with_guardrails(pb, ai_res)
+        upd = merge_with_guardrails(pb, ai_res, mdata)
         save_playbook(upd)
         src = f"{mdata[only_tk]['price_source']}+{mdata[only_tk]['news_source']}"
         send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {only_tk} ({src})", ai_res["positions"][only_tk]["reason"], priority="default", tags="sparkles")
     else:
         mdata = gather_market_context(list(pb["positions"].keys()))
         ai_res = call_gemini_strategist(pb, mdata, now_cph)
-        upd = merge_with_guardrails(pb, ai_res)
+        upd = merge_with_guardrails(pb, ai_res, mdata)
         upd["account"]["last_brief_date"] = today_s
         save_playbook(upd)
         srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
