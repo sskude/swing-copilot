@@ -268,7 +268,7 @@ function buildStatusHtml(k, p){
     if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Cushion' : '🚨 Stop Breached', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
     if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '⏳ Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
-    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET ('+cphStr+')']);
+    rows.push([inHours ? '✅ My Session Window' : '⏳ My Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
       const inDip = px >= p.dip_zone_min && px <= p.dip_zone_max;
       const s1 = p.dip_zone_touched || inDip;
