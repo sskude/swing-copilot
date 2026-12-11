@@ -196,6 +196,7 @@ async function load(){
     const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
     const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
     if(!res.ok){ const err = await res.json().catch(()=>({})); return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true); }
+    if(res.status === 401){ g('cfg').style.display='block'; }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     say('Synced with GitHub', false); render(); fetchQuotes();
