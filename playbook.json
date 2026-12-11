@@ -48,31 +48,6 @@
       "session_date": "2026-12-11",
       "prev_close": 347.87
     },
-    "AVGO": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Friday low-risk pick. Reclaiming daily_ema_20 (324.37) provides a technical anchor for a dip entry with high R:R.",
-      "tranche_budget": 341.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        312.34,
-        324.37
-      ],
-      "dip_zone_min": 312.34,
-      "dip_zone_max": 324.37,
-      "dip_confirm_15m_close_above": 325.89,
-      "breakout_15m_close_above": 346.52,
-      "stop_15m_below": 302.03,
-      "profit_target": 380,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 336.21,
-      "dip_zone_touched": false,
-      "last_price": 350.8,
-      "price_updated_at": "22:07 CET",
-      "session_date": "2026-12-11",
-      "prev_close": 322.66
-    },
     "COIN": {
       "mode": "NO_TRADE_EVENT_HOLD",
       "reason": "Friday weekend-gap hold: Crypto-exposed assets paused to avoid weekend volatility gaps; will re-evaluate Monday.",
