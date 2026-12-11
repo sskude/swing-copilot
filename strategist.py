@@ -168,9 +168,18 @@ def build_response_schema(tickers):
         props[sym] = {"type": "OBJECT", "properties": {"mode": {"type": "STRING", "enum": ["NO_TRADE_EVENT_HOLD", "ACTIVE_WATCH", "HOLD_PROTECT"]}, "reason": {"type": "STRING"}, "watch_zones": {"type": "ARRAY", "items": {"type": "NUMBER"}}, "dip_zone_min": {"type": "NUMBER", "nullable": True}, "dip_zone_max": {"type": "NUMBER", "nullable": True}, "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True}, "breakout_15m_close_above": {"type": "NUMBER", "nullable": True}, "stop_15m_below": {"type": "NUMBER", "nullable": True}, "breakout_stop_15m_below": {"type": "NUMBER", "nullable": True}, "profit_target": {"type": "NUMBER", "nullable": True}}, "required": ["mode", "reason", "watch_zones", "dip_zone_min", "dip_zone_max", "dip_confirm_15m_close_above", "breakout_15m_close_above", "stop_15m_below", "breakout_stop_15m_below", "profit_target"]}
     return {"type": "OBJECT", "properties": {"daily_brief": {"type": "STRING"}, "positions": {"type": "OBJECT", "properties": props, "required": tickers}}, "required": ["daily_brief", "positions"]}
 
+WEEKEND_GAP_TICKERS = {"COIN", "HOOD", "MSTR", "MARA", "RIOT", "CLSK", "IBIT", "ETHA", "BITO"}
+
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
+    is_friday = (now_cph.weekday() == 4)
+    friday_rule = (
+        "TODAY IS FRIDAY (OVER-WEEKEND HOLD EVALUATION): Only allow ACTIVE_WATCH on max-viability, lower-gap-risk tickers "
+        "(daily_atr_pct <= 4.5%, no 24/7 crypto/commodity weekend exposure, no Monday binary events, supportive trend). "
+        "For flat tickers with high weekend gap risk (e.g., crypto-linked COIN/HOOD or daily_atr_pct > 4.5%), "
+        "set mode to NO_TRADE_EVENT_HOLD with reason starting 'Friday weekend-gap hold:' so they resume Monday. "
+    ) if is_friday else ""
     sys_rules = (
         f"Quantitative swing-trading strategist for Copenhagen trader on Pluto.markets. "
         f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
@@ -187,7 +196,8 @@ def call_gemini_strategist(pb, market_data, now_cph):
         f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
         f"Re-evaluate any existing NO_TRADE_EVENT_HOLD daily against current date ({now_cph.strftime('%Y-%m-%d')}) and recent_headlines: "
         f"keep NO_TRADE_EVENT_HOLD ONLY if a binary catalyst/deadline is still upcoming within 48h or a new delay headline appears; "
-        f"once passed without delay, lift hold to ACTIVE_WATCH with fresh levels. Keep daily_brief < 600 chars."
+        f"once passed without delay, lift hold to ACTIVE_WATCH with fresh levels. "
+        f"{friday_rule}Keep daily_brief < 600 chars."
     )
     body = {"systemInstruction": {"parts": [{"text": sys_rules}]}, "contents": [{"parts": [{"text": json.dumps({"current_playbook": pb, "market_data": market_data})}]}], "generationConfig": {"temperature": 0.15, "responseMimeType": "application/json", "responseSchema": build_response_schema(tickers)}}
     resp = None
@@ -197,7 +207,8 @@ def call_gemini_strategist(pb, market_data, now_cph):
         if r.status_code == 200: break
     resp.raise_for_status()
     return json.loads(resp.json()["candidates"][0]["content"]["parts"][0]["text"])
-def merge_with_guardrails(pb, ai_res, market_data=None, target_ticker=None):
+
+def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_ticker=None):
     if not ai_res or "positions" not in ai_res:
         return pb
     for sym, new_p in ai_res["positions"].items():
@@ -267,6 +278,12 @@ def merge_with_guardrails(pb, ai_res, market_data=None, target_ticker=None):
                     cur["stop_15m_below"] = float(new_stop)
         else:
             proposed_mode = new_p.get("mode", "ACTIVE_WATCH")
+            d_atr_pct = float(ind.get("daily_atr_pct") or 0)
+            if now_cph and now_cph.weekday() == 4 and proposed_mode == "ACTIVE_WATCH":
+                if sym in WEEKEND_GAP_TICKERS or d_atr_pct > 4.5:
+                    proposed_mode = "NO_TRADE_EVENT_HOLD"
+                    if not cur["reason"].startswith("Friday weekend-gap hold:"):
+                        cur["reason"] = f"Friday weekend-gap hold (ATR {d_atr_pct:.1f}% / weekend exposure) — resumes Monday. " + cur["reason"]
             cur["mode"] = proposed_mode if proposed_mode in ("ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD") else "ACTIVE_WATCH"
             cur["stop_15m_below"] = float(new_stop) if new_stop is not None else None
 
@@ -274,6 +291,7 @@ def merge_with_guardrails(pb, ai_res, market_data=None, target_ticker=None):
         cur["last_alert_bar"] = ""
 
     return pb
+
 if __name__ == "__main__":
     now_cph, force = datetime.now(CPH_TZ), "--force" in sys.argv
     only_tk = None
@@ -290,7 +308,6 @@ if __name__ == "__main__":
     if not force and pb["account"].get("last_brief_date") == today_s:
         sys.exit(0)
 
-    # 1. Refresh live USD/DKK FX rate and recalculate total USD cash
     fx = fetch_usd_dkk(pb["account"].get("usd_dkk_rate", 6.95))
     pb["account"]["usd_dkk_rate"] = fx
     if pb["account"].get("cash_dkk_bal") is not None:
@@ -298,7 +315,6 @@ if __name__ == "__main__":
         dkk_bal = pb["account"].get("cash_dkk_bal", 0)
         pb["account"]["cash_usd"] = round(usd_bal + (dkk_bal / fx), 2)
 
-    # 2. Recalculate tranche budgets ONLY if 100% flat (0 shares held across all tickers)
     sync_tranche_budgets(pb)
 
     if only_tk:
@@ -308,14 +324,14 @@ if __name__ == "__main__":
         sub_pb["positions"] = {only_tk: pb["positions"][only_tk]}
         mdata = gather_market_context([only_tk])
         ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
-        upd = merge_with_guardrails(pb, ai_res, mdata)
+        upd = merge_with_guardrails(pb, ai_res, mdata, now_cph)
         save_playbook(upd)
         src = f"{mdata[only_tk]['price_source']}+{mdata[only_tk]['news_source']}"
         send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {only_tk} ({src})", ai_res["positions"][only_tk]["reason"], priority="default", tags="sparkles")
     else:
         mdata = gather_market_context(list(pb["positions"].keys()))
         ai_res = call_gemini_strategist(pb, mdata, now_cph)
-        upd = merge_with_guardrails(pb, ai_res, mdata)
+        upd = merge_with_guardrails(pb, ai_res, mdata, now_cph)
         upd["account"]["last_brief_date"] = today_s
         save_playbook(upd)
         srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
