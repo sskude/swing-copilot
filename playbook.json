@@ -25,7 +25,7 @@
   "positions": {
     "TSLA": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Tracking near daily swing low support under macro pressure.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -47,7 +47,7 @@
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Anchored to daily SMA 50 / swing low support in defensive tech pullback.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -69,7 +69,7 @@
     },
     "COIN": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Watching near recent 10d low support amid crypto volatility.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
@@ -91,7 +91,7 @@
     },
     "HOOD": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Volatile macro (VIX > 22) dictates patient entry near 10d swing low support ($65.52) with 15m EMA reclaim confirmation.",
+      "reason": "Fresh Start requested. Running AI strategist...",
       "tranche_budget": 343.07,
       "shares_held": 0,
       "blended_gav": 0,
