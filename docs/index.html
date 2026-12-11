@@ -209,22 +209,23 @@ async function fetchQuotes(){
   render();
 }
 
-async function load(){
+async function load(quiet = false){
   const {o,r,t} = c(); if(!t) return;
-  say('Syncing with GitHub...', false);
+  if(!quiet) say('Syncing...', false);
   try{
     const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
     const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
     if(!res.ok){
       if(res.status === 401){ g('cfg').style.display='block'; }
       const err = await res.json().catch(()=>({}));
-      return say('GitHub Error ' + res.status + ': ' + (err.message || 'Check token'), true);
+      return say('Error ' + res.status, true);
     }
     const d = await res.json(); sha = d.sha;
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-    say('Synced at ' + ts, false); render(); fetchQuotes();
-  }catch(e){ say('Error: ' + e.message, true); }
+    if(!quiet) say('Synced ' + ts, false);
+    render(); fetchQuotes();
+  }catch(e){ if(!quiet) say('Sync failed', true); }
 }
 
 async function commit(msg){
@@ -369,11 +370,11 @@ function render(){
 }
 
 function pollForLevels(sym, prevSha, attempts = 0){
-  if(attempts >= 15) return say('Strategist still running in GitHub Actions — tap ↻ in a moment.', false);
+  if(attempts >= 15) return say('Still running — tap ↻ soon', false);
   setTimeout(async () => {
-    await load();
+    await load(true);
     if(sha !== prevSha){
-      say(sym ? (sym + ' levels ready!') : 'Fresh Start complete — all tickers updated!', false);
+      say(sym ? (sym + ' ready!') : 'All tickers ready!', false);
     } else {
       pollForLevels(sym, prevSha, attempts + 1);
     }
