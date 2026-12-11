@@ -487,10 +487,11 @@ window.onload = ()=>{
   if(getStore('t','')){ g('t').value=getStore('t',''); load(); }
   setInterval(()=>{
     if(document.hidden || !pb || !getStore('fh','')) return;
+    if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
     const now = new Date(), [h,m] = now.toLocaleTimeString('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).split(':').map(Number);
     const wd = now.getDay(), mins = h*60 + m;
     if(wd >= 1 && wd <= 5 && mins >= 930 && mins <= 1320) fetchQuotes();
-  }, 30000);
+  }, 15000);
 };
 </script>
 </body>
