@@ -11,8 +11,8 @@
     "monthly_volume_dkk": 12640.28,
     "total_budget_usd": 2728.02,
     "cash_usd": 2728.02,
-    "per_stock_budget_usd": 682.0,
-    "tranche_budget_usd": 341.0,
+    "per_stock_budget_usd": 909.34,
+    "tranche_budget_usd": 454.67,
     "max_tranches": 2,
     "last_brief_date": "2026-12-11",
     "last_eod_date": "2026-12-10",
@@ -26,7 +26,7 @@
     "TSLA": {
       "mode": "ACTIVE_WATCH",
       "reason": "Tesla pulled back following the canceled SpaceX merger talks. VIX > 22 warrants a conservative dip setup.",
-      "tranche_budget": 341.0,
+      "tranche_budget": 454.67,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -47,7 +47,7 @@
     "AVGO": {
       "mode": "ACTIVE_WATCH",
       "reason": "Strong Q4 earnings and AI revenue guidance support Broadcom, but high VIX dictates waiting for a dip zone near support.",
-      "tranche_budget": 341.0,
+      "tranche_budget": 454.67,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -68,7 +68,7 @@
     "COIN": {
       "mode": "ACTIVE_WATCH",
       "reason": "Bitcoin and crypto proxies retreating under hawkish Fed pressure. Watching conservative dip zone around 96-98.5.",
-      "tranche_budget": 341.0,
+      "tranche_budget": 454.67,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -84,27 +84,6 @@
       "profit_target": 108,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 101.5
-    },
-    "NVDA": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "VIX > 22 and tech selloff dictate focusing on conservative dip accumulation rather than breakouts.",
-      "tranche_budget": 341.0,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        122.0,
-        124.1
-      ],
-      "dip_zone_min": 122.0,
-      "dip_zone_max": 124.1,
-      "dip_confirm_15m_close_above": 125.0,
-      "breakout_15m_close_above": 133.0,
-      "stop_15m_below": 121.0,
-      "profit_target": 136.0,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 130.5,
-      "dip_zone_touched": false
     }
   },
   "trade_history": [
