@@ -47,31 +47,6 @@
       "price_updated_at": "22:07 CET",
       "session_date": "2026-12-11",
       "prev_close": 347.87
-    },
-    "HOOD": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Weekend hold lifted. VIX > 22 warrants caution; anchoring dip zone to recent 10d low. Target set for 2.2:1 R/R.",
-      "tranche_budget": 341.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        66.48,
-        69.18
-      ],
-      "dip_zone_min": 66.48,
-      "dip_zone_max": 69.18,
-      "dip_confirm_15m_close_above": 69.27,
-      "breakout_15m_close_above": 75.9,
-      "stop_15m_below": 64.09,
-      "profit_target": 82.5,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 73.2,
-      "dip_zone_touched": false,
-      "last_price": 67.13,
-      "price_updated_at": "22:07 CET",
-      "session_date": "2026-12-11",
-      "prev_close": 69.2
     }
   },
   "trade_history": [
