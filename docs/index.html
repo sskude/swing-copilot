@@ -36,9 +36,10 @@ small{color:#94a3b8}
 .qbox{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px 10px;margin-bottom:8px}
 .qtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .qpx{font-size:1.15rem;font-weight:800;color:#f8fafc}
-.bar{position:relative;height:8px;background:#1e293b;border-radius:99px;margin:8px 0 4px}
+.bar{position:relative;height:8px;background:#1e293b;border-radius:99px;margin:10px 0 4px}
 .bar-dip{position:absolute;top:0;height:8px;background:rgba(56,189,248,0.35);border-radius:4px}
-.bar-pin{position:absolute;top:-3px;width:4px;height:14px;background:#f8fafc;border-radius:2px;transform:translateX(-50%)}
+.bar-tick{position:absolute;top:-2px;width:2px;height:12px;border-radius:1px;transform:translateX(-50%)}
+.bar-pin{position:absolute;top:-4px;width:5px;height:16px;background:#f8fafc;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px rgba(248,250,252,0.8)}
 .bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#64748b}
 .chk{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid #1e293b;font-size:12px}
 .chk-r{display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -291,12 +292,25 @@ function previewCash(){
 function buildStatusHtml(k, p){
   const q = quotes[k] || (p.last_price ? {px: +p.last_price, pc: +(p.prev_close||p.last_price), dp: p.prev_close ? +(((p.last_price-p.prev_close)/p.prev_close)*100).toFixed(2) : 0, src: p.price_updated_at || 'Cached'} : null);
   if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
+  const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.95;
   const px = q.px, pct = (t) => (((t - px) / px) * 100).toFixed(2);
-  const lo = +(p.stop_15m_below || px * 0.94), hi = +(p.profit_target || p.breakout_15m_close_above || px * 1.06);
+  const pts = [px];
+  if(p.stop_15m_below) pts.push(+p.stop_15m_below);
+  if(p.dip_zone_min) pts.push(+p.dip_zone_min);
+  if(p.breakout_15m_close_above) pts.push(+p.breakout_15m_close_above);
+  if(p.profit_target) pts.push(+p.profit_target);
+  const rawLo = Math.min(...pts), rawHi = Math.max(...pts);
+  const pad = Math.max(0.5, (rawHi - rawLo) * 0.08);
+  const lo = +(rawLo - pad).toFixed(2), hi = +(rawHi + pad).toFixed(2);
   const span = Math.max(0.01, hi - lo);
-  const clamp = v => Math.max(0, Math.min(100, ((v - lo) / span) * 100));
+  const clamp = v => Math.max(1, Math.min(99, ((v - lo) / span) * 100));
+
   const pinPct = clamp(px);
-  const dipBar = (p.dip_zone_min && p.dip_zone_max) ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(4, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
+  const dipBar = (p.dip_zone_min && p.dip_zone_max)
+    ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
+  const stopTick = p.stop_15m_below ? '<div class="bar-tick" style="left:'+clamp(+p.stop_15m_below)+'%;background:#ef4444" title="Stop"></div>' : '';
+  const boTick = p.breakout_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.breakout_15m_close_above)+'%;background:#f59e0b" title="Breakout"></div>' : '';
+  const tgtTick = p.profit_target ? '<div class="bar-tick" style="left:'+clamp(+p.profit_target)+'%;background:#22c55e" title="Target"></div>' : '';
 
   const now = new Date();
   const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
@@ -308,17 +322,25 @@ function buildStatusHtml(k, p){
   if(p.mode === 'NO_TRADE_EVENT_HOLD'){
     rows.push(['🚫 Entry Gate', 'Blocked (Event Hold)']);
   } else if(+p.shares_held > 0){
-    const gav = +p.blended_gav, upnl = (px - gav) * (+p.shares_held), upct = ((px - gav)/gav)*100;
-    rows.push(['💰 Unrealized P&L', '<b style="color:'+(upnl>=0?'#22c55e':'#ef4444')+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+upct.toFixed(2)+'%)</b>']);
-    rows.push([upct >= 3 ? '✅ +3% Breakeven Lock' : '⏳ +3% Breakeven Lock', upct >= 3 ? 'Unlocked ($'+(gav*1.001).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')']);
-    if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Cushion' : '🚨 Stop Breached', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
-    if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '⏳ Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
+    const held = +p.shares_held, gav = +p.blended_gav;
+    const upnl = (px - gav) * held, upnlDkk = Math.round(upnl * fx), upct = ((px - gav)/gav)*100;
+    const col = upnl >= 0 ? '#22c55e' : '#ef4444';
+    rows.push(['💰 Open P&L', '<b style="color:'+col+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+(upnlDkk>=0?'+':'')+upnlDkk+' DKK · '+upct.toFixed(2)+'%)</b>']);
+    if(p.stop_15m_below){
+      const riskUsd = Math.max(0, (px - (+p.stop_15m_below)) * held);
+      const riskDkk = Math.round(riskUsd * fx);
+      rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
+    }
+    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% BE Locked' : '⏳ +3% BE Lock'), upct >= 6 ? 'Trailing -4% ($'+(px*0.96).toFixed(2)+')' : (upct >= 3 ? 'Locked ($'+(gav*1.002).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
+    if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '🎯 Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
-    rows.push([inHours ? '✅ My Session Window' : '⏳ My Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
+    const trUsd = +(p.tranche_budget || (pb && pb.account && pb.account.tranche_budget_usd) || 0);
+    if(trUsd > 0) rows.push(['💵 Tranche 1 Size', '$'+trUsd.toFixed(2)+' (~'+Math.round(trUsd * fx)+' DKK)']);
+    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
       const inDip = inHours && px >= p.dip_zone_min && px <= p.dip_zone_max;
       const s1 = p.dip_zone_touched || inDip;
-      rows.push([s1 ? '✅ 1. Dip Zone Touched' : '⏳ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')', s1 ? (inDip ? 'Inside zone now' : 'Touched earlier') : pct(p.dip_zone_max)+'% away']);
+      rows.push([s1 ? '✅ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')' : '⏳ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')', s1 ? (inDip ? 'Inside zone now' : 'Touched earlier') : pct(p.dip_zone_max)+'% away']);
       if(p.dip_confirm_15m_close_above){
         const s2 = s1 && px >= p.dip_confirm_15m_close_above;
         rows.push([s2 ? '✅ 2. Dip Confirm' : '⏳ 2. Dip Confirm (>$'+p.dip_confirm_15m_close_above+')', s2 ? 'Holding above confirm!' : (s1 ? '+'+pct(p.dip_confirm_15m_close_above)+'% needed' : 'Waiting for Step 1')]);
@@ -331,11 +353,16 @@ function buildStatusHtml(k, p){
     if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
   }
 
+  const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
+  const lblM = p.breakout_15m_close_above ? 'BO $'+p.breakout_15m_close_above : '';
+  const lblR = p.profit_target ? 'Tgt $'+p.profit_target : '$'+hi.toFixed(1);
+
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
-    '<div class="bar">'+dipBar+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
-    '<div class="bar-lbl"><span>Stop $'+lo.toFixed(1)+'</span><span>Target $'+hi.toFixed(1)+'</span></div>' +
+    '<div class="bar">'+dipBar+stopTick+boTick+tgtTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
+    '<div class="bar-lbl"><span>'+lblL+'</span><span>'+lblM+'</span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
+
 function render(){
   g('cfg').style.display='none'; g('app').style.display='block';
   const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
@@ -519,61 +546,45 @@ async function fill(){
     await triggerStrategist(allFlat ? '' : k);
   }
 }
-window.onload = ()=>{
-  if(getStore('t','')){ g('t').value=getStore('t',''); load(); }
-  setInterval(()=>{
-    if(document.hidden || !pb || !getStore('fh','')) return;
-    if(document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    const now = new Date(), [h,m] = now.toLocaleTimeString('en-GB',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).split(':').map(Number);
-    const wd = now.getDay(), mins = h*60 + m;
-    if(wd >= 1 && wd <= 5 && mins >= 930 && mins <= 1320) fetchQuotes();
-  }, 15000);
-};
-  // Auto-refresh live quotes every 20s and sync playbook.json every 60s during market hours
-setInterval(() => {
-  if (document.hidden || !pb) return;
-  const activeTag = document.activeElement && document.activeElement.tagName;
-  if (activeTag === 'INPUT' || activeTag === 'SELECT') return; // Don't interrupt typing
 
-  if (getStore('fh', '')) {
-    fetchQuotes();
-  }
-}, 20000);
-
-setInterval(() => {
-  if (document.hidden || !pb) return;
-  const activeTag = document.activeElement && document.activeElement.tagName;
-  if (activeTag === 'INPUT' || activeTag === 'SELECT') return;
-
-  load(true);
-}, 60000);
-
-// Immediately refresh when switching back to the browser tab / unlocking phone
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && pb) {
-    load(true);
-  }
-});
-
-// Boot on page load
-if (c().t) load();
-
-// 1. Force all fetch() calls (GitHub, Finnhub, TwelveData) to bypass iOS Safari cache
+// 1. Force all fetch() calls to bypass iOS Safari cache
 const _origFetch = window.fetch;
 window.fetch = function(resource, init = {}) {
   return _origFetch(resource, { ...init, cache: 'no-store' });
 };
 
-// 2. Immediately re-sync when waking iPhone Safari or returning to the tab
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
-    if (typeof load === 'function') load();
-    else if (typeof refreshLiveQuotes === 'function') refreshLiveQuotes();
+// 2. Single clean boot & polling loop
+window.onload = () => {
+  if (c().t) {
+    g('t').value = c().t;
+    load();
   }
+};
+
+setInterval(() => {
+  if (document.hidden || !pb || !getStore('fh', '')) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT') return;
+  const now = new Date();
+  const [h, m] = now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Copenhagen', hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
+  const wd = now.getDay(), mins = h * 60 + m;
+  if (wd >= 1 && wd <= 5 && mins >= 930 && mins <= 1330) fetchQuotes();
+}, 15000);
+
+setInterval(() => {
+  if (document.hidden || !pb) return;
+  const tag = document.activeElement && document.activeElement.tagName;
+  if (tag === 'INPUT' || tag === 'SELECT') return;
+  load(true);
+}, 60000);
+
+// 3. Re-sync silently when switching back from Pluto app or waking iPhone
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && c().t) load(true);
 });
 
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted && typeof load === 'function') load();
+  if (e.persisted && c().t) load(true);
 });
 </script>
 </body>
