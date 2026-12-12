@@ -339,6 +339,10 @@ if __name__ == "__main__":
     if not force and (now_cph.weekday() >= 5 or now_cph.hour != 15):
         sys.exit(0)
     pb = load_playbook()
+    cur_ym = now_cph.strftime("%Y-%m")
+    if pb["account"].get("volume_month") != cur_ym:
+        pb["account"]["volume_month"] = cur_ym
+        pb["account"]["monthly_volume_dkk"] = 0.0
     if not force and pb["account"].get("last_brief_date") == today_s:
         sys.exit(0)
 
