@@ -153,7 +153,16 @@ def maybe_send_eod_recap(pb, now_ny, now_cph):
         return False
     if pb["account"].get("last_eod_date") == today_s:
         return False
+
+    acc = pb["account"]
+    fx = float(acc.get("usd_dkk_rate", 6.95))
+    cap = float(acc.get("monthly_free_cap_dkk", 20000.0))
+    used = float(acc.get("monthly_volume_dkk", 0.0))
+    rem_dkk = max(0.0, cap - used)
+
     lines = []
+    tot_unrl_usd, tot_risk_usd = 0.0, 0.0
+
     for sym, pos in pb["positions"].items():
         try:
             h = yf.Ticker(sym).history(period="2d")
@@ -163,17 +172,40 @@ def maybe_send_eod_recap(pb, now_ny, now_cph):
                 pos["prev_close"] = round(prev_c, 2)
                 pos["price_updated_at"] = now_cph.strftime("%H:%M CET")
                 chg = ((last_c - prev_c) / prev_c) * 100
-                st_txt = (
-                    f"held {pos['shares_held']:.4f} sh (stop ${pos.get('stop_15m_below')})"
-                    if float(pos["shares_held"]) > 0
-                    else pos["mode"]
-                )
-                lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {st_txt}")
+                held = float(pos.get("shares_held", 0) or 0)
+                gav = float(pos.get("blended_gav", 0) or 0)
+                stop_p = pos.get("stop_15m_below")
+
+                if held > 0 and gav > 0:
+                    unrl_usd = (last_c - gav) * held
+                    unrl_pct = ((last_c - gav) / gav) * 100
+                    tot_unrl_usd += unrl_usd
+                    risk_str = ""
+                    if stop_p:
+                        risk_usd = max(0.0, (last_c - float(stop_p)) * held)
+                        tot_risk_usd += risk_usd
+                        risk_str = f" | Stop ${float(stop_p):.2f} (-${risk_usd:.2f})"
+                    lines.append(
+                        f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | Open {unrl_usd:+.2f} USD ({unrl_usd * fx:+.0f} DKK, {unrl_pct:+.1f}%){risk_str}"
+                    )
+                else:
+                    lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {pos['mode']}")
         except Exception:
             pass
+
     if lines:
-        send_ntfy(pb["ntfy"]["topic"], f"US Closing Bell ({today_s})", "\n".join(lines), priority="low", tags="checkered_flag")
-        pb["account"]["last_eod_date"] = today_s
+        summary = (
+            f"\nOpen P&L: {tot_unrl_usd:+.2f} USD ({tot_unrl_usd * fx:+.0f} DKK) | "
+            f"Stop Risk: -${tot_risk_usd:.2f} | Free Cap Left: {rem_dkk:,.0f} DKK"
+        )
+        send_ntfy(
+            pb["ntfy"]["topic"],
+            f"US Closing Bell ({today_s})",
+            "\n".join(lines) + summary,
+            priority="low",
+            tags="checkered_flag",
+        )
+        acc["last_eod_date"] = today_s
         return True
     return False
 
@@ -278,6 +310,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         held = float(pos["shares_held"])
         gav = float(pos["blended_gav"])
         be_stop = round(gav * 1.002, 2)
+        trail_stop = round(close_p * 0.96, 2)
 
         if stop_p and close_p <= float(stop_p):
             title = f"SELL ALL {ticker} (Stop Triggered)"
@@ -288,6 +321,11 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             title = f"Profit Target Hit: {ticker} (${close_p:.2f})"
             body = f"[{src}] 15m close >= ${float(target_p):.2f}.\nPluto Option: Trim 50% (~${round(t_sh * close_p, 2):.2f} / {t_sh:.4f} sh) above ${gav:.2f} GAV."
             tags = "moneybag"
+        elif gav > 0 and close_p >= round(gav * 1.06, 2) and (not stop_p or trail_stop > float(stop_p)):
+            pos["stop_15m_below"] = trail_stop
+            title = f"Trailing Stop Raised: {ticker}"
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${trail_stop:.2f} (-4% below close)."
+            priority, tags = "default", "shield"
         elif gav > 0 and close_p >= round(gav * 1.03, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
             title = f"Breakeven Stop Locked: {ticker}"
