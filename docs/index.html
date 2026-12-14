@@ -262,7 +262,9 @@ async function load(quiet = false){
     pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
     const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
     if(!quiet) say('Synced ' + ts, false);
-    render(); fetchQuotes(); fetchFx();
+    await fetchFx();
+    render();
+    fetchQuotes();
   }catch(e){ if(!quiet) say('Sync failed', true); }
 }
 
