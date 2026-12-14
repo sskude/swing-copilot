@@ -342,7 +342,7 @@ function buildStatusHtml(k, p){
       const riskDkk = Math.round(riskUsd * fx);
       rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
     }
-    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% BE Locked' : '⏳ +3% BE Lock'), upct >= 6 ? 'Trailing -4% ($'+(px*0.96).toFixed(2)+')' : (upct >= 3 ? 'Locked ($'+(gav*1.002).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
+    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% Breakeven Locked' : '⏳ +3% Breakeven Lock'), upct >= 6 ? 'Trailing -4% ($'+(px*0.96).toFixed(2)+')' : (upct >= 3 ? 'Locked ($'+(gav*1.002).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
     if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '🎯 Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
     const trUsd = +(p.tranche_budget || (pb && pb.account && pb.account.tranche_budget_usd) || 0);
@@ -365,8 +365,8 @@ function buildStatusHtml(k, p){
   }
 
   const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
-  const lblM = p.breakout_15m_close_above ? 'BO $'+p.breakout_15m_close_above : '';
-  const lblR = p.profit_target ? 'Tgt $'+p.profit_target : '$'+hi.toFixed(1);
+  const lblM = p.breakout_15m_close_above ? 'Breakout $'+p.breakout_15m_close_above : '';
+  const lblR = p.profit_target ? 'Target $'+p.profit_target : '$'+hi.toFixed(1);
 
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
     '<div class="bar">'+dipBar+stopTick+boTick+tgtTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
@@ -395,7 +395,7 @@ function updateTopStats(){
 
   g('stats').innerHTML =
     'Portfolio: <b>$' + portUsd.toFixed(2) + '</b> (' + portDkk + ' DKK)<br>' +
-    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> (' + cashDkk + ' DKK) · Tr: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b>';
+    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> (' + cashDkk + ' DKK) · Tranche size: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b>';
 }
 
 function render(){
@@ -432,7 +432,7 @@ function render(){
     const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => '<option value="'+m+'"'+(p.mode===m?' selected':'')+'>'+(modeLbl[m]||m)+'</option>').join('');
-    g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tr</small></h3>' +
+    g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tranche</small></h3>' +
       '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
       '<div class="row">' +
@@ -453,7 +453,7 @@ function render(){
 
   g('wlist').innerHTML = keys.map(k => {
     const held = +pb.positions[k].shares_held || 0;
-    const act = held === 0 ? '<button type="button" class="btn-del" onclick="delTk(\''+k+'\')">Remove</button>' : '<small>'+held+' sh held</small>';
+    const act = held === 0 ? '<button type="button" class="btn-del" onclick="delTk(\''+k+'\')">Remove</button>' : '<small>'+held+' shares held</small>';
     return '<div class="wrow"><b>'+k+'</b>'+act+'</div>';
   }).join('');
 
