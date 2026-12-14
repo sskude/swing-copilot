@@ -91,7 +91,7 @@
       "profit_target": 89.9,
       "last_alert_bar": "",
       "breakout_stop_15m_below": 85.67,
-      "dip_zone_touched": true,
+      "dip_zone_touched": false,
       "session_date": "2026-12-14",
       "last_price": 77.93,
       "price_updated_at": "17:23 CET"
