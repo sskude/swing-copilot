@@ -100,7 +100,7 @@ def get_bar_td(ticker):
             "volume": latest["volume"],
             "vol_sma": vol_sma,
             "live": live_px,
-            "today_lows": [b["low"] for b in rth_closed],
+            "today_lows": [b["low"] for b in rth_closed if datetime.strptime(b["time"], "%Y-%m-%d %H:%M:%S").time() >= time(10, 0)],
             "source": "TwelveData",
         }
     except Exception:
@@ -139,7 +139,7 @@ def get_bar_yf(ticker):
             "volume": float(latest["Volume"]),
             "vol_sma": vol_sma,
             "live": live_px,
-            "today_lows": [float(x) for x in today_df["Low"]],
+            "today_lows": [float(x) for x in today_df.between_time("10:00", "15:45")["Low"]],
             "source": "yfinance",
         }
     except Exception:
@@ -252,7 +252,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     if mode == "NO_TRADE_EVENT_HOLD":
         return changed
     elif mode == "ACTIVE_WATCH":
-        if is_friday_cutoff:
+        if is_friday_cutoff or now_ny.time() < time(10, 0):
             return changed
 
         d_min = pos.get("dip_zone_min")
@@ -268,14 +268,10 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             return changed
 
         if d_min and d_max:
-            touched_now = any(float(d_min) <= l <= float(d_max) for l in bar.get("today_lows", [low_p]))
+            touched_now = any(float(d_min) <= l <= float(d_max) for l in bar.get("today_lows", []))
             if touched_now and not pos.get("dip_zone_touched"):
                 pos["dip_zone_touched"] = True
                 changed = True
-
-        # Wait until after 10:00 ET (16:00 CET) opening range settles before firing entries
-        if now_ny.time() < time(10, 0):
-            return changed
 
         if d_min and d_max and d_conf and low_p >= (float(d_min) * 0.975):
             if (pos.get("dip_zone_touched") or (float(d_min) <= low_p <= float(d_max))) and close_p >= float(d_conf) and bullish_close and vol_ok:
@@ -292,8 +288,6 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         if not title and bo_conf and close_p >= float(bo_conf) and bullish_close and vol_ok:
             usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
             bo_stop = pos.get("breakout_stop_15m_below") or stop_p
-            if bo_stop:
-                pos["stop_15m_below"] = bo_stop
             title = f"BUY {ticker} Tranche 1 (Breakout)"
             body = (
                 f"[{src}] 15m close ${close_p:.2f} (>= ${float(bo_conf):.2f}, vol confirmed).\n"
