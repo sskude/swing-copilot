@@ -15,7 +15,7 @@
     "tranche_budget_usd": 341.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-14",
-    "last_eod_date": "2026-12-11",
+    "last_eod_date": "2026-12-14",
     "cash_usd_bal": 131.88,
     "cash_dkk_bal": 15625
   },
@@ -43,12 +43,12 @@
       "last_alert_bar": "2026-12-14 09:30:00",
       "breakout_stop_15m_below": 385.3,
       "dip_zone_touched": false,
-      "last_price": 364.31,
-      "price_updated_at": "21:52 CET",
+      "last_price": 362.57,
+      "price_updated_at": "22:07 CET",
       "session_date": "2026-12-14",
-      "prev_close": 347.87,
-      "vol_ok": false,
-      "vol_ratio": 0.86
+      "prev_close": 349.17,
+      "vol_ok": true,
+      "vol_ratio": 4.45
     },
     "GS": {
       "mode": "ACTIVE_WATCH",
@@ -71,10 +71,11 @@
       "breakout_stop_15m_below": 844.84,
       "dip_zone_touched": true,
       "session_date": "2026-12-14",
-      "last_price": 782.13,
-      "price_updated_at": "21:52 CET",
+      "last_price": 778.37,
+      "price_updated_at": "22:07 CET",
       "vol_ok": true,
-      "vol_ratio": 1.5
+      "vol_ratio": 6.38,
+      "prev_close": 792.53
     },
     "NOW": {
       "mode": "ACTIVE_WATCH",
@@ -93,14 +94,15 @@
       "breakout_15m_close_above": 87.98,
       "stop_15m_below": 72.49,
       "profit_target": 89.9,
-      "last_alert_bar": "2026-12-14 15:30:00",
+      "last_alert_bar": "2026-12-14 15:45:00",
       "breakout_stop_15m_below": 85.67,
       "dip_zone_touched": false,
       "session_date": "2026-12-14",
-      "last_price": 77.8,
-      "price_updated_at": "21:52 CET",
+      "last_price": 78.0,
+      "price_updated_at": "22:07 CET",
       "vol_ok": true,
-      "vol_ratio": 1.5
+      "vol_ratio": 7.71,
+      "prev_close": 75.55
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
@@ -123,10 +125,11 @@
       "breakout_stop_15m_below": 355.49,
       "dip_zone_touched": false,
       "session_date": "2026-12-14",
-      "last_price": 350.62,
-      "price_updated_at": "21:52 CET",
-      "vol_ok": false,
-      "vol_ratio": 0.6
+      "last_price": 348.12,
+      "price_updated_at": "22:07 CET",
+      "vol_ok": true,
+      "vol_ratio": 4.49,
+      "prev_close": 350.8
     }
   },
   "trade_history": [
