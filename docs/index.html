@@ -348,8 +348,6 @@ function buildStatusHtml(k, p){
     }
     if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '🎯 Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
-    const trUsd = +(p.tranche_budget || (pb && pb.account && pb.account.tranche_budget_usd) || 0);
-    if(trUsd > 0) rows.push(['💵 Tranche 1 Size', '$'+trUsd.toFixed(2)+' (~'+Math.round(trUsd * fx)+' DKK)']);
     rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
       const inDip = inHours && px >= p.dip_zone_min && px <= p.dip_zone_max;
@@ -360,12 +358,12 @@ function buildStatusHtml(k, p){
         rows.push([s2 ? '✅ 2. Dip Confirm' : '⏳ 2. Dip Confirm (>$'+p.dip_confirm_15m_close_above+')', s2 ? 'Holding above confirm!' : (s1 ? '+'+pct(p.dip_confirm_15m_close_above)+'% needed' : 'Waiting for Step 1')]);
       }
     }
+    if(p.vol_ok !== undefined && p.vol_ok !== null){
+      rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
+    }
     if(p.breakout_15m_close_above){
       const bo = px >= p.breakout_15m_close_above;
       rows.push([bo ? '✅ Breakout Trigger' : '⏳ Breakout (>$'+p.breakout_15m_close_above+')', bo ? 'Above breakout!' : '+'+pct(p.breakout_15m_close_above)+'% away']);
-    }
-    if(p.vol_ok !== undefined && p.vol_ok !== null){
-      rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
     if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
   }
