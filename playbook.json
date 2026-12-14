@@ -43,8 +43,8 @@
       "last_alert_bar": "2026-12-14 09:30:00",
       "breakout_stop_15m_below": 385.3,
       "dip_zone_touched": false,
-      "last_price": 362.86,
-      "price_updated_at": "18:23 CET",
+      "last_price": 362.17,
+      "price_updated_at": "18:38 CET",
       "session_date": "2026-12-14",
       "prev_close": 347.87
     },
@@ -69,8 +69,8 @@
       "breakout_stop_15m_below": 844.84,
       "dip_zone_touched": true,
       "session_date": "2026-12-14",
-      "last_price": 782.64,
-      "price_updated_at": "18:23 CET"
+      "last_price": 780.98,
+      "price_updated_at": "18:38 CET"
     },
     "NOW": {
       "mode": "ACTIVE_WATCH",
@@ -93,8 +93,8 @@
       "breakout_stop_15m_below": 85.67,
       "dip_zone_touched": false,
       "session_date": "2026-12-14",
-      "last_price": 77.29,
-      "price_updated_at": "18:23 CET"
+      "last_price": 77.25,
+      "price_updated_at": "18:38 CET"
     },
     "AVGO": {
       "mode": "ACTIVE_WATCH",
@@ -117,8 +117,8 @@
       "breakout_stop_15m_below": 355.49,
       "dip_zone_touched": false,
       "session_date": "2026-12-14",
-      "last_price": 352.08,
-      "price_updated_at": "18:23 CET"
+      "last_price": 353.04,
+      "price_updated_at": "18:38 CET"
     }
   },
   "trade_history": [
