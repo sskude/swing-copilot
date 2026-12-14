@@ -113,9 +113,10 @@ small{color:#94a3b8}
       <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
     </div>
     <div class="card">
-      <h3>Live Quote Feed (Optional)</h3>
-      <div class="fld"><label for="fh_key">Finnhub API Key (Stored locally on phone)</label><input id="fh_key" type="password" autocomplete="off" placeholder="Paste Finnhub key for instant live quotes"></div>
-      <button type="button" onclick="saveFh()">Save Live Feed Key</button>
+      <h3>Live Quote & FX Feeds (Optional)</h3>
+      <div class="fld"><label for="fh_key">Finnhub API Key (Live Stock Quotes)</label><input id="fh_key" type="password" autocomplete="off" placeholder="Paste Finnhub key"></div>
+      <div class="fld"><label for="td_key">Twelve Data API Key (Live USD/DKK FX)</label><input id="td_key" type="password" autocomplete="off" placeholder="Paste Twelve Data key"></div>
+      <button type="button" onclick="saveFh()">Save Live Feed Keys</button>
     </div>
     <div class="card">
       <h3>Watchlist</h3>
@@ -214,7 +215,14 @@ function updTradeHint(){
 }
 
 function fillMax(){ const p = pb && pb.positions && pb.positions[g('tk').value]; if(p && +p.shares_held > 0) g('sh').value = +p.shares_held; }
-function saveFh(){ setStore('fh', g('fh_key').value.trim()); say('Finnhub key saved locally!', false); fetchQuotes(); }
+
+  function saveFh(){
+  setStore('fh', g('fh_key').value.trim());
+  setStore('td', g('td_key').value.trim());
+  say('Live feed keys saved locally!', false);
+  fetchQuotes();
+  fetchFx();
+}
 
 function saveCfg(){
   const o = g('o').value.trim() || 'sskude';
@@ -368,6 +376,7 @@ function render(){
   const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
   if(!selTk || !pb.positions[selTk]) selTk = keys[0] || '';
   g('fh_key').value = getStore('fh','');
+  g('td_key').value = getStore('td','');
   const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
   const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
   const totUsd = +(usdBal + dkkBal / fx).toFixed(2);
