@@ -231,11 +231,18 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         pos["last_price"] = new_px
         pos["price_updated_at"] = now_cph.strftime("%H:%M CET")
         changed = True
-    if bar["time"] == pos.get("last_alert_bar"):
-        return changed
 
     close_p, low_p, open_p, src = bar["close"], bar["low"], bar["open"], bar["source"]
     vol_ok = (bar["vol_sma"] <= 0) or (bar["volume"] >= bar["vol_sma"] * 1.15)
+    vol_ratio = round(bar["volume"] / bar["vol_sma"], 2) if bar["vol_sma"] > 0 else 1.0
+    if pos.get("vol_ok") != bool(vol_ok) or pos.get("vol_ratio") != vol_ratio:
+        pos["vol_ok"] = bool(vol_ok)
+        pos["vol_ratio"] = vol_ratio
+        changed = True
+        
+    if bar["time"] == pos.get("last_alert_bar"):
+        return changed
+
     bullish_close = close_p > open_p
     is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= time(14, 30))
 
