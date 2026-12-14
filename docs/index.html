@@ -343,6 +343,9 @@ function buildStatusHtml(k, p){
       rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
     }
     rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% Breakeven Locked' : '⏳ +3% Breakeven Lock'), upct >= 6 ? 'Trailing -4% ($'+(px*0.96).toFixed(2)+')' : (upct >= 3 ? 'Locked ($'+(gav*1.002).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
+    if((p.tranches_filled || 0) === 1 && p.vol_ok !== undefined && p.vol_ok !== null){
+      rows.push([p.vol_ok ? '✅ Tranche 2 Volume' : '⏳ Tranche 2 Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
+    }
     if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '🎯 Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
     const trUsd = +(p.tranche_budget || (pb && pb.account && pb.account.tranche_budget_usd) || 0);
@@ -360,6 +363,9 @@ function buildStatusHtml(k, p){
     if(p.breakout_15m_close_above){
       const bo = px >= p.breakout_15m_close_above;
       rows.push([bo ? '✅ Breakout Trigger' : '⏳ Breakout (>$'+p.breakout_15m_close_above+')', bo ? 'Above breakout!' : '+'+pct(p.breakout_15m_close_above)+'% away']);
+    }
+    if(p.vol_ok !== undefined && p.vol_ok !== null){
+      rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
     if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
   }
