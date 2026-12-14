@@ -160,15 +160,15 @@ const c = () => ({
 });
 
 async function fetchFx(){
-  const fh = getStore('fh','');
-  // 1. Live intraday FX via Finnhub (if key is saved)
-  if(fh){
+  const td = getStore('td','');
+  // 1. Live intraday FX via Twelve Data (if key is saved)
+  if(td){
     try{
-      const fhFxUrl = 'https://' + ['finnhub','io'].join('.') + '/api/v1/forex/rates?base=USD&token=' + fh;
-      const r = await fetch(fhFxUrl);
+      const tdFxUrl = 'https://' + ['api','twelvedata','com'].join('.') + '/price?symbol=USD/DKK&apikey=' + td;
+      const r = await fetch(tdFxUrl);
       const d = await r.json();
-      if(d && d.quote && d.quote.DKK && pb && pb.account){
-        pb.account.usd_dkk_rate = +d.quote.DKK.toFixed(4);
+      if(d && d.price && pb && pb.account){
+        pb.account.usd_dkk_rate = +parseFloat(d.price).toFixed(4);
         syncFlatBudgets();
         render();
         return;
