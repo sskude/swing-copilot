@@ -342,7 +342,9 @@ function buildStatusHtml(k, p){
       const riskDkk = Math.round(riskUsd * fx);
       rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
     }
-    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% Breakeven Locked' : '⏳ +3% Breakeven Lock'), upct >= 6 ? 'Trailing -4% ($'+(px*0.96).toFixed(2)+')' : (upct >= 3 ? 'Locked ($'+(gav*1.002).toFixed(2)+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
+    const lockedStop = Math.max(+p.stop_15m_below || 0, gav * 1.002).toFixed(2);
+    const activeTrail = Math.max(+p.stop_15m_below || 0, px * 0.96).toFixed(2);
+    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% Breakeven Locked' : '⏳ +3% Breakeven Lock'), upct >= 6 ? 'Trailing -4% ($'+activeTrail+')' : (upct >= 3 ? 'Locked ($'+lockedStop+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
     if((p.tranches_filled || 0) === 1 && p.vol_ok !== undefined && p.vol_ok !== null){
       rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
