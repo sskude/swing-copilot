@@ -294,6 +294,10 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                 else:
                     target = round(float(target), 2)
 
+        if bo is not None and target is not None and float(bo) >= float(target):
+            bo = round(float(target) - max(0.5, 0.5 * d_atr), 2)
+            bo_stop = round(bo - 0.6 * d_atr, 2) if d_atr > 0 else bo_stop
+
         if bo is not None and bo_stop is not None and d_atr > 0:
             bo = round(float(bo), 2)
             max_bo_stop = round(bo - 0.4 * d_atr, 2)
