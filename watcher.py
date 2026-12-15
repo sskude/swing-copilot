@@ -59,7 +59,7 @@ def get_bar_td(ticker):
                 "symbol": ticker,
                 "interval": "15min",
                 "timezone": "America/New_York",
-                "outputsize": 30,
+                "outputsize": 160,
                 "apikey": TD_KEY,
             },
             timeout=10,
@@ -74,10 +74,11 @@ def get_bar_td(ticker):
             dt_ny = datetime.strptime(v["datetime"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=NY_TZ)
             vol = float(v.get("volume", 0))
             if time(9, 30) <= dt_ny.time() <= time(15, 45) and (dt_ny + timedelta(minutes=15)) <= now_ny and vol > 0:
-                rth_vols.append(vol)
+                rth_vols.append((dt_ny.time(), vol))
             if is_closed_rth_bar(dt_ny, now_ny):
                 rth_closed.append({
                     "time": v["datetime"],
+                    "bar_t": dt_ny.time(),
                     "open": float(v["open"]),
                     "high": float(v["high"]),
                     "low": float(v["low"]),
@@ -89,7 +90,8 @@ def get_bar_td(ticker):
             return None
 
         latest = rth_closed[0]
-        hist_vols = rth_vols[1:21]
+        tod_vols = [vol for t, vol in rth_vols[1:] if t == latest["bar_t"]][:5]
+        hist_vols = tod_vols if len(tod_vols) >= 2 else [vol for _, vol in rth_vols[1:21]]
         vol_sma = (sum(hist_vols) / len(hist_vols)) if hist_vols else 0.0
         return {
             "time": latest["time"],
@@ -100,7 +102,7 @@ def get_bar_td(ticker):
             "volume": latest["volume"],
             "vol_sma": vol_sma,
             "live": live_px,
-            "today_lows": [b["low"] for b in rth_closed if datetime.strptime(b["time"], "%Y-%m-%d %H:%M:%S").time() >= time(10, 0)],
+            "today_lows": [b["low"] for b in rth_closed if b["bar_t"] >= time(10, 0)],
             "source": "TwelveData",
         }
     except Exception:
@@ -109,7 +111,7 @@ def get_bar_td(ticker):
 def get_bar_yf(ticker):
     try:
         now_ny = datetime.now(NY_TZ)
-        df = yf.download(ticker, period="5d", interval="15m", prepost=False, progress=False)
+        df = yf.download(ticker, period="7d", interval="15m", prepost=False, progress=False)
         if df.empty:
             return None
         if getattr(df.columns, "nlevels", 1) > 1:
@@ -126,9 +128,15 @@ def get_bar_yf(ticker):
             return None
 
         latest = today_df.iloc[-1]
-        hist_vols = closed_df["Volume"].iloc[-21:-1]
-        hist_vols = hist_vols[hist_vols > 0]
-        vol_sma = float(hist_vols.mean()) if not hist_vols.empty else 0.0
+        prior_df = closed_df.iloc[:-1]
+        tod_vols = prior_df[prior_df.index.time == latest.name.time()]["Volume"]
+        tod_vols = tod_vols[tod_vols > 0].iloc[-5:]
+        if len(tod_vols) >= 2:
+            vol_sma = float(tod_vols.mean())
+        else:
+            hist_vols = prior_df["Volume"].iloc[-20:]
+            hist_vols = hist_vols[hist_vols > 0]
+            vol_sma = float(hist_vols.mean()) if not hist_vols.empty else 0.0
 
         return {
             "time": latest.name.strftime("%Y-%m-%d %H:%M:%S"),
