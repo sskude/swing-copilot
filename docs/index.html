@@ -424,9 +424,9 @@ function render(){
   if(selTk && pb.positions[selTk]){
     const k = selTk, p = pb.positions[k], val = v => v != null ? v : '';
     const modeLbl = {
-      ACTIVE_WATCH: '🔍 Waiting For Entry',
-      HOLD_PROTECT: '🛡️ Holding & Trailing',
-      NO_TRADE_EVENT_HOLD: '⏸️ Paused (Event / Earnings)'
+      ACTIVE_WATCH: '🔍 Monitoring',
+      HOLD_PROTECT: '🛡️ Trailing',
+      NO_TRADE_EVENT_HOLD: '⏸️ Paused'
     };
     const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
