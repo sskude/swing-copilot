@@ -165,8 +165,37 @@ def gather_market_context(tickers):
 def build_response_schema(tickers):
     props = {}
     for sym in tickers:
-        props[sym] = {"type": "OBJECT", "properties": {"mode": {"type": "STRING", "enum": ["NO_TRADE_EVENT_HOLD", "ACTIVE_WATCH", "HOLD_PROTECT"]}, "reason": {"type": "STRING"}, "watch_zones": {"type": "ARRAY", "items": {"type": "NUMBER"}}, "dip_zone_min": {"type": "NUMBER", "nullable": True}, "dip_zone_max": {"type": "NUMBER", "nullable": True}, "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True}, "breakout_15m_close_above": {"type": "NUMBER", "nullable": True}, "stop_15m_below": {"type": "NUMBER", "nullable": True}, "breakout_stop_15m_below": {"type": "NUMBER", "nullable": True}, "profit_target": {"type": "NUMBER", "nullable": True}}, "required": ["mode", "reason", "watch_zones", "dip_zone_min", "dip_zone_max", "dip_confirm_15m_close_above", "breakout_15m_close_above", "stop_15m_below", "breakout_stop_15m_below", "profit_target"]}
-    return {"type": "OBJECT", "properties": {"daily_brief": {"type": "STRING"}, "positions": {"type": "OBJECT", "properties": props, "required": tickers}}, "required": ["daily_brief", "positions"]}
+        props[sym] = {
+            "type": "OBJECT",
+            "properties": {
+                "mode": {"type": "STRING", "enum": ["NO_TRADE_EVENT_HOLD", "ACTIVE_WATCH", "HOLD_PROTECT"]},
+                "reason": {"type": "STRING"},
+                "watch_zones": {"type": "ARRAY", "items": {"type": "NUMBER"}},
+                "dip_zone_min": {"type": "NUMBER", "nullable": True},
+                "dip_zone_max": {"type": "NUMBER", "nullable": True},
+                "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True},
+                "stop_15m_below": {"type": "NUMBER", "nullable": True},
+                "profit_target": {"type": "NUMBER", "nullable": True},
+            },
+            "required": [
+                "mode",
+                "reason",
+                "watch_zones",
+                "dip_zone_min",
+                "dip_zone_max",
+                "dip_confirm_15m_close_above",
+                "stop_15m_below",
+                "profit_target",
+            ],
+        }
+    return {
+        "type": "OBJECT",
+        "properties": {
+            "daily_brief": {"type": "STRING"},
+            "positions": {"type": "OBJECT", "properties": props, "required": tickers},
+        },
+        "required": ["daily_brief", "positions"],
+    }
 
 WEEKEND_GAP_TICKERS = {"COIN", "HOOD", "MSTR", "MARA", "RIOT", "CLSK", "IBIT", "ETHA", "BITO"}
 
@@ -180,7 +209,7 @@ def call_gemini_strategist(pb, market_data, now_cph):
         "to NO_TRADE_EVENT_HOLD with reason starting 'Friday weekend-gap hold:' so they resume Monday. "
     ) if is_friday else ""
     sys_rules = (
-        f"Quantitative swing-trading strategist for Copenhagen trader on Pluto.markets. "
+        f"Quantitative dip-buying swing-trading strategist for Copenhagen trader on Pluto.markets. "
         f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
         f"Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | "
         f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular entry window 16:00-22:10 CET. "
@@ -188,8 +217,7 @@ def call_gemini_strategist(pb, market_data, now_cph):
         f"1) dip_zone_min..dip_zone_max: anchor to daily_ema_20, daily_sma_50, or swing_10d_low support, width ~0.5x-0.8x daily_atr_14. "
         f"2) dip_confirm_15m_close_above: MUST be strictly above dip_zone_max by at least 0.35x-0.6x intra_15m_atr_14 (aligned with intra_15m_ema_20 reclaim). "
         f"3) stop_15m_below: place ~0.5x-0.8x daily_atr_14 below dip_zone_min (total stop risk from dip_confirm ~1.0x-1.5x daily_atr_14). "
-        f"4) breakout_15m_close_above: place ~0.15x intra_15m_atr_14 above swing_10d_high/resistance, with breakout_stop_15m_below ~0.6x daily_atr_14 below breakout. "
-        f"5) profit_target: align with next daily resistance, ensuring >= 2.2:1 reward-to-risk ratio. "
+        f"4) profit_target: align with next daily resistance, ensuring >= 2.2:1 reward-to-risk ratio. "
         f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor deeper dip zones near daily_sma_50/swing_10d_low. "
         f"If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. "
         f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
@@ -268,8 +296,6 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         dmin = new_p.get("dip_zone_min")
         dmax = new_p.get("dip_zone_max")
         dconf = new_p.get("dip_confirm_15m_close_above")
-        bo = new_p.get("breakout_15m_close_above")
-        bo_stop = new_p.get("breakout_stop_15m_below")
         target = new_p.get("profit_target")
         new_stop = new_p.get("stop_15m_below")
 
@@ -294,22 +320,12 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                 else:
                     target = round(float(target), 2)
 
-        if bo is not None and target is not None and float(bo) >= float(target):
-            bo = round(float(target) - max(0.5, 0.5 * d_atr), 2)
-            bo_stop = round(bo - 0.6 * d_atr, 2) if d_atr > 0 else bo_stop
-
-        if bo is not None and bo_stop is not None and d_atr > 0:
-            bo = round(float(bo), 2)
-            max_bo_stop = round(bo - 0.4 * d_atr, 2)
-            min_bo_stop = round(bo - 1.0 * d_atr, 2)
-            bo_stop = round(max(min_bo_stop, min(float(bo_stop), max_bo_stop)), 2)
-
         cur["dip_zone_min"] = dmin
         cur["dip_zone_max"] = dmax
         cur["dip_confirm_15m_close_above"] = dconf
-        cur["breakout_15m_close_above"] = bo
-        cur["breakout_stop_15m_below"] = bo_stop
         cur["profit_target"] = target
+        cur.pop("breakout_15m_close_above", None)
+        cur.pop("breakout_stop_15m_below", None)
 
         if held > 0:
             cur["mode"] = "HOLD_PROTECT"
@@ -374,7 +390,7 @@ if __name__ == "__main__":
         sub_pb["positions"] = {only_tk: pb["positions"][only_tk]}
         mdata = gather_market_context([only_tk])
         ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
-        upd = merge_with_guardrails(pb, ai_res, mdata, now_cph)
+        upd = merge_with_guardrails(pb, ai_res, mdata, now_cph, target_ticker=only_tk)
         save_playbook(upd)
         src = f"{mdata[only_tk]['price_source']}+{mdata[only_tk]['news_source']}"
         send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {only_tk} ({src})", ai_res["positions"][only_tk]["reason"], priority="default", tags="sparkles")
