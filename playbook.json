@@ -6,11 +6,11 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9602,
+    "usd_dkk_rate": 6.96,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 15002.93,
     "total_budget_usd": 2735.55,
-    "cash_usd": 2376.79,
+    "cash_usd": 2376.85,
     "per_stock_budget_usd": 683.89,
     "tranche_budget_usd": 341.94,
     "max_tranches": 2,
@@ -103,33 +103,6 @@
       "vol_ok": true,
       "vol_ratio": 7.71,
       "prev_close": 75.55
-    },
-    "AVGO": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Strong momentum testing 10d resistance. Monitoring breakout above swing high with structured risk parameters.",
-      "tranche_budget": 341.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        328,
-        334.46
-      ],
-      "dip_zone_min": 328,
-      "dip_zone_max": 334.46,
-      "dip_confirm_15m_close_above": 337.5,
-      "breakout_15m_close_above": 366.42,
-      "stop_15m_below": 316.93,
-      "profit_target": 410,
-      "last_alert_bar": "",
-      "breakout_stop_15m_below": 355.54,
-      "dip_zone_touched": false,
-      "session_date": "2026-12-14",
-      "last_price": 348.12,
-      "price_updated_at": "22:07 CET",
-      "vol_ok": true,
-      "vol_ratio": 4.49,
-      "prev_close": 350.8
     }
   },
   "trade_history": [
