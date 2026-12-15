@@ -236,25 +236,29 @@ def call_gemini_strategist(pb, market_data, now_cph):
     }
     import time as _time
     resp, last_err = None, None
-    models_to_try = list(dict.fromkeys([GEMINI_MODEL, "gemini-3.1-pro-preview", "gemini-3.5-flash-lite"]))
+    models_to_try = list(dict.fromkeys([
+        GEMINI_MODEL,
+        "gemini-3.8-flash",
+        "gemini-3.5-flash-lite",
+    ]))
     for m in models_to_try:
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 r = requests.post(
                     f"https://{GEMINI_HOST}/v1beta/models/{m}:generateContent?key={GEMINI_API_KEY}",
                     json=body,
-                    timeout=45,
+                    timeout=90,
                 )
                 resp = r
                 if r.status_code == 200:
                     return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
                 if r.status_code in (429, 500, 502, 503, 504):
-                    _time.sleep(3 * (attempt + 1))
+                    _time.sleep(4 * (attempt + 1))
                     continue
                 break
             except requests.RequestException as e:
                 last_err = e
-                _time.sleep(2)
+                _time.sleep(3)
     if resp is None:
         raise last_err
     raise RuntimeError(f"Gemini API failed ({resp.status_code}): {resp.text[:300]}")
