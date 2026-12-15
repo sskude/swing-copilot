@@ -318,9 +318,8 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             body = f"[{src}] 15m close ${close_p:.2f} (<= ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
             priority, tags = "urgent", "rotating_light"
         elif target_p and close_p >= float(target_p):
-            t_sh = round(held * 0.5, 4)
-            title = f"Profit Target Hit: {ticker} (${close_p:.2f})"
-            body = f"[{src}] 15m close >= ${float(target_p):.2f}.\nPluto Option: Trim 50% (~${round(t_sh * close_p, 2):.2f} / {t_sh:.4f} sh) above ${gav:.2f} GAV."
+            title = f"Profit Target Hit: SELL ALL {ticker} (${close_p:.2f})"
+            body = f"[{src}] 15m close >= ${float(target_p):.2f}.\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
             tags = "moneybag"
         elif gav > 0 and close_p >= round(gav * 1.06, 2) and (not stop_p or trail_stop > float(stop_p)):
             pos["stop_15m_below"] = trail_stop
