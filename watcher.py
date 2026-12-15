@@ -241,7 +241,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         changed = True
 
     close_p, low_p, open_p, src = bar["close"], bar["low"], bar["open"], bar["source"]
-    vol_ok = (bar["vol_sma"] <= 0) or (bar["volume"] >= bar["vol_sma"] * 1.15)
+    vol_ok = (bar["vol_sma"] <= 0) or (bar["volume"] < bar["vol_sma"] * 0.20) or (bar["volume"] >= bar["vol_sma"] * 1.15)
     vol_ratio = round(bar["volume"] / bar["vol_sma"], 2) if bar["vol_sma"] > 0 else 1.0
     if pos.get("vol_ok") != bool(vol_ok) or pos.get("vol_ratio") != vol_ratio:
         pos["vol_ok"] = bool(vol_ok)
