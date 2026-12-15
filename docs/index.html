@@ -308,7 +308,6 @@ function buildStatusHtml(k, p){
   const pts = [px];
   if(p.stop_15m_below) pts.push(+p.stop_15m_below);
   if(p.dip_zone_min) pts.push(+p.dip_zone_min);
-  if(p.breakout_15m_close_above) pts.push(+p.breakout_15m_close_above);
   if(p.profit_target) pts.push(+p.profit_target);
   const rawLo = Math.min(...pts), rawHi = Math.max(...pts);
   const pad = Math.max(0.5, (rawHi - rawLo) * 0.08);
@@ -320,7 +319,6 @@ function buildStatusHtml(k, p){
   const dipBar = (p.dip_zone_min && p.dip_zone_max)
     ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
   const stopTick = p.stop_15m_below ? '<div class="bar-tick" style="left:'+clamp(+p.stop_15m_below)+'%;background:#ef4444" title="Stop"></div>' : '';
-  const boTick = p.breakout_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.breakout_15m_close_above)+'%;background:#f59e0b" title="Breakout"></div>' : '';
   const tgtTick = p.profit_target ? '<div class="bar-tick" style="left:'+clamp(+p.profit_target)+'%;background:#22c55e" title="Target"></div>' : '';
 
   const now = new Date();
@@ -363,20 +361,15 @@ function buildStatusHtml(k, p){
     if(p.vol_ok !== undefined && p.vol_ok !== null){
       rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
-    if(p.breakout_15m_close_above){
-      const bo = px >= p.breakout_15m_close_above;
-      rows.push([bo ? '✅ Breakout Trigger' : '⏳ Breakout (>$'+p.breakout_15m_close_above+')', bo ? 'Above breakout!' : '+'+pct(p.breakout_15m_close_above)+'% away']);
-    }
     if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
   }
 
   const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
-  const lblM = p.breakout_15m_close_above ? 'Breakout $'+p.breakout_15m_close_above : '';
   const lblR = p.profit_target ? 'Target $'+p.profit_target : '$'+hi.toFixed(1);
 
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
-    '<div class="bar">'+dipBar+stopTick+boTick+tgtTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
-    '<div class="bar-lbl"><span>'+lblL+'</span><span>'+lblM+'</span><span>'+lblR+'</span></div>' +
+    '<div class="bar">'+dipBar+stopTick+tgtTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
+    '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
 
@@ -441,18 +434,16 @@ function render(){
     g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tranche</small></h3>' +
       '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
-      '<div class="row">' +
+      '<div class="row3">' +
         '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
         '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(p.stop_15m_below)+'" placeholder="None"></div>' +
         '<div class="fld"><label for="p_'+k+'">Profit Target ($)</label><input id="p_'+k+'" type="number" step="0.01" value="'+val(p.profit_target)+'" placeholder="None"></div>' +
-        '<div class="fld"><label for="bs_'+k+'">Breakout Stop ($)</label><input id="bs_'+k+'" type="number" step="0.01" value="'+val(p.breakout_stop_15m_below)+'" placeholder="None"></div>' +
       '</div>' +
       '<div class="sec">TRANCHE 1 / TRANCHE 2 ENTRY TRIGGERS</div>' +
-      '<div class="row">' +
+      '<div class="row3">' +
         '<div class="fld"><label for="dmin_'+k+'">Dip Min ($)</label><input id="dmin_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_min)+'" placeholder="None"></div>' +
         '<div class="fld"><label for="dmax_'+k+'">Dip Max ($)</label><input id="dmax_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_max)+'" placeholder="None"></div>' +
         '<div class="fld"><label for="dc_'+k+'">Dip Confirm ($)</label><input id="dc_'+k+'" type="number" step="0.01" value="'+val(p.dip_confirm_15m_close_above)+'" placeholder="None"></div>' +
-        '<div class="fld"><label for="b_'+k+'">Breakout ($)</label><input id="b_'+k+'" type="number" step="0.01" value="'+val(p.breakout_15m_close_above)+'" placeholder="None"></div>' +
       '</div>' +
       '<button type="button" onclick="savePos(\''+k+'\')">Save '+k+' Levels</button></div>';
   } else { g('pos_card').innerHTML = ''; }
@@ -519,7 +510,7 @@ async function addTk(){
     mode: 'ACTIVE_WATCH', reason: 'Added manually. Running AI strategist now...',
     tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
     watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
-    breakout_15m_close_above: null, stop_15m_below: null, profit_target: null, last_alert_bar: '', breakout_stop_15m_below: null, dip_zone_touched: false
+    stop_15m_below: null, profit_target: null, last_alert_bar: '', dip_zone_touched: false
   };
   selTk = sym;
   syncFlatBudgets();
@@ -550,8 +541,8 @@ function saveAcc(){
 
 function savePos(k){
   const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
-  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); p.profit_target=v('p_'+k); p.breakout_stop_15m_below=v('bs_'+k);
-  p.dip_zone_min=v('dmin_'+k); p.dip_zone_max=v('dmax_'+k); p.dip_confirm_15m_close_above=v('dc_'+k); p.breakout_15m_close_above=v('b_'+k);
+  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); p.profit_target=v('p_'+k);
+  p.dip_zone_min=v('dmin_'+k); p.dip_zone_max=v('dmax_'+k); p.dip_confirm_15m_close_above=v('dc_'+k);
   commit('Admin: ' + k);
 }
 
