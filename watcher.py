@@ -256,17 +256,16 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     mode, topic = pos["mode"], ntfy_cfg.get("topic", "")
     title, body, priority, tags = None, None, "high", "bell"
 
+    d_min = pos.get("dip_zone_min")
+    d_max = pos.get("dip_zone_max")
+    d_conf = pos.get("dip_confirm_15m_close_above")
+    stop_p = pos.get("stop_15m_below")
+
     if mode == "NO_TRADE_EVENT_HOLD":
         return changed
     elif mode == "ACTIVE_WATCH":
         if is_friday_cutoff or now_ny.time() < time(10, 0):
             return changed
-
-        d_min = pos.get("dip_zone_min")
-        d_max = pos.get("dip_zone_max")
-        d_conf = pos.get("dip_confirm_15m_close_above")
-        bo_conf = pos.get("breakout_15m_close_above")
-        stop_p = pos.get("stop_15m_below")
 
         if stop_p and close_p <= float(stop_p):
             if pos.get("dip_zone_touched"):
@@ -292,26 +291,18 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 tags = "white_check_mark"
                 pos["dip_zone_touched"] = False
 
-        if not title and bo_conf and close_p >= float(bo_conf) and bullish_close and vol_ok:
-            usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-            bo_stop = pos.get("breakout_stop_15m_below") or stop_p
-            title = f"BUY {ticker} Tranche 1 (Breakout)"
-            body = (
-                f"[{src}] 15m close ${close_p:.2f} (>= ${float(bo_conf):.2f}, vol confirmed).\n"
-                f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\n"
-                f"AI Breakout Stop: 15m close <= ${float(bo_stop):.2f}"
-            )
-            tags = "rocket"
-            pos["dip_zone_touched"] = False
-
     elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
-        stop_p = pos.get("stop_15m_below")
         target_p = pos.get("profit_target")
-        bo_conf = pos.get("breakout_15m_close_above")
         held = float(pos["shares_held"])
         gav = float(pos["blended_gav"])
         be_stop = round(gav * 1.002, 2)
         trail_stop = round(close_p * 0.96, 2)
+
+        if d_min and d_max and now_ny.time() >= time(10, 0):
+            touched_now = any(float(d_min) <= l <= float(d_max) for l in bar.get("today_lows", []))
+            if touched_now and not pos.get("dip_zone_touched"):
+                pos["dip_zone_touched"] = True
+                changed = True
 
         if stop_p and close_p <= float(stop_p):
             title = f"SELL ALL {ticker} (Stop Triggered)"
@@ -333,24 +324,25 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             priority, tags = "default", "shield"
         elif (
             not is_friday_cutoff
+            and now_ny.time() >= time(10, 0)
             and int(pos["tranches_filled"]) == 1
-            and bo_conf
-            and close_p >= float(bo_conf)
+            and d_min and d_max and d_conf
+            and low_p >= (float(d_min) * 0.975)
+            and (pos.get("dip_zone_touched") or (float(d_min) <= low_p <= float(d_max)))
+            and close_p >= float(d_conf)
             and bullish_close
             and vol_ok
-            and (gav <= 0 or close_p >= round(gav * 1.015, 2))
+            and (gav <= 0 or close_p <= round(gav * 0.985, 2))
         ):
             usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-            bo_stop = pos.get("breakout_stop_15m_below")
-            if bo_stop and (not stop_p or float(bo_stop) > float(stop_p)):
-                pos["stop_15m_below"] = bo_stop
-            title = f"Deploy {ticker} Tranche 2"
+            title = f"Deploy {ticker} Tranche 2 (Secondary Dip)"
             body = (
-                f"[{src}] 15m close ${close_p:.2f} (>= ${float(bo_conf):.2f} & +1.5% above GAV).\n"
+                f"[{src}] Secondary dip held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol confirmed).\n"
                 f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\n"
-                f"Updated AI Stop: 15m close <= ${float(pos.get('stop_15m_below')):.2f}"
+                f"Current Stop: 15m close <= ${float(stop_p):.2f}"
             )
             tags = "chart_with_upwards_trend"
+            pos["dip_zone_touched"] = False
 
     if title and body:
         send_ntfy(topic, title, body, priority=priority, tags=tags)
