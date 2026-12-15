@@ -274,13 +274,15 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             return changed
 
         if d_min and d_max:
-            touched_now = any(float(d_min) <= l <= float(d_max) for l in bar.get("today_lows", []))
+            floor_p = float(stop_p) if stop_p else (float(d_min) * 0.975)
+            touched_now = any(floor_p < l <= float(d_max) for l in bar.get("today_lows", []))
             if touched_now and not pos.get("dip_zone_touched"):
                 pos["dip_zone_touched"] = True
                 changed = True
 
-        if d_min and d_max and d_conf and low_p >= (float(d_min) * 0.975):
-            if (pos.get("dip_zone_touched") or (float(d_min) <= low_p <= float(d_max))) and close_p >= float(d_conf) and bullish_close and vol_ok:
+        above_stop = (not stop_p) or (low_p > float(stop_p))
+        if d_min and d_max and d_conf and above_stop:
+            if (pos.get("dip_zone_touched") or (low_p <= float(d_max))) and close_p >= float(d_conf) and bullish_close and vol_ok:
                 usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
                 title = f"BUY {ticker} Tranche 1 (Dip Hold)"
                 body = (
@@ -299,7 +301,8 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         trail_stop = round(close_p * 0.96, 2)
 
         if d_min and d_max and now_ny.time() >= time(10, 0):
-            touched_now = any(float(d_min) <= l <= float(d_max) for l in bar.get("today_lows", []))
+            floor_p = float(d_min) * 0.975
+            touched_now = any(floor_p <= l <= float(d_max) for l in bar.get("today_lows", []))
             if touched_now and not pos.get("dip_zone_touched"):
                 pos["dip_zone_touched"] = True
                 changed = True
@@ -327,8 +330,8 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             and now_ny.time() >= time(10, 0)
             and int(pos["tranches_filled"]) == 1
             and d_min and d_max and d_conf
-            and low_p >= (float(d_min) * 0.975)
-            and (pos.get("dip_zone_touched") or (float(d_min) <= low_p <= float(d_max)))
+            and ((not stop_p) or (low_p > float(stop_p)))
+            and (pos.get("dip_zone_touched") or (low_p <= float(d_max)))
             and close_p >= float(d_conf)
             and bullish_close
             and vol_ok
