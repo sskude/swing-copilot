@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.005,
+    "usd_dkk_rate": 7.0093,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 20659.11,
+    "monthly_volume_dkk": 23827,
     "total_budget_usd": 2717.63,
-    "cash_usd": 2264.53,
+    "cash_usd": 1811.2,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-16",
     "last_eod_date": "2026-12-14",
-    "cash_usd_bal": 33.98,
+    "cash_usd_bal": -417.98,
     "cash_dkk_bal": 15625
   },
   "ntfy": {
@@ -24,12 +24,12 @@
   },
   "positions": {
     "GS": {
-      "mode": "ACTIVE_WATCH",
+      "mode": "HOLD_PROTECT",
       "reason": "VIX > 22 and negative market trend favor deep dip zone anchored near swing 10d low support.",
       "tranche_budget": 452.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
+      "shares_held": 0.5747,
+      "blended_gav": 786.42,
+      "tranches_filled": 1,
       "watch_zones": [
         770.09,
         783.5
@@ -40,7 +40,7 @@
       "stop_15m_below": 759.34,
       "profit_target": 890,
       "last_alert_bar": "",
-      "dip_zone_touched": true,
+      "dip_zone_touched": false,
       "session_date": "2026-12-16",
       "last_price": 784.59,
       "price_updated_at": "19:37 CET",
@@ -67,7 +67,7 @@
       "last_alert_bar": "",
       "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 75.0,
+      "last_price": 75,
       "price_updated_at": "19:37 CET",
       "vol_ok": true,
       "vol_ratio": 0.01,
@@ -148,6 +148,15 @@
       "shares": 1.07037,
       "price": 423.19,
       "gav": 423.1781,
+      "reason": "Tranche 1 dip confirm"
+    },
+    {
+      "date": "2026-12-16",
+      "ticker": "GS",
+      "action": "BUY",
+      "shares": 0.5747,
+      "price": 786.42,
+      "gav": 786.42,
       "reason": "Tranche 1 dip confirm"
     }
   ]
