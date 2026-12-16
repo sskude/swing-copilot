@@ -6,11 +6,11 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9921,
+    "usd_dkk_rate": 6.9919,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 15002.93,
     "total_budget_usd": 2735.55,
-    "cash_usd": 2366.54,
+    "cash_usd": 2366.61,
     "per_stock_budget_usd": 683.89,
     "tranche_budget_usd": 341.94,
     "max_tranches": 2,
@@ -97,6 +97,22 @@
       "vol_ok": true,
       "vol_ratio": 0.06,
       "prev_close": 75.55
+    },
+    "MSFT": {
+      "mode": "ACTIVE_WATCH",
+      "reason": "Added manually. Running AI strategist now...",
+      "tranche_budget": 341.94,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "stop_15m_below": null,
+      "profit_target": null,
+      "last_alert_bar": "",
+      "dip_zone_touched": false
     }
   },
   "trade_history": [
