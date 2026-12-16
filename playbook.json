@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9936,
+    "usd_dkk_rate": 6.9935,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 15002.93,
-    "total_budget_usd": 2735.55,
-    "cash_usd": 2366.07,
-    "per_stock_budget_usd": 683.89,
-    "tranche_budget_usd": 341.94,
+    "monthly_volume_dkk": 17486.19,
+    "total_budget_usd": 2721.18,
+    "cash_usd": 2721.18,
+    "per_stock_budget_usd": 680.29,
+    "tranche_budget_usd": 340.15,
     "max_tranches": 2,
     "last_brief_date": "2026-12-16",
     "last_eod_date": "2026-12-14",
-    "cash_usd_bal": 131.88,
+    "cash_usd_bal": 486.96,
     "cash_dkk_bal": 15625
   },
   "ntfy": {
@@ -24,12 +24,12 @@
   },
   "positions": {
     "TSLA": {
-      "mode": "HOLD_PROTECT",
-      "reason": "Holding Tranche 1. VIX elevated; protective stop maintained or trailed safely below support.",
-      "tranche_budget": 341.94,
-      "shares_held": 0.9876,
-      "blended_gav": 346.28,
-      "tranches_filled": 1,
+      "mode": "ACTIVE_WATCH",
+      "reason": "Position closed. Running AI strategist for fresh levels...",
+      "tranche_budget": 340.15,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
       "watch_zones": [
         343.6,
         354.07
@@ -37,8 +37,8 @@
       "dip_zone_min": 343.6,
       "dip_zone_max": 354.07,
       "dip_confirm_15m_close_above": 355.33,
-      "stop_15m_below": 362.46,
-      "profit_target": 470,
+      "stop_15m_below": null,
+      "profit_target": null,
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "last_price": 361.69,
@@ -46,12 +46,12 @@
       "session_date": "2026-12-16",
       "prev_close": 349.17,
       "vol_ok": true,
-      "vol_ratio": 0.0
+      "vol_ratio": 0
     },
     "GS": {
       "mode": "ACTIVE_WATCH",
       "reason": "VIX > 22 and negative market trend favor deep dip zone anchored near swing 10d low support.",
-      "tranche_budget": 341.94,
+      "tranche_budget": 340.15,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -76,19 +76,19 @@
     "NOW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Extreme oversold conditions with price testing swing 10d low support; setting up quantitative dip-buying levels.",
-      "tranche_budget": 341.94,
+      "tranche_budget": 340.15,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
         74.24,
-        76.0
+        76
       ],
       "dip_zone_min": 74.24,
-      "dip_zone_max": 76.0,
+      "dip_zone_max": 76,
       "dip_confirm_15m_close_above": 76.4,
       "stop_15m_below": 72.23,
-      "profit_target": 92.0,
+      "profit_target": 92,
       "last_alert_bar": "",
       "dip_zone_touched": true,
       "session_date": "2026-12-16",
@@ -101,17 +101,17 @@
     "MSFT": {
       "mode": "ACTIVE_WATCH",
       "reason": "Oversold near 10d low; establishing defensive dip entry zones.",
-      "tranche_budget": 341.94,
+      "tranche_budget": 340.15,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
       "watch_zones": [
-        412.0,
+        412,
         419.25
       ],
-      "dip_zone_min": 412.0,
+      "dip_zone_min": 412,
       "dip_zone_max": 419.25,
-      "dip_confirm_15m_close_above": 424.0,
+      "dip_confirm_15m_close_above": 424,
       "stop_15m_below": 407.69,
       "profit_target": 459.88,
       "last_alert_bar": "",
@@ -154,6 +154,17 @@
       "price": 346.28,
       "gav": 346.28,
       "reason": "Trache 1 bought on 15 min dip confirm"
+    },
+    {
+      "date": "2026-12-16",
+      "ticker": "TSLA",
+      "action": "SELL",
+      "shares": 0.9876,
+      "price": 359.54,
+      "gav": 346.28,
+      "pnl_usd": 13.1,
+      "pnl_pct": 3.83,
+      "reason": "Stopped out at trailing stop"
     }
   ]
 }
