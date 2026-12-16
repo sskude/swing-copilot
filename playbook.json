@@ -6,18 +6,18 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0094,
+    "usd_dkk_rate": 7.0084,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 23827,
     "total_budget_usd": 2717.63,
-    "cash_usd": 2263.15,
+    "cash_usd": 1810.44,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-16",
     "last_eod_date": "2026-12-14",
     "cash_usd_bal": 34,
-    "cash_dkk_bal": 15625
+    "cash_dkk_bal": 12450
   },
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
