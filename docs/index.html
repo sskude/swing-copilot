@@ -454,11 +454,42 @@ function render(){
     return '<div class="wrow"><b>'+k+'</b>'+act+'</div>';
   }).join('');
 
-  const hist = (pb.trade_history||[]).slice().reverse();
+  const rawHist = pb.trade_history || [];
+  const openMap = {};
+  const annotated = rawHist.map(x => {
+    const tk = x.ticker;
+    openMap[tk] = openMap[tk] || 0;
+    if (x.action === 'BUY') {
+      openMap[tk] = +(openMap[tk] + (+x.shares || 0)).toFixed(4);
+      return { ...x, _stillOpen: true };
+    } else {
+      openMap[tk] = Math.max(0, +(openMap[tk] - (+x.shares || 0)).toFixed(4));
+      return { ...x, _stillOpen: false };
+    }
+  });
+
+  const rem = { ...openMap };
+  for (let i = annotated.length - 1; i >= 0; i--) {
+    if (annotated[i].action === 'BUY') {
+      if (rem[annotated[i].ticker] > 0) {
+        annotated[i]._stillOpen = true;
+        rem[annotated[i].ticker] = Math.max(0, +(rem[annotated[i].ticker] - (+annotated[i].shares || 0)).toFixed(4));
+      } else {
+        annotated[i]._stillOpen = false;
+      }
+    }
+  }
+
+  const hist = annotated.slice().reverse();
   const netPnl = hist.reduce((s, x) => s + (+x.pnl_usd || 0), 0);
   g('pnl_tot').textContent = 'Net: ' + (netPnl>=0?'+':'') + '$' + netPnl.toFixed(2);
   g('hist').innerHTML = hist.length ? hist.map(x => {
-    const pTxt = x.pnl_usd!=null ? '<b style="color:'+(x.pnl_usd>=0?'#22c55e':'#ef4444')+'">'+(x.pnl_usd>=0?'+':'')+'$'+x.pnl_usd+'</b>' : '<small>OPEN</small>';
+    let pTxt;
+    if (x.pnl_usd != null) {
+      pTxt = '<b style="color:'+(x.pnl_usd>=0?'#22c55e':'#ef4444')+'">'+(x.pnl_usd>=0?'+':'')+'$'+x.pnl_usd+'</b>';
+    } else {
+      pTxt = x._stillOpen ? '<small style="color:#38bdf8">OPEN</small>' : '<small>CLOSED</small>';
+    }
     return '<div class="hrow"><div><b>'+x.ticker+'</b> <small>'+x.action+' '+x.shares+' @ $'+x.price+'</small><br><small>'+x.date+(x.reason?' · '+x.reason:'')+'</small></div><div>'+pTxt+'</div></div>';
   }).join('') : '<small>No trades logged yet.</small>';
 }
