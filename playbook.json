@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0038,
+    "usd_dkk_rate": 7.0047,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 17486.19,
-    "total_budget_usd": 2717.91,
-    "cash_usd": 2717.91,
-    "per_stock_budget_usd": 905.97,
-    "tranche_budget_usd": 452.98,
+    "monthly_volume_dkk": 20659.11,
+    "total_budget_usd": 2717.63,
+    "cash_usd": 2264.66,
+    "per_stock_budget_usd": 905.88,
+    "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-16",
     "last_eod_date": "2026-12-14",
-    "cash_usd_bal": 486.98,
+    "cash_usd_bal": 34.01,
     "cash_dkk_bal": 15625
   },
   "ntfy": {
@@ -26,7 +26,7 @@
     "GS": {
       "mode": "ACTIVE_WATCH",
       "reason": "VIX > 22 and negative market trend favor deep dip zone anchored near swing 10d low support.",
-      "tranche_budget": 452.98,
+      "tranche_budget": 452.94,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -51,7 +51,7 @@
     "NOW": {
       "mode": "ACTIVE_WATCH",
       "reason": "Extreme oversold conditions with price testing swing 10d low support; setting up quantitative dip-buying levels.",
-      "tranche_budget": 452.98,
+      "tranche_budget": 452.94,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
@@ -74,12 +74,12 @@
       "prev_close": 75.55
     },
     "MSFT": {
-      "mode": "ACTIVE_WATCH",
+      "mode": "HOLD_PROTECT",
       "reason": "Oversold near 10d low; establishing defensive dip entry zones.",
-      "tranche_budget": 452.98,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
+      "tranche_budget": 452.94,
+      "shares_held": 1.0704,
+      "blended_gav": 423.1781,
+      "tranches_filled": 1,
       "watch_zones": [
         412,
         419.25
@@ -140,6 +140,15 @@
       "pnl_usd": 13.1,
       "pnl_pct": 3.83,
       "reason": "Stopped out at trailing stop"
+    },
+    {
+      "date": "2026-12-16",
+      "ticker": "MSFT",
+      "action": "BUY",
+      "shares": 1.07037,
+      "price": 423.19,
+      "gav": 423.1781,
+      "reason": "Tranche 1 dip confirm"
     }
   ]
 }
