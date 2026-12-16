@@ -41,12 +41,12 @@
       "profit_target": 470,
       "last_alert_bar": "",
       "dip_zone_touched": false,
-      "last_price": 364.94,
-      "price_updated_at": "16:07 CET",
+      "last_price": 365.62,
+      "price_updated_at": "16:22 CET",
       "session_date": "2026-12-16",
       "prev_close": 349.17,
       "vol_ok": true,
-      "vol_ratio": 0.04
+      "vol_ratio": 0.02
     },
     "GS": {
       "mode": "ACTIVE_WATCH",
@@ -65,12 +65,12 @@
       "stop_15m_below": 759.34,
       "profit_target": 890,
       "last_alert_bar": "",
-      "dip_zone_touched": false,
+      "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 778.53,
-      "price_updated_at": "16:07 CET",
+      "last_price": 783.88,
+      "price_updated_at": "16:22 CET",
       "vol_ok": true,
-      "vol_ratio": 0.09,
+      "vol_ratio": 0.08,
       "prev_close": 792.53
     },
     "NOW": {
@@ -90,12 +90,12 @@
       "stop_15m_below": 73.6,
       "profit_target": 98,
       "last_alert_bar": "",
-      "dip_zone_touched": false,
+      "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 75.51,
-      "price_updated_at": "16:07 CET",
+      "last_price": 75.83,
+      "price_updated_at": "16:22 CET",
       "vol_ok": true,
-      "vol_ratio": 0.08,
+      "vol_ratio": 0.06,
       "prev_close": 75.55
     }
   },
