@@ -41,8 +41,8 @@
       "profit_target": 405.0,
       "last_alert_bar": "",
       "dip_zone_touched": false,
-      "last_price": 361.69,
-      "price_updated_at": "17:07 CET",
+      "last_price": 362.03,
+      "price_updated_at": "17:22 CET",
       "session_date": "2026-12-16",
       "prev_close": 349.17,
       "vol_ok": true,
@@ -67,10 +67,10 @@
       "last_alert_bar": "",
       "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 780.45,
-      "price_updated_at": "17:07 CET",
+      "last_price": 781.92,
+      "price_updated_at": "17:22 CET",
       "vol_ok": true,
-      "vol_ratio": 0.11,
+      "vol_ratio": 0.09,
       "prev_close": 792.53
     },
     "NOW": {
@@ -92,10 +92,10 @@
       "last_alert_bar": "",
       "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 74.66,
-      "price_updated_at": "17:07 CET",
+      "last_price": 74.53,
+      "price_updated_at": "17:22 CET",
       "vol_ok": true,
-      "vol_ratio": 0.08,
+      "vol_ratio": 0.02,
       "prev_close": 75.55
     },
     "MSFT": {
@@ -115,12 +115,12 @@
       "stop_15m_below": 407.69,
       "profit_target": 459.88,
       "last_alert_bar": "",
-      "dip_zone_touched": false,
+      "dip_zone_touched": true,
       "session_date": "2026-12-16",
-      "last_price": 419.62,
-      "price_updated_at": "17:07 CET",
+      "last_price": 421.06,
+      "price_updated_at": "17:22 CET",
       "vol_ok": true,
-      "vol_ratio": 0.09
+      "vol_ratio": 0.03
     }
   },
   "trade_history": [
