@@ -1,11 +1,14 @@
 import copy, json, os, pytz, requests, sys, yfinance as yf
 from datetime import datetime, timedelta
+
 PLAYBOOK_FILE, CPH_TZ = "playbook.json", pytz.timezone("Europe/Copenhagen")
 GEMINI_API_KEY, GEMINI_MODEL = os.environ.get("GEMINI_API_KEY", ""), "gemini-3.8-flash"
 TD_KEY, FH_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip(), os.environ.get("FINNHUB_API_KEY", "").strip()
 NTFY_HOST, TD_HOST, FH_HOST, GEMINI_HOST = "ntfy" + ".sh", "api" + ".twelvedata.com", "finnhub" + ".io", "generativelanguage" + ".googleapis.com"
+
 def load_playbook():
     with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f: return json.load(f)
+
 def sync_tranche_budgets(pb):
     acc = pb["account"]
     positions = pb["positions"]
@@ -22,16 +25,20 @@ def sync_tranche_budgets(pb):
             p["tranche_budget"] = acc["tranche_budget_usd"]
 
     return acc["tranche_budget_usd"]
+
 def save_playbook(data):
     with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
+
 def send_ntfy(topic, title, message, priority="default", tags="newspaper"):
     if topic: requests.post(f"https://{NTFY_HOST}/{topic}", data=message.encode("utf-8"), headers={"Title": title, "Priority": priority, "Tags": tags}, timeout=10)
+
 def td_get(path, params):
     if not TD_KEY: return None
     try:
         r = requests.get(f"https://{TD_HOST}/{path}", params={**params, "apikey": TD_KEY}, timeout=10).json()
         return r if r.get("status") != "error" else None
     except Exception: return None
+
 def fetch_usd_dkk(fallback=6.95):
     q = td_get("price", {"symbol": "USD/DKK"})
     if q and q.get("price"): return round(float(q["price"]), 4)
@@ -40,6 +47,7 @@ def fetch_usd_dkk(fallback=6.95):
         if not h.empty: return round(float(h["Close"].iloc[-1]), 4)
     except Exception: pass
     return fallback
+
 def get_market_regime():
     reg = {}
     for m_sym, yf_sym in [("SPY", "SPY"), ("QQQ", "QQQ"), ("VIX", "^VIX")]:
@@ -50,6 +58,7 @@ def get_market_regime():
                 reg[m_sym] = {"last": round(c1, 2), "5d_chg_pct": round(((c1 - c0) / c0) * 100, 2)}
         except Exception: pass
     return reg
+
 def get_news_and_earnings(sym, tk):
     d0 = datetime.now(CPH_TZ).strftime("%Y-%m-%d")
     d_past = (datetime.now(CPH_TZ) - timedelta(days=3)).strftime("%Y-%m-%d")
@@ -68,6 +77,7 @@ def get_news_and_earnings(sym, tk):
             t = c.get("title") or item.get("title")
             if t: news.append(t)
     return news, n_src, next_earn
+
 def calc_indicators(daily_bars, intra_bars):
     if len(daily_bars) < 5:
         return {}
@@ -175,7 +185,6 @@ def build_response_schema(tickers):
                 "dip_zone_max": {"type": "NUMBER", "nullable": True},
                 "dip_confirm_15m_close_above": {"type": "NUMBER", "nullable": True},
                 "stop_15m_below": {"type": "NUMBER", "nullable": True},
-                "profit_target": {"type": "NUMBER", "nullable": True},
             },
             "required": [
                 "mode",
@@ -185,7 +194,6 @@ def build_response_schema(tickers):
                 "dip_zone_max",
                 "dip_confirm_15m_close_above",
                 "stop_15m_below",
-                "profit_target",
             ],
         }
     return {
@@ -213,11 +221,12 @@ def call_gemini_strategist(pb, market_data, now_cph):
         f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
         f"Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | "
         f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular entry window 16:00-22:10 CET. "
+        f"Exits are managed 100% by an automated tiered trailing stop (+3% breakeven lock -> +6% 3.5% trail -> +10% 2.0% tight trail) with NO fixed profit target; "
+        f"focus strictly on clean dip entries with strong upside runway and tight initial invalidation. "
         f"Anchor all levels strictly to technical_indicators (daily_ema_20, daily_sma_50, daily_atr_14, daily_rsi_14, swing_10d_high/low, intra_15m_atr_14, intra_15m_ema_20): "
         f"1) dip_zone_min..dip_zone_max: anchor to daily_ema_20, daily_sma_50, or swing_10d_low support, width ~0.5x-0.8x daily_atr_14. "
         f"2) dip_confirm_15m_close_above: MUST be strictly above dip_zone_max by at least 0.35x-0.6x intra_15m_atr_14 (aligned with intra_15m_ema_20 reclaim). "
         f"3) stop_15m_below: place ~0.5x-0.8x daily_atr_14 below dip_zone_min (total stop risk from dip_confirm ~1.0x-1.5x daily_atr_14). "
-        f"4) profit_target: align with next daily resistance, ensuring >= 2.2:1 reward-to-risk ratio. "
         f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor deeper dip zones near daily_sma_50/swing_10d_low. "
         f"If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. "
         f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
@@ -300,7 +309,6 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         dmin = new_p.get("dip_zone_min")
         dmax = new_p.get("dip_zone_max")
         dconf = new_p.get("dip_confirm_15m_close_above")
-        target = new_p.get("profit_target")
         new_stop = new_p.get("stop_15m_below")
 
         if dmin is not None and dmax is not None:
@@ -316,18 +324,10 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                 min_stop = round(dconf - 1.15 * d_atr, 2)
                 new_stop = round(max(min_stop, min(float(new_stop), max_stop)), 2)
 
-            if dconf and new_stop and target is not None:
-                risk = max(0.01, dconf - float(new_stop))
-                min_target = round(dconf + 2.2 * risk, 2)
-                if float(target) < min_target:
-                    target = min_target
-                else:
-                    target = round(float(target), 2)
-
         cur["dip_zone_min"] = dmin
         cur["dip_zone_max"] = dmax
         cur["dip_confirm_15m_close_above"] = dconf
-        cur["profit_target"] = target
+        cur.pop("profit_target", None)
         cur.pop("breakout_15m_close_above", None)
         cur.pop("breakout_stop_15m_below", None)
 
