@@ -42,8 +42,8 @@
       "last_alert_bar": "2026-12-17 09:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
-      "last_price": 815.9,
-      "price_updated_at": "19:35 CET",
+      "last_price": 815.87,
+      "price_updated_at": "19:37 CET",
       "vol_ok": true,
       "vol_ratio": 0.03,
       "prev_close": 792.53
@@ -67,8 +67,8 @@
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
-      "last_price": 78.64,
-      "price_updated_at": "19:35 CET",
+      "last_price": 78.66,
+      "price_updated_at": "19:37 CET",
       "vol_ok": true,
       "vol_ratio": 0.16,
       "prev_close": 75.55
@@ -92,8 +92,8 @@
       "last_alert_bar": "2026-12-17 10:00:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
-      "last_price": 440.82,
-      "price_updated_at": "19:35 CET",
+      "last_price": 440.75,
+      "price_updated_at": "19:37 CET",
       "vol_ok": true,
       "vol_ratio": 0.06
     }
