@@ -409,6 +409,8 @@ function updateTopStats(){
 
   const cashUsd = +(usdBal + dkkBal / fx).toFixed(2);
   const cashDkk = Math.round(dkkBal + usdBal * fx);
+  const trancheUsd = +(a.tranche_budget_usd || 0);
+  const trancheDkk = Math.round(trancheUsd * fx);
 
   const posUsd = Object.entries(pb.positions || {}).reduce((sum, [sym, p]) => {
     const held = +p.shares_held || 0;
@@ -422,7 +424,8 @@ function updateTopStats(){
 
   g('stats').innerHTML =
     'Portfolio: <b>$' + portUsd.toFixed(2) + '</b> (' + portDkk + ' DKK)<br>' +
-    'Cash: <b>$' + Math.round(cashUsd) + '</b> · Tranche: <b>$' + Math.round(a.tranche_budget_usd||0) + '</b>';
+    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> (' + cashDkk + ' DKK)<br>' +
+    'Tranche: <b>$' + trancheUsd.toFixed(2) + '</b> (' + trancheDkk + ' DKK)';
 }
 
 function render(){
