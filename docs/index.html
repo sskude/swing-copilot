@@ -422,7 +422,7 @@ function updateTopStats(){
 
   g('stats').innerHTML =
     'Portfolio: <b>$' + portUsd.toFixed(2) + '</b> (' + portDkk + ' DKK)<br>' +
-    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> · Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b>';
+    'Cash: <b>$' + Math.round(cashUsd) + '</b> · Tranche: <b>$' + Math.round(a.tranche_budget_usd||0) + '</b>';
 }
 
 function render(){
