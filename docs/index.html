@@ -136,6 +136,7 @@ small{color:#94a3b8}
     </div>
   </div>
 </div>
+
 <script>
 let pb, sha, mem = {}, quotes = {}, curTab = 'play', selTk = '', curAct = 'BUY';
 const WORKFLOW_FILE = 'strategist.yml';
@@ -162,7 +163,6 @@ const c = () => ({
 
 async function fetchFx(){
   const td = getStore('td','');
-  // 1. Live intraday FX via Twelve Data (if key is saved)
   if(td){
     try{
       const tdFxUrl = 'https://' + ['api','twelvedata','com'].join('.') + '/price?symbol=USD/DKK&apikey=' + td;
@@ -177,7 +177,6 @@ async function fetchFx(){
     }catch(e){}
   }
 
-  // 2. Fallback: daily ECB rate via Frankfurter
   try{
     const fbUrl = 'https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK';
     const r2 = await fetch(fbUrl);
@@ -216,7 +215,7 @@ function updTradeHint(){
 
 function fillMax(){ const p = pb && pb.positions && pb.positions[g('tk').value]; if(p && +p.shares_held > 0) g('sh').value = +p.shares_held; }
 
-  function saveFh(){
+function saveFh(){
   setStore('fh', g('fh_key').value.trim());
   setStore('td', g('td_key').value.trim());
   say('Live feed keys saved locally!', false);
@@ -256,7 +255,6 @@ async function load(quiet = false){
     const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
     if(!res.ok){
       if(res.status === 401){ g('cfg').style.display='block'; }
-      const err = await res.json().catch(()=>({}));
       return say('Error ' + res.status, true);
     }
     const d = await res.json(); sha = d.sha;
@@ -308,7 +306,7 @@ function buildStatusHtml(k, p){
   const pts = [px];
   if(p.stop_15m_below) pts.push(+p.stop_15m_below);
   if(p.dip_zone_min) pts.push(+p.dip_zone_min);
-  if(p.profit_target) pts.push(+p.profit_target);
+  if(p.dip_confirm_15m_close_above) pts.push(+p.dip_confirm_15m_close_above);
   const rawLo = Math.min(...pts), rawHi = Math.max(...pts);
   const pad = Math.max(0.5, (rawHi - rawLo) * 0.08);
   const lo = +(rawLo - pad).toFixed(2), hi = +(rawHi + pad).toFixed(2);
@@ -319,7 +317,7 @@ function buildStatusHtml(k, p){
   const dipBar = (p.dip_zone_min && p.dip_zone_max)
     ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
   const stopTick = p.stop_15m_below ? '<div class="bar-tick" style="left:'+clamp(+p.stop_15m_below)+'%;background:#ef4444" title="Stop"></div>' : '';
-  const tgtTick = p.profit_target ? '<div class="bar-tick" style="left:'+clamp(+p.profit_target)+'%;background:#22c55e" title="Target"></div>' : '';
+  const confTick = p.dip_confirm_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.dip_confirm_15m_close_above)+'%;background:#38bdf8" title="Dip Confirm"></div>' : '';
 
   const now = new Date();
   const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
@@ -341,12 +339,26 @@ function buildStatusHtml(k, p){
       rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
     }
     const lockedStop = Math.max(+p.stop_15m_below || 0, gav * 1.002).toFixed(2);
-    const activeTrail = Math.max(+p.stop_15m_below || 0, px * 0.96).toFixed(2);
-    rows.push([upct >= 6 ? '🚀 +6% Trail Active' : (upct >= 3 ? '✅ +3% Breakeven Locked' : '⏳ +3% Breakeven Lock'), upct >= 6 ? 'Trailing -4% ($'+activeTrail+')' : (upct >= 3 ? 'Locked ($'+lockedStop+')' : 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')')]);
+    const trail6 = Math.max(+p.stop_15m_below || 0, px * 0.965).toFixed(2);
+    const trail10 = Math.max(+p.stop_15m_below || 0, px * 0.980).toFixed(2);
+    let trailLbl, trailVal;
+    if(upct >= 10){
+      trailLbl = '🔥 +10% Tight Trail Active';
+      trailVal = 'Trailing -2.0% ($'+trail10+')';
+    } else if(upct >= 6){
+      trailLbl = '🚀 +6% Trail Active';
+      trailVal = 'Trailing -3.5% ($'+trail6+')';
+    } else if(upct >= 3){
+      trailLbl = '✅ +3% Breakeven Locked';
+      trailVal = 'Locked ($'+lockedStop+') · +6% @ $'+(gav*1.06).toFixed(2);
+    } else {
+      trailLbl = '⏳ +3% Breakeven Lock';
+      trailVal = 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')';
+    }
+    rows.push([trailLbl, trailVal]);
     if((p.tranches_filled || 0) === 1 && p.vol_ok !== undefined && p.vol_ok !== null){
       rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
-    if(p.profit_target) rows.push([px >= p.profit_target ? '✅ Target Reached' : '🎯 Profit Target', '+'+pct(p.profit_target)+'% ($'+p.profit_target+')']);
   } else {
     rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
@@ -365,10 +377,10 @@ function buildStatusHtml(k, p){
   }
 
   const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
-  const lblR = p.profit_target ? 'Target $'+p.profit_target : '$'+hi.toFixed(1);
+  const lblR = p.dip_confirm_15m_close_above ? 'Confirm $'+p.dip_confirm_15m_close_above : '$'+hi.toFixed(1);
 
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
-    '<div class="bar">'+dipBar+stopTick+tgtTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
+    '<div class="bar">'+dipBar+stopTick+confTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
     '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
@@ -434,10 +446,9 @@ function render(){
     g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/2 tranche</small></h3>' +
       '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
-      '<div class="row3">' +
+      '<div class="row">' +
         '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
         '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(p.stop_15m_below)+'" placeholder="None"></div>' +
-        '<div class="fld"><label for="p_'+k+'">Profit Target ($)</label><input id="p_'+k+'" type="number" step="0.01" value="'+val(p.profit_target)+'" placeholder="None"></div>' +
       '</div>' +
       '<div class="sec">TRANCHE 1 / TRANCHE 2 ENTRY TRIGGERS</div>' +
       '<div class="row3">' +
@@ -447,7 +458,6 @@ function render(){
       '</div>' +
       '<button type="button" onclick="savePos(\''+k+'\')">Save '+k+' Levels</button></div>';
   } else { g('pos_card').innerHTML = ''; }
-
   g('wlist').innerHTML = keys.map(k => {
     const held = +pb.positions[k].shares_held || 0;
     const act = held === 0 ? '<button type="button" class="btn-del" onclick="delTk(\''+k+'\')">Remove</button>' : '<small>'+held+' shares held</small>';
@@ -541,7 +551,7 @@ async function addTk(){
     mode: 'ACTIVE_WATCH', reason: 'Added manually. Running AI strategist now...',
     tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
     watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
-    stop_15m_below: null, profit_target: null, last_alert_bar: '', dip_zone_touched: false
+    stop_15m_below: null, last_alert_bar: '', dip_zone_touched: false
   };
   selTk = sym;
   syncFlatBudgets();
@@ -572,7 +582,7 @@ function saveAcc(){
 
 function savePos(k){
   const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
-  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); p.profit_target=v('p_'+k);
+  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); delete p.profit_target;
   p.dip_zone_min=v('dmin_'+k); p.dip_zone_max=v('dmax_'+k); p.dip_confirm_15m_close_above=v('dc_'+k);
   commit('Admin: ' + k);
 }
@@ -594,7 +604,7 @@ async function fill(){
     const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
     p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
     if(p.shares_held===0){
-      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; p.profit_target=null; p.dip_zone_touched=false;
+      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; delete p.profit_target; p.dip_zone_touched=false;
       p.reason='Position closed. Running AI strategist for fresh levels...';
       closedTicker = true;
     }
@@ -611,13 +621,11 @@ async function fill(){
   }
 }
 
-// 1. Force all fetch() calls to bypass iOS Safari cache
 const _origFetch = window.fetch;
 window.fetch = function(resource, init = {}) {
   return _origFetch(resource, { ...init, cache: 'no-store' });
 };
 
-// 2. Single clean boot & polling loop
 window.onload = () => {
   if (c().t) {
     g('t').value = c().t;
@@ -631,25 +639,11 @@ setInterval(() => {
   if (tag === 'INPUT' || tag === 'SELECT') return;
   const now = new Date();
   const [h, m] = now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Copenhagen', hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
-  const wd = now.getDay(), mins = h * 60 + m;
-  if (wd >= 1 && wd <= 5 && mins >= 930 && mins <= 1330) fetchQuotes();
-}, 15000);
-
-setInterval(() => {
-  if (document.hidden || !pb) return;
-  const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'SELECT') return;
-  load(true);
-}, 60000);
-
-// 3. Re-sync silently when switching back from Pluto app or waking iPhone
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && c().t) load(true);
-});
-
-window.addEventListener('pageshow', (e) => {
-  if (e.persisted && c().t) load(true);
-});
+  const mins = h * 60 + m;
+  if (now.getDay() >= 1 && now.getDay() <= 5 && mins >= 930 && mins <= 1330) {
+    fetchQuotes();
+  }
+}, 20000);
 </script>
 </body>
 </html>
