@@ -102,7 +102,7 @@ def get_bar_td(ticker):
             "volume": latest["volume"],
             "vol_sma": vol_sma,
             "live": live_px,
-            "today_lows": [b["low"] for b in rth_closed if b["bar_t"] >= time(10, 0)],
+            "today_lows": [b["low"] for b in rth_closed if b["bar_t"] >= time(9, 30)],
             "source": "TwelveData",
         }
     except Exception:
@@ -147,7 +147,7 @@ def get_bar_yf(ticker):
             "volume": float(latest["Volume"]),
             "vol_sma": vol_sma,
             "live": live_px,
-            "today_lows": [float(x) for x in today_df.between_time("10:00", "15:45")["Low"]],
+            "today_lows": [float(x) for x in today_df.between_time("09:30", "15:45")["Low"]],
             "source": "yfinance",
         }
     except Exception:
@@ -155,6 +155,7 @@ def get_bar_yf(ticker):
 
 def get_last_completed_15m_bar(ticker):
     return get_bar_td(ticker) or get_bar_yf(ticker)
+
 def maybe_send_eod_recap(pb, now_ny, now_cph):
     today_s = now_ny.strftime("%Y-%m-%d")
     if now_ny.weekday() >= 5 or not (time(16, 5) <= now_ny.time() <= time(16, 35)):
@@ -247,7 +248,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         pos["vol_ok"] = bool(vol_ok)
         pos["vol_ratio"] = vol_ratio
         changed = True
-        
+
     if bar["time"] == pos.get("last_alert_bar"):
         return changed
 
@@ -272,9 +273,6 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     if mode == "NO_TRADE_EVENT_HOLD":
         return changed
     elif mode == "ACTIVE_WATCH":
-        if is_friday_cutoff or now_ny.time() < time(10, 0):
-            return changed
-
         if stop_p and close_p <= float(stop_p):
             if pos.get("dip_zone_touched"):
                 pos["dip_zone_touched"] = False
@@ -288,9 +286,12 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 pos["dip_zone_touched"] = True
                 changed = True
 
+        if is_friday_cutoff or now_ny.time() < time(10, 0):
+            return changed
+
         above_stop = (not stop_p) or (low_p > float(stop_p))
         if d_min and d_max and d_conf and above_stop:
-            if (pos.get("dip_zone_touched") or (low_p <= float(d_max))) and close_p >= float(d_conf) and bullish_close and vol_ok:
+            if pos.get("dip_zone_touched") and close_p >= float(d_conf) and bullish_close and vol_ok:
                 usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
                 title = f"BUY {ticker} Tranche 1 (Dip Hold)"
                 body = (
@@ -308,7 +309,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         be_stop = round(gav * 1.002, 2)
         trail_stop = round(close_p * 0.96, 2)
 
-        if d_min and d_max and now_ny.time() >= time(10, 0):
+        if d_min and d_max:
             floor_p = float(d_min) * 0.975
             touched_now = any(floor_p <= l <= float(d_max) for l in bar.get("today_lows", []))
             if touched_now and not pos.get("dip_zone_touched"):
@@ -339,7 +340,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             and int(pos["tranches_filled"]) == 1
             and d_min and d_max and d_conf
             and ((not stop_p) or (low_p > float(stop_p)))
-            and (pos.get("dip_zone_touched") or (low_p <= float(d_max)))
+            and pos.get("dip_zone_touched")
             and close_p >= float(d_conf)
             and bullish_close
             and vol_ok
