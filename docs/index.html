@@ -384,7 +384,7 @@ function buildStatusHtml(k, p){
     '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
-
+  
 function updateTopStats(){
   if(!pb || !pb.account) return;
   const a = pb.account, fx = a.usd_dkk_rate || 6.903;
