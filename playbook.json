@@ -15,7 +15,7 @@
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-17",
-    "last_eod_date": "2026-12-14",
+    "last_eod_date": "2026-12-17",
     "cash_usd_bal": 1814.77,
     "cash_dkk_bal": 0
   },
@@ -42,11 +42,11 @@
       "last_alert_bar": "2026-12-17 09:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
-      "last_price": 814.46,
-      "price_updated_at": "22:02 CET",
+      "last_price": 814.51,
+      "price_updated_at": "22:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.06,
-      "prev_close": 792.53
+      "prev_close": 792.94
     },
     "NOW": {
       "mode": "ACTIVE_WATCH",
@@ -68,10 +68,10 @@
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
       "last_price": 79.14,
-      "price_updated_at": "22:02 CET",
+      "price_updated_at": "22:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.04,
-      "prev_close": 75.55
+      "prev_close": 75.91
     },
     "MSFT": {
       "mode": "HOLD_PROTECT",
@@ -92,10 +92,11 @@
       "last_alert_bar": "2026-12-17 10:00:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-17",
-      "last_price": 439.46,
-      "price_updated_at": "22:02 CET",
+      "last_price": 439.2,
+      "price_updated_at": "22:16 CET",
       "vol_ok": true,
-      "vol_ratio": 0.05
+      "vol_ratio": 0.05,
+      "prev_close": 422.29
     }
   },
   "trade_history": [
