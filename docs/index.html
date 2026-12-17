@@ -303,10 +303,25 @@ function buildStatusHtml(k, p){
   if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
   const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.95;
   const px = q.px, pct = (t) => (((t - px) / px) * 100).toFixed(2);
+  const held = +p.shares_held || 0, gav = +p.blended_gav || 0;
+  const upct = (held > 0 && gav > 0) ? ((px - gav) / gav) * 100 : 0;
+
+  let nextGoalPx = null, nextGoalLbl = '';
+  if(held > 0 && gav > 0){
+    if(upct < 3){ nextGoalPx = +(gav * 1.03).toFixed(2); nextGoalLbl = '+3% BE $' + nextGoalPx; }
+    else if(upct < 6){ nextGoalPx = +(gav * 1.06).toFixed(2); nextGoalLbl = '+6% Trail $' + nextGoalPx; }
+    else if(upct < 10){ nextGoalPx = +(gav * 1.10).toFixed(2); nextGoalLbl = '+10% Trail $' + nextGoalPx; }
+  }
+
   const pts = [px];
   if(p.stop_15m_below) pts.push(+p.stop_15m_below);
-  if(p.dip_zone_min) pts.push(+p.dip_zone_min);
-  if(p.dip_confirm_15m_close_above) pts.push(+p.dip_confirm_15m_close_above);
+  if(held > 0){
+    if(nextGoalPx) pts.push(nextGoalPx);
+  } else {
+    if(p.dip_zone_min) pts.push(+p.dip_zone_min);
+    if(p.dip_confirm_15m_close_above) pts.push(+p.dip_confirm_15m_close_above);
+  }
+
   const rawLo = Math.min(...pts), rawHi = Math.max(...pts);
   const pad = Math.max(0.5, (rawHi - rawLo) * 0.08);
   const lo = +(rawLo - pad).toFixed(2), hi = +(rawHi + pad).toFixed(2);
@@ -314,10 +329,12 @@ function buildStatusHtml(k, p){
   const clamp = v => Math.max(1, Math.min(99, ((v - lo) / span) * 100));
 
   const pinPct = clamp(px);
-  const dipBar = (p.dip_zone_min && p.dip_zone_max)
+  const dipBar = (held === 0 && p.dip_zone_min && p.dip_zone_max)
     ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
   const stopTick = p.stop_15m_below ? '<div class="bar-tick" style="left:'+clamp(+p.stop_15m_below)+'%;background:#ef4444" title="Stop"></div>' : '';
-  const confTick = p.dip_confirm_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.dip_confirm_15m_close_above)+'%;background:#38bdf8" title="Dip Confirm"></div>' : '';
+  const rightTick = held > 0
+    ? (nextGoalPx ? '<div class="bar-tick" style="left:'+clamp(nextGoalPx)+'%;background:#22c55e" title="Next Trail Tier"></div>' : '')
+    : (p.dip_confirm_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.dip_confirm_15m_close_above)+'%;background:#38bdf8" title="Dip Confirm"></div>' : '');
 
   const now = new Date();
   const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
@@ -328,9 +345,8 @@ function buildStatusHtml(k, p){
   let rows = [];
   if(p.mode === 'NO_TRADE_EVENT_HOLD'){
     rows.push(['🚫 Entry Gate', 'Blocked (Event Hold)']);
-  } else if(+p.shares_held > 0){
-    const held = +p.shares_held, gav = +p.blended_gav;
-    const upnl = (px - gav) * held, upnlDkk = Math.round(upnl * fx), upct = ((px - gav)/gav)*100;
+  } else if(held > 0){
+    const upnl = (px - gav) * held, upnlDkk = Math.round(upnl * fx);
     const col = upnl >= 0 ? '#22c55e' : '#ef4444';
     rows.push(['💰 Open P&L', '<b style="color:'+col+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+(upnlDkk>=0?'+':'')+upnlDkk+' DKK · '+upct.toFixed(2)+'%)</b>']);
     if(p.stop_15m_below){
@@ -343,16 +359,16 @@ function buildStatusHtml(k, p){
     const trail10 = Math.max(+p.stop_15m_below || 0, px * 0.980).toFixed(2);
     let trailLbl, trailVal;
     if(upct >= 10){
-      trailLbl = '🔥 +10% Tight Trail Active';
+      trailLbl = '🔥 +10% Tight Trail';
       trailVal = 'Trailing -2.0% ($'+trail10+')';
     } else if(upct >= 6){
       trailLbl = '🚀 +6% Trail Active';
-      trailVal = 'Trailing -3.5% ($'+trail6+')';
+      trailVal = 'Trail $'+trail6+' · +10% @ $'+(gav*1.10).toFixed(2);
     } else if(upct >= 3){
-      trailLbl = '✅ +3% Breakeven Locked';
-      trailVal = 'Locked ($'+lockedStop+') · +6% @ $'+(gav*1.06).toFixed(2);
+      trailLbl = '✅ +3% BE Lock';
+      trailVal = 'Stop $'+lockedStop+' · +6% @ $'+(gav*1.06).toFixed(2);
     } else {
-      trailLbl = '⏳ +3% Breakeven Lock';
+      trailLbl = '⏳ +3% BE Lock';
       trailVal = 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')';
     }
     rows.push([trailLbl, trailVal]);
@@ -377,10 +393,10 @@ function buildStatusHtml(k, p){
   }
 
   const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
-  const lblR = p.dip_confirm_15m_close_above ? 'Confirm $'+p.dip_confirm_15m_close_above : '$'+hi.toFixed(1);
+  const lblR = held > 0 ? (nextGoalLbl || 'Trail Active') : (p.dip_confirm_15m_close_above ? 'Confirm $'+p.dip_confirm_15m_close_above : '$'+hi.toFixed(1));
 
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
-    '<div class="bar">'+dipBar+stopTick+confTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
+    '<div class="bar">'+dipBar+stopTick+rightTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
     '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
@@ -406,7 +422,7 @@ function updateTopStats(){
 
   g('stats').innerHTML =
     'Portfolio: <b>$' + portUsd.toFixed(2) + '</b> (' + portDkk + ' DKK)<br>' +
-    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> (' + cashDkk + ' DKK) · Tranche size: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b>';
+    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> · Tranche: <b>$' + (a.tranche_budget_usd||0).toFixed(2) + '</b>';
 }
 
 function render(){
