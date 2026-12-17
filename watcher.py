@@ -303,11 +303,11 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 pos["dip_zone_touched"] = False
 
     elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
-        target_p = pos.get("profit_target")
         held = float(pos["shares_held"])
         gav = float(pos["blended_gav"])
         be_stop = round(gav * 1.002, 2)
-        trail_stop = round(close_p * 0.96, 2)
+        std_trail = round(close_p * 0.965, 2)   # 3.5% trail at +6%
+        tight_trail = round(close_p * 0.980, 2) # 2.0% trail at +10%
 
         if d_min and d_max:
             floor_p = float(d_min) * 0.975
@@ -320,14 +320,15 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             title = f"SELL ALL {ticker} (Stop Triggered)"
             body = f"[{src}] 15m close ${close_p:.2f} (<= ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
             priority, tags = "urgent", "rotating_light"
-        elif target_p and close_p >= float(target_p):
-            title = f"Profit Target Hit: SELL ALL {ticker} (${close_p:.2f})"
-            body = f"[{src}] 15m close >= ${float(target_p):.2f}.\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
-            tags = "moneybag"
-        elif gav > 0 and close_p >= round(gav * 1.06, 2) and (not stop_p or trail_stop > float(stop_p)):
-            pos["stop_15m_below"] = trail_stop
+        elif gav > 0 and close_p >= round(gav * 1.10, 2) and (not stop_p or tight_trail > float(stop_p)):
+            pos["stop_15m_below"] = tight_trail
+            title = f"Tight Trailing Stop Raised: {ticker}"
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+10%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-2.0% below close)."
+            priority, tags = "default", "shield"
+        elif gav > 0 and close_p >= round(gav * 1.06, 2) and (not stop_p or std_trail > float(stop_p)):
+            pos["stop_15m_below"] = std_trail
             title = f"Trailing Stop Raised: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${trail_stop:.2f} (-4% below close)."
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${std_trail:.2f} (-3.5% below close)."
             priority, tags = "default", "shield"
         elif gav > 0 and close_p >= round(gav * 1.03, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
