@@ -13,10 +13,7 @@ on:
         required: false
         type: string
         default: ''
-  schedule:
-    - cron: '5 13 * * 1-5'
-    - cron: '5 14 * * 1-5'
-
+  
 permissions:
   contents: write
 
