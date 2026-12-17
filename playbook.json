@@ -6,11 +6,11 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0011,
+    "usd_dkk_rate": 6.9837,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 23827,
     "total_budget_usd": 2717.63,
-    "cash_usd": 1812.43,
+    "cash_usd": 1816.87,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
@@ -25,7 +25,7 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Maintaining existing long position under HOLD_PROTECT; stop preserved at 759.34.",
+      "reason": "Holding tranche 1. Stop protected and never lowered below 760.07.",
       "tranche_budget": 452.94,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
@@ -57,12 +57,12 @@
       "tranches_filled": 0,
       "watch_zones": [
         74.24,
-        76.0
+        76.5
       ],
       "dip_zone_min": 74.24,
-      "dip_zone_max": 76.0,
-      "dip_confirm_15m_close_above": 76.4,
-      "stop_15m_below": 72.23,
+      "dip_zone_max": 76.5,
+      "dip_confirm_15m_close_above": 76.85,
+      "stop_15m_below": 72.68,
       "profit_target": 92.0,
       "last_alert_bar": "",
       "dip_zone_touched": false,
