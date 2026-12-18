@@ -47,30 +47,6 @@
       "vol_ratio": 0.07,
       "prev_close": 792.94
     },
-    "NOW": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Enterprise SaaS setup active for Friday Tranche 1 dip watch near 76.00-77.80 support.",
-      "tranche_budget": 452.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        76,
-        77.8
-      ],
-      "dip_zone_min": 76,
-      "dip_zone_max": 77.8,
-      "dip_confirm_15m_close_above": 78,
-      "stop_15m_below": 73.79,
-      "last_alert_bar": "",
-      "dip_zone_touched": false,
-      "session_date": "2026-12-18",
-      "last_price": 79.61,
-      "price_updated_at": "16:16 CET",
-      "vol_ok": true,
-      "vol_ratio": 0.05,
-      "prev_close": 75.91
-    },
     "MSFT": {
       "mode": "HOLD_PROTECT",
       "reason": "Holding tranche 1 at +4.77% gain. Breakeven stop locked at 424.02 and never lowered.",
