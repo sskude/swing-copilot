@@ -258,7 +258,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     tranche = float(
         pos.get("tranche_budget")
         or account.get("tranche_budget_usd")
-        or round(float(account.get("cash_usd", 0)) / 8, 2)
+        or round(float(account.get("cash_usd", 0)) / 3, 2)
     )
     avail_cash = max(0.0, float(account.get("cash_usd", 0)) - 1.0)
     tranche = min(tranche, round(avail_cash, 2))
@@ -280,7 +280,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             return changed
 
         if d_min and d_max:
-            floor_p = float(stop_p) if stop_p else (float(d_min) * 0.975)
+            floor_p = float(stop_p) if stop_p else (float(d_min) * 0.9785)
             touched_now = any(floor_p < l <= float(d_max) for l in bar.get("today_lows", []))
             if touched_now and not pos.get("dip_zone_touched"):
                 pos["dip_zone_touched"] = True
@@ -293,7 +293,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         if d_min and d_max and d_conf and above_stop:
             if pos.get("dip_zone_touched") and close_p >= float(d_conf) and bullish_close and vol_ok:
                 usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-                title = f"BUY {ticker} Tranche 1 (Dip Hold)"
+                title = f"BUY {ticker} Full Position (Dip Hold)"
                 body = (
                     f"[{src}] Dip zone held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol confirmed).\n"
                     f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\n"
@@ -305,57 +305,29 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
         held = float(pos["shares_held"])
         gav = float(pos["blended_gav"])
-        be_stop = round(gav * 1.002, 2)
-        std_trail = round(close_p * 0.965, 2)   # 3.5% trail at +6%
-        tight_trail = round(close_p * 0.980, 2) # 2.0% trail at +10%
-
-        if d_min and d_max:
-            floor_p = float(d_min) * 0.975
-            touched_now = any(floor_p <= l <= float(d_max) for l in bar.get("today_lows", []))
-            if touched_now and not pos.get("dip_zone_touched"):
-                pos["dip_zone_touched"] = True
-                changed = True
+        be_stop = round(gav * 1.0015, 2)      # Breakeven + 0.15% fee buffer at +1.5%
+        std_trail = round(close_p * 0.985, 2)  # 1.5% trail at +3.0%
+        tight_trail = round(close_p * 0.980, 2)  # 2.0% trail at +6.0%
 
         if stop_p and close_p <= float(stop_p):
             title = f"SELL ALL {ticker} (Stop Triggered)"
             body = f"[{src}] 15m close ${close_p:.2f} (<= ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
             priority, tags = "urgent", "rotating_light"
-        elif gav > 0 and close_p >= round(gav * 1.10, 2) and (not stop_p or tight_trail > float(stop_p)):
+        elif gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
             title = f"Tight Trailing Stop Raised: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+10%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-2.0% below close)."
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-2.0% below close)."
             priority, tags = "default", "shield"
-        elif gav > 0 and close_p >= round(gav * 1.06, 2) and (not stop_p or std_trail > float(stop_p)):
+        elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or std_trail > float(stop_p)):
             pos["stop_15m_below"] = std_trail
             title = f"Trailing Stop Raised: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${std_trail:.2f} (-3.5% below close)."
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+3.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${std_trail:.2f} (-1.5% below close)."
             priority, tags = "default", "shield"
-        elif gav > 0 and close_p >= round(gav * 1.03, 2) and (not stop_p or float(stop_p) < be_stop):
+        elif gav > 0 and close_p >= round(gav * 1.015, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
-            title = f"Breakeven Stop Locked: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+3% above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven: ${be_stop:.2f}."
+            title = f"Breakeven+Fee Stop Locked: {ticker}"
+            body = f"[{src}] {ticker} reached ${close_p:.2f} (+1.5%+ above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven+fee: ${be_stop:.2f}."
             priority, tags = "default", "shield"
-        elif (
-            not is_friday_cutoff
-            and now_ny.time() >= time(10, 0)
-            and int(pos["tranches_filled"]) == 1
-            and d_min and d_max and d_conf
-            and ((not stop_p) or (low_p > float(stop_p)))
-            and pos.get("dip_zone_touched")
-            and close_p >= float(d_conf)
-            and bullish_close
-            and vol_ok
-            and (gav <= 0 or close_p <= round(gav * 0.985, 2))
-        ):
-            usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-            title = f"Deploy {ticker} Tranche 2 (Secondary Dip)"
-            body = (
-                f"[{src}] Secondary dip held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol confirmed).\n"
-                f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\n"
-                f"Current Stop: 15m close <= ${float(stop_p):.2f}"
-            )
-            tags = "chart_with_upwards_trend"
-            pos["dip_zone_touched"] = False
 
     if title and body:
         send_ntfy(topic, title, body, priority=priority, tags=tags)
@@ -368,7 +340,7 @@ if __name__ == "__main__":
     now_ny, now_cph = datetime.now(NY_TZ), datetime.now(CPH_TZ)
     if "--test" in sys.argv:
         s = get_last_completed_15m_bar("NVDA")
-        msg = f"Active 15m RTH feed: {s['source']} (${s['close']}) + +3% BE lock + Fri 20:30 CET cutoff." if s else "No closed RTH bar yet today."
+        msg = f"Active 15m RTH feed: {s['source']} (${s['close']}) + +1.5% BE lock + Fri 20:30 CET cutoff." if s else "No closed RTH bar yet today."
         send_ntfy(pb["ntfy"]["topic"], "Pluto Co-Pilot Feed Verified!", msg, priority="high", tags="white_check_mark")
         sys.exit(0)
     c1 = any([evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"]) for sym, pos_data in pb["positions"].items()])
