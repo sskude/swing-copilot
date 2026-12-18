@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9749,
+    "usd_dkk_rate": 6.9784,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 23827,
     "total_budget_usd": 2717.63,
@@ -25,7 +25,7 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 at +3.58% gain. Breakeven trailing stop locked at 787.99 and never lowered.",
+      "reason": "Holding tranche 1 at +3.57% gain. Breakeven stop locked at 787.99 and protected into weekend.",
       "tranche_budget": 452.94,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
@@ -48,8 +48,8 @@
       "prev_close": 792.94
     },
     "NOW": {
-      "mode": "NO_TRADE_EVENT_HOLD",
-      "reason": "Friday weekend-gap hold (ATR 4.7% / weekend exposure) \u2014 resumes Monday. Friday weekend-gap hold (ATR 4.7% / weekend exposure) \u2014 resumes Monday.",
+      "mode": "ACTIVE_WATCH",
+      "reason": "Non-crypto enterprise SaaS setup active for Friday Tranche 1 dip watch near 76.00-77.80 support.",
       "tranche_budget": 452.94,
       "shares_held": 0,
       "blended_gav": 0,
@@ -73,7 +73,7 @@
     },
     "MSFT": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 at +3.81% gain. Breakeven trailing stop locked at 424.02 and never lowered.",
+      "reason": "Holding tranche 1 at +4.77% gain into premarket. Breakeven stop locked at 424.02 and never lowered.",
       "tranche_budget": 452.94,
       "shares_held": 1.0704,
       "blended_gav": 423.1781,
