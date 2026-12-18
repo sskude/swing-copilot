@@ -16,7 +16,7 @@ def sync_tranche_budgets(pb):
 
     if total_shares == 0:
         n_tickers = len(positions) or 3
-        max_tr = acc.get("max_tranches", 2)
+        max_tr = acc.get("max_tranches", 1)
         cash = acc["cash_usd"]
         acc["total_budget_usd"] = round(cash, 2)
         acc["per_stock_budget_usd"] = round(cash / n_tickers, 2)
@@ -210,26 +210,27 @@ WEEKEND_GAP_TICKERS = {"COIN", "HOOD", "MSTR", "MARA", "RIOT", "CLSK", "IBIT", "
 def call_gemini_strategist(pb, market_data, now_cph):
     if not GEMINI_API_KEY: raise RuntimeError("GEMINI_API_KEY missing.")
     tickers, acct = list(pb["positions"].keys()), pb["account"]
+    max_tr = acct.get("max_tranches", 1)
     is_friday = (now_cph.weekday() == 4)
     friday_rule = (
-        "TODAY IS FRIDAY (OVER-WEEKEND HOLD EVALUATION): Keep the top 1-2 lower-weekend-risk non-crypto tickers (such as AVGO, TSLA) "
-        "in ACTIVE_WATCH with clean levels for a Tranche 1 entry, while setting 24/7 crypto-exposed tickers (COIN, HOOD) "
+        "TODAY IS FRIDAY (OVER-WEEKEND HOLD EVALUATION): Keep the top 1-2 lower-weekend-risk non-crypto tickers "
+        "in ACTIVE_WATCH with clean levels for a full 1-tranche entry, while setting 24/7 crypto-exposed tickers (COIN, HOOD) "
         "to NO_TRADE_EVENT_HOLD with reason starting 'Friday weekend-gap hold:' so they resume Monday. "
     ) if is_friday else ""
     sys_rules = (
         f"Quantitative dip-buying swing-trading strategist for Copenhagen trader on Pluto.markets. "
         f"Time: {now_cph.strftime('%Y-%m-%d %H:%M %Z')}. USD/DKK={acct['usd_dkk_rate']}. "
         f"Equity ${acct['total_budget_usd']:.2f} | Cash ${acct.get('cash_usd', acct['total_budget_usd']):.2f} | "
-        f"Tranche ${acct['tranche_budget_usd']:.2f} (max 2/stock). US regular entry window 16:00-22:10 CET. "
-        f"Exits are managed 100% by an automated tiered trailing stop (+3% breakeven lock -> +6% 3.5% trail -> +10% 2.0% tight trail) with NO fixed profit target; "
+        f"Single-Tranche Size ${acct['tranche_budget_usd']:.2f} (max {max_tr}/stock, 100% full entry on confirmation). US regular entry window 16:00-22:10 CET. "
+        f"Exits are managed 100% by an automated tiered trailing stop (+1.5% breakeven+fee ratchet -> +3.0% 1.5% trail -> +6.0% 2.0% tight trail) with NO fixed profit target; "
         f"focus strictly on clean dip entries with strong upside runway and tight initial invalidation. "
         f"Anchor all levels strictly to technical_indicators (daily_ema_20, daily_sma_50, daily_atr_14, daily_rsi_14, swing_10d_high/low, intra_15m_atr_14, intra_15m_ema_20): "
-        f"1) dip_zone_min..dip_zone_max: anchor to daily_ema_20, daily_sma_50, or swing_10d_low support, width ~0.5x-0.8x daily_atr_14. "
+        f"1) dip_zone_min..dip_zone_max: anchor to daily_ema_20, daily_sma_50, or swing_10d_low support, width ~0.4x-0.6x daily_atr_14. "
         f"2) dip_confirm_15m_close_above: MUST be strictly above dip_zone_max by at least 0.35x-0.6x intra_15m_atr_14 (aligned with intra_15m_ema_20 reclaim). "
-        f"3) stop_15m_below: place ~0.5x-0.8x daily_atr_14 below dip_zone_min (total stop risk from dip_confirm ~1.0x-1.5x daily_atr_14). "
+        f"3) stop_15m_below: place strictly 1.75%-2.00% below dip_confirm_15m_close_above (and below dip_zone_min support) to protect full 1-tranche size without 15m candle whipsaws. "
         f"Factor _macro_regime (SPY, QQQ, VIX): if VIX > 22 or QQQ 5d_chg_pct < -2%, favor deeper dip zones near daily_sma_50/swing_10d_low. "
         f"If next_earnings_within_7d is within 2 trading days and shares_held == 0, set NO_TRADE_EVENT_HOLD. "
-        f"If shares_held > 0 keep HOLD_PROTECT and NEVER lower stop_15m_below. "
+        f"If shares_held > 0 keep HOLD_PROTECT, enforce breakeven+fee lock (GAV * 1.0015) once price >= GAV * 1.015, and NEVER lower stop_15m_below. "
         f"Re-evaluate any existing NO_TRADE_EVENT_HOLD daily against current date ({now_cph.strftime('%Y-%m-%d')}) and recent_headlines: "
         f"keep NO_TRADE_EVENT_HOLD ONLY if a binary catalyst/deadline is still upcoming within 48h or a new delay headline appears; "
         f"once passed without delay, lift hold to ACTIVE_WATCH with fresh levels. "
@@ -280,7 +281,6 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
     if now_cph and now_cph.weekday() == 4:
         scored = []
         for s in ai_res["positions"].keys():
-            # Fix 1: Only rank unfilled watchlist tickers so existing holdings don't steal Friday slots
             if s in WEEKEND_GAP_TICKERS or float(pb["positions"].get(s, {}).get("shares_held", 0) or 0) > 0:
                 continue
             s_ind = (market_data or {}).get(s, {}).get("technical_indicators", {})
@@ -301,6 +301,7 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         held = float(cur.get("shares_held", 0) or 0)
         gav = float(cur.get("blended_gav", 0) or 0)
         ind = (market_data or {}).get(sym, {}).get("technical_indicators", {})
+        latest_px = float((market_data or {}).get(sym, {}).get("latest_price_incl_premarket") or cur.get("last_price") or 0)
         d_atr = float(ind.get("daily_atr_14") or 0)
         m_atr = float(ind.get("intra_15m_atr_14") or (d_atr * 0.25))
 
@@ -320,10 +321,12 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
             else:
                 dconf = round(float(dconf), 2)
 
-            if new_stop is not None and d_atr > 0:
-                max_stop = round(min(dmin - 0.2 * d_atr, dconf - 0.75 * d_atr), 2)
-                min_stop = round(dconf - 1.15 * d_atr, 2)
-                new_stop = round(max(min_stop, min(float(new_stop), max_stop)), 2)
+            if new_stop is not None:
+                pct_floor = round(dconf * 0.9785, 2)
+                pct_ceiling = round(min(dmin - 0.15, dconf * 0.9850), 2)
+                if pct_ceiling < pct_floor:
+                    pct_ceiling = pct_floor
+                new_stop = round(max(pct_floor, min(float(new_stop), pct_ceiling)), 2)
 
         cur["dip_zone_min"] = dmin
         cur["dip_zone_max"] = dmax
@@ -335,11 +338,13 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         if held > 0:
             cur["mode"] = "HOLD_PROTECT"
             old_stop = cur.get("stop_15m_below")
+            floor_candidates = [float(old_stop)] if old_stop is not None else []
             if new_stop is not None:
-                if old_stop is not None and gav > 0:
-                    cur["stop_15m_below"] = max(float(old_stop), float(new_stop))
-                else:
-                    cur["stop_15m_below"] = float(new_stop)
+                floor_candidates.append(float(new_stop))
+            if gav > 0 and latest_px >= gav * 1.015:
+                floor_candidates.append(round(gav * 1.0015, 2))
+            if floor_candidates:
+                cur["stop_15m_below"] = max(floor_candidates)
         else:
             proposed_mode = new_p.get("mode", "ACTIVE_WATCH")
             d_atr_pct = float(ind.get("daily_atr_pct") or 0)
@@ -349,7 +354,6 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                         proposed_mode = "ACTIVE_WATCH"
                 else:
                     proposed_mode = "NO_TRADE_EVENT_HOLD"
-                    # Fix 2: Case-insensitive substring check prevents double-prepending
                     if "friday weekend-gap hold" not in cur["reason"].lower():
                         cur["reason"] = f"Friday weekend-gap hold (ATR {d_atr_pct:.1f}% / weekend exposure) — resumes Monday. " + cur["reason"]
             cur["mode"] = proposed_mode if proposed_mode in ("ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD") else "ACTIVE_WATCH"
