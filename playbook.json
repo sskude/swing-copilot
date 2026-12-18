@@ -10,13 +10,13 @@
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
-    "cash_usd": 1361.9,
+    "cash_usd": 1361.77,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-18",
     "last_eod_date": "2026-12-17",
-    "cash_usd_bal": 1361.9,
+    "cash_usd_bal": 1361.77,
     "cash_dkk_bal": 0
   },
   "ntfy": {
