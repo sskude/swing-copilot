@@ -85,7 +85,7 @@
       "dip_zone_min": 428,
       "dip_zone_max": 435.5,
       "dip_confirm_15m_close_above": 436,
-      "stop_15m_below": 430,
+      "stop_15m_below": 440,
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-18",
