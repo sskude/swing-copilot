@@ -280,7 +280,8 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
     if now_cph and now_cph.weekday() == 4:
         scored = []
         for s in ai_res["positions"].keys():
-            if s in WEEKEND_GAP_TICKERS:
+            # Fix 1: Only rank unfilled watchlist tickers so existing holdings don't steal Friday slots
+            if s in WEEKEND_GAP_TICKERS or float(pb["positions"].get(s, {}).get("shares_held", 0) or 0) > 0:
                 continue
             s_ind = (market_data or {}).get(s, {}).get("technical_indicators", {})
             s_atr = float(s_ind.get("daily_atr_pct") or 5.0)
@@ -348,7 +349,8 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
                         proposed_mode = "ACTIVE_WATCH"
                 else:
                     proposed_mode = "NO_TRADE_EVENT_HOLD"
-                    if not cur["reason"].startswith("Friday weekend-gap hold:"):
+                    # Fix 2: Case-insensitive substring check prevents double-prepending
+                    if "friday weekend-gap hold" not in cur["reason"].lower():
                         cur["reason"] = f"Friday weekend-gap hold (ATR {d_atr_pct:.1f}% / weekend exposure) — resumes Monday. " + cur["reason"]
             cur["mode"] = proposed_mode if proposed_mode in ("ACTIVE_WATCH", "NO_TRADE_EVENT_HOLD") else "ACTIVE_WATCH"
             cur["stop_15m_below"] = float(new_stop) if new_stop is not None else None
