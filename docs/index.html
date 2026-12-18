@@ -50,6 +50,7 @@ small{color:#94a3b8}
 .wrow:last-child,.hrow:last-child{border-bottom:none}
 #msg{height:34px;line-height:34px;padding:0 10px;border-radius:8px;box-sizing:border-box;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:175px;opacity:0;transition:opacity 0.3s ease;pointer-events:none}
 </style>
+
 </head>
 <body>
 
@@ -138,6 +139,7 @@ small{color:#94a3b8}
 </div>
 
 <script>
+
 let pb, sha, mem = {}, quotes = {}, curTab = 'play', selTk = '', curAct = 'BUY';
 const WORKFLOW_FILE = 'strategist.yml';
 const g = id => document.getElementById(id);
@@ -400,7 +402,7 @@ function buildStatusHtml(k, p){
     '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
     '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
 }
-  
+
 function updateTopStats(){
   if(!pb || !pb.account) return;
   const a = pb.account, fx = a.usd_dkk_rate || 6.903;
