@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9976,
+    "usd_dkk_rate": 7.0058,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 23827,
+    "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
-    "cash_usd": 1814.77,
+    "cash_usd": 1361.9,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 452.94,
     "max_tranches": 2,
     "last_brief_date": "2026-12-18",
     "last_eod_date": "2026-12-17",
-    "cash_usd_bal": 1814.77,
+    "cash_usd_bal": 1361.9,
     "cash_dkk_bal": 0
   },
   "ntfy": {
@@ -72,17 +72,17 @@
       "prev_close": 422.29
     },
     "GE": {
-      "mode": "ACTIVE_WATCH",
+      "mode": "HOLD_PROTECT",
       "reason": "Clean dip entry setup near daily EMA 20 support, targeting 15m confirmation above the moving average.",
       "tranche_budget": 452.94,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
+      "shares_held": 1.3572,
+      "blended_gav": 333.6763,
+      "tranches_filled": 1,
       "watch_zones": [
         330.5,
         332.5
       ],
-      "dip_zone_min": 331.0,
+      "dip_zone_min": 331,
       "dip_zone_max": 332.5,
       "dip_confirm_15m_close_above": 333.1,
       "stop_15m_below": 325.5,
@@ -155,6 +155,15 @@
       "price": 786.42,
       "gav": 786.42,
       "reason": "Tranche 1 dip confirm"
+    },
+    {
+      "date": "2026-12-18",
+      "ticker": "GE",
+      "action": "BUY",
+      "shares": 1.357184814,
+      "price": 333.68,
+      "gav": 333.6763,
+      "reason": "Tranche 1 buy on dip confirm"
     }
   ]
 }
