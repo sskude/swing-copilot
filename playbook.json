@@ -12,8 +12,8 @@
     "total_budget_usd": 2717.63,
     "cash_usd": 1361.77,
     "per_stock_budget_usd": 905.88,
-    "tranche_budget_usd": 452.94,
-    "max_tranches": 2,
+    "tranche_budget_usd": 905.88,
+    "max_tranches": 1,
     "last_brief_date": "2026-12-18",
     "last_eod_date": "2026-12-18",
     "cash_usd_bal": 1361.77,
@@ -26,7 +26,7 @@
     "GS": {
       "mode": "HOLD_PROTECT",
       "reason": "Holding tranche 1 at +3.57% gain. Breakeven stop locked at 787.99 and protected into weekend.",
-      "tranche_budget": 452.94,
+      "tranche_budget": 905.88,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
       "tranches_filled": 1,
@@ -50,7 +50,7 @@
     "MSFT": {
       "mode": "HOLD_PROTECT",
       "reason": "Holding tranche 1 at +4.77% gain. Breakeven stop locked at 424.02 and never lowered.",
-      "tranche_budget": 452.94,
+      "tranche_budget": 905.88,
       "shares_held": 1.0704,
       "blended_gav": 423.1781,
       "tranches_filled": 1,
@@ -74,7 +74,7 @@
     "GE": {
       "mode": "HOLD_PROTECT",
       "reason": "Clean dip entry setup near daily EMA 20 support, targeting 15m confirmation above the moving average.",
-      "tranche_budget": 452.94,
+      "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
       "tranches_filled": 1,
