@@ -1,0 +1,54 @@
+name: Daily Watchlist Screener
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force run even on weekends or when slots look full"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  screen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Screener
+        env:
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: |
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            python screener.py --force
+          else
+            python screener.py
+          fi
+
+      - name: Commit and push updated playbook
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@github.com"
+          git add playbook.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: rotate watchlist via screener"
+            git push
+          fi
