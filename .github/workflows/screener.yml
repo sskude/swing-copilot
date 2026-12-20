@@ -43,6 +43,18 @@ jobs:
             python screener.py
           fi
 
+      - name: Run Strategist for rotated tickers only
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: |
+          CHANGED=$(git diff playbook.json | grep -E '^\+\s*"[A-Z0-9.-]+":\s*\{' | sed -E 's/^\+\s*"([^"]+)".*/\1/' | paste -sd "," -)
+          if [ -n "$CHANGED" ]; then
+            echo "Running Strategist directly for rotated ticker(s): $CHANGED"
+            python strategist.py --ticker "$CHANGED" --force
+          fi
+      
       - name: Commit and push updated playbook
         run: |
           git config user.name "github-actions[bot]"
@@ -51,20 +63,4 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore: rotate watchlist via screener"
             git push
-          fi
-
-      - name: Trigger Strategist for rotated tickers only
-        env:
-          GH_PAT: ${{ secrets.GH_TOKEN }}
-        run: |
-          if git log -1 --pretty=%B | grep -qi "screener"; then
-            CHANGED=$(git diff HEAD~1 HEAD -- playbook.json | grep -E '^\+\s*"[A-Z0-9.-]+":\s*\{' | sed -E 's/^\+\s*"([^"]+)".*/\1/' | paste -sd "," -)
-            if [ -n "$CHANGED" ]; then
-              echo "Triggering Strategist for rotated ticker(s): $CHANGED"
-              curl -sS -X POST \
-                -H "Authorization: Bearer $GH_PAT" \
-                -H "Accept: application/vnd.github+json" \
-                "https://api.github.com/repos/sskude/swing-copilot/actions/workflows/strategist.yml/dispatches" \
-                -d "{\"ref\":\"main\",\"inputs\":{\"ticker\":\"$CHANGED\",\"force\":\"true\"}}"
-            fi
           fi
