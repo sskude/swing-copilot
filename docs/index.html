@@ -300,6 +300,19 @@ function previewCash(){
   g('cash_tot').textContent = 'Collective Cash: $' + (usd + dkk/fx).toFixed(2) + ' (' + Math.round(dkk + usd*fx) + ' DKK) @ ' + fx + ' FX';
 }
 
+function countTradingDays(entryStr){
+  if(!entryStr) return 0;
+  const start = new Date(entryStr + "T00:00:00");
+  const today = new Date(); today.setHours(0,0,0,0);
+  let days = 0, cur = new Date(start);
+  while(cur < today){
+    cur.setDate(cur.getDate() + 1);
+    const wd = cur.getDay();
+    if(wd >= 1 && wd <= 5) days++;
+  }
+  return days;
+}
+
 function buildStatusHtml(k, p){
   const q = quotes[k] || (p.last_price ? {px: +p.last_price, pc: +(p.prev_close||p.last_price), dp: p.prev_close ? +(((p.last_price-p.prev_close)/p.prev_close)*100).toFixed(2) : 0, src: p.price_updated_at || 'Cached'} : null);
   if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
@@ -310,9 +323,9 @@ function buildStatusHtml(k, p){
 
   let nextGoalPx = null, nextGoalLbl = '';
   if(held > 0 && gav > 0){
-    if(upct < 3){ nextGoalPx = +(gav * 1.03).toFixed(2); nextGoalLbl = '+3% BE $' + nextGoalPx; }
-    else if(upct < 6){ nextGoalPx = +(gav * 1.06).toFixed(2); nextGoalLbl = '+6% Trail $' + nextGoalPx; }
-    else if(upct < 10){ nextGoalPx = +(gav * 1.10).toFixed(2); nextGoalLbl = '+10% Trail $' + nextGoalPx; }
+    if(upct < 1.5){ nextGoalPx = +(gav * 1.015).toFixed(2); nextGoalLbl = '+1.5% BE $' + nextGoalPx; }
+    else if(upct < 3.0){ nextGoalPx = +(gav * 1.030).toFixed(2); nextGoalLbl = '+3% Trail $' + nextGoalPx; }
+    else if(upct < 6.0){ nextGoalPx = +(gav * 1.060).toFixed(2); nextGoalLbl = '+6% Tight $' + nextGoalPx; }
   }
 
   const pts = [px];
@@ -342,7 +355,7 @@ function buildStatusHtml(k, p){
   const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
   const [hh, mm] = cphStr.split(':').map(Number);
   const mins = hh*60 + mm, wd = now.getDay();
-  const inHours = wd >= 1 && wd <= 5 && mins >= 960 && mins <= 1330;
+  const inHours = wd >= 1 && wd <= 5 && mins >= 945 && mins <= 1330;
 
   let rows = [];
   if(p.mode === 'NO_TRADE_EVENT_HOLD'){
@@ -352,30 +365,39 @@ function buildStatusHtml(k, p){
     const col = upnl >= 0 ? '#22c55e' : '#ef4444';
     rows.push(['💰 Open P&L', '<b style="color:'+col+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+(upnlDkk>=0?'+':'')+upnlDkk+' DKK · '+upct.toFixed(2)+'%)</b>']);
     if(p.stop_15m_below){
+      const breaches = +p.stop_breach_count || 0;
       const riskUsd = Math.max(0, (px - (+p.stop_15m_below)) * held);
       const riskDkk = Math.round(riskUsd * fx);
-      rows.push([px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached', '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
+      let stopLbl = px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached';
+      if(breaches === 1) stopLbl = '⚠️ Stop Breach (1/2 Confirming)';
+      else if(breaches >= 2) stopLbl = '🚨 Stop Confirmed (2/2 Exit)';
+      rows.push([stopLbl, '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
     }
-    const lockedStop = Math.max(+p.stop_15m_below || 0, gav * 1.002).toFixed(2);
-    const trail6 = Math.max(+p.stop_15m_below || 0, px * 0.965).toFixed(2);
-    const trail10 = Math.max(+p.stop_15m_below || 0, px * 0.980).toFixed(2);
+    const lockedStop = Math.max(+p.stop_15m_below || 0, gav * 1.0015).toFixed(2);
+    const trail3 = Math.max(+p.stop_15m_below || 0, px * 0.982).toFixed(2);
+    const trail6 = Math.max(+p.stop_15m_below || 0, px * 0.988).toFixed(2);
     let trailLbl, trailVal;
-    if(upct >= 10){
-      trailLbl = '🔥 +10% Tight Trail';
-      trailVal = 'Trailing -2.0% ($'+trail10+')';
-    } else if(upct >= 6){
-      trailLbl = '🚀 +6% Trail Active';
-      trailVal = 'Trail $'+trail6+' · +10% @ $'+(gav*1.10).toFixed(2);
-    } else if(upct >= 3){
-      trailLbl = '✅ +3% BE Lock';
-      trailVal = 'Stop $'+lockedStop+' · +6% @ $'+(gav*1.06).toFixed(2);
+    if(upct >= 6.0){
+      trailLbl = '🔥 +6.0% Tight Trail';
+      trailVal = 'Trailing -1.2% ($'+trail6+')';
+    } else if(upct >= 3.0){
+      trailLbl = '🚀 +3.0% Trail Active';
+      trailVal = 'Trail $'+trail3+' · +6% @ $'+(gav*1.06).toFixed(2);
+    } else if(upct >= 1.5){
+      trailLbl = '✅ +1.5% BE Lock';
+      trailVal = 'Stop $'+lockedStop+' · +3% @ $'+(gav*1.03).toFixed(2);
     } else {
-      trailLbl = '⏳ +3% BE Lock';
-      trailVal = 'Needs +'+(3-upct).toFixed(2)+'% ($'+(gav*1.03).toFixed(2)+')';
+      trailLbl = '⏳ +1.5% BE Lock';
+      trailVal = 'Needs +'+(1.5-upct).toFixed(2)+'% ($'+(gav*1.015).toFixed(2)+')';
     }
     rows.push([trailLbl, trailVal]);
+    if(p.entry_date){
+      const daysHeld = countTradingDays(p.entry_date);
+      const dmTxt = p.dead_money_warned ? '<b style="color:#f59e0b">Day '+daysHeld+'/3 · Dead-Money Flagged</b>' : 'Day '+daysHeld+'/3 ('+p.entry_date+')';
+      rows.push([p.dead_money_warned ? '⚠️ Hold Timer' : '📅 Hold Timer', dmTxt]);
+    }
   } else {
-    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (16:00–22:10 CET)' : 'Opens 16:00 CET']);
+    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (15:45–22:10 CET)' : 'Opens 15:45 CET']);
     if(p.dip_zone_min && p.dip_zone_max){
       const inDipNow = inHours && px >= p.dip_zone_min && px <= p.dip_zone_max;
       const s1 = Boolean(p.dip_zone_touched);
@@ -444,7 +466,13 @@ function render(){
   updTradeHint();
 
   const allFlat = keys.length > 0 && keys.every(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
-  if(g('fresh_wrap')) g('fresh_wrap').innerHTML = allFlat ? '<div class="card"><h3>Portfolio Reset</h3><small>Recalculate equal tranche budgets and run AI Strategist across all flat tickers.</small><button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist</button></div>' : '';
+  const hasEmptySlot = keys.some(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
+  if(g('fresh_wrap')){
+    let extra = '';
+    if(hasEmptySlot) extra += '<div class="card"><h3>Auto Screener</h3><small>Scan 503 S&P 500 + Nasdaq-100 stocks and rotate empty watchlist slots.</small><button type="button" class="btn-fresh" onclick="triggerScreener()">Scan & Rotate Empty Slots</button></div>';
+    if(allFlat) extra += '<div class="card"><h3>Portfolio Reset</h3><small>Recalculate equal tranche budgets and run AI Strategist across all flat tickers.</small><button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist</button></div>';
+    g('fresh_wrap').innerHTML = extra;
+  }
 
   g('pills').innerHTML = keys.map(k => {
     const held = +pb.positions[k].shares_held > 0;
@@ -534,6 +562,23 @@ function pollForLevels(sym, prevSha, attempts = 0){
   }, 5000);
 }
 
+async function triggerScreener(){
+  const {o,r,t} = c(), prevSha = sha;
+  const url = apiBase() + o + '/' + r + '/actions/workflows/screener.yml/dispatches';
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
+    body: JSON.stringify({ref: 'main', inputs: {force: 'true'}})
+  });
+  if(res.ok){
+    say('Running 503-stock Screener (auto-refreshing)...', false);
+    pollForLevels('', prevSha);
+  } else {
+    const err = await res.json().catch(()=>({}));
+    say('Screener failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope') + ')', true);
+  }
+}
+
 async function triggerStrategist(sym = ''){
   const {o,r,t} = c(), prevSha = sha;
   const url = apiBase() + o + '/' + r + '/actions/workflows/' + WORKFLOW_FILE + '/dispatches';
@@ -614,15 +659,19 @@ async function fill(){
   a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*fx).toFixed(2);
   let closedTicker = false;
   if(act==='BUY'){
+    const wasFlat = (+p.shares_held || 0) === 0;
     const tot = p.shares_held*p.blended_gav + usd;
     p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
-    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; p.dip_zone_touched=false; a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
+    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; p.dip_zone_touched=false;
+    if(wasFlat){ p.entry_date = dt; p.stop_breach_count = 0; p.dead_money_warned = false; }
+    a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
     pb.trade_history.push({date:dt,ticker:k,action:'BUY',shares:sh,price:pr,gav:p.blended_gav,reason:rsn});
   } else {
     const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
     p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
     if(p.shares_held===0){
-      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; delete p.profit_target; p.dip_zone_touched=false;
+      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; delete p.profit_target;
+      p.dip_zone_touched=false; p.entry_date=null; p.stop_breach_count=0; p.dead_money_warned=false;
       p.reason='Position closed. Running AI strategist for fresh levels...';
       closedTicker = true;
     }
