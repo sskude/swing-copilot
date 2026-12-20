@@ -339,13 +339,17 @@ if __name__ == "__main__":
     sync_tranche_budgets(pb)
 
     if only_tk:
-        if only_tk not in pb["positions"]: sys.exit(0)
-        sub_pb = copy.deepcopy(pb); sub_pb["positions"] = {only_tk: pb["positions"][only_tk]}
-        mdata = gather_market_context([only_tk])
+        target_list = [t.strip() for t in only_tk.split(",") if t.strip() in pb["positions"]]
+        if not target_list: sys.exit(0)
+        sub_pb = copy.deepcopy(pb); sub_pb["positions"] = {t: pb["positions"][t] for t in target_list}
+        mdata = gather_market_context(target_list)
         ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
-        save_playbook(merge_with_guardrails(pb, ai_res, mdata, now_cph, target_ticker=only_tk))
-        src = f"{mdata[only_tk]['price_source']}+{mdata[only_tk]['news_source']}"
-        send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {only_tk} ({src})", ai_res["positions"][only_tk]["reason"], priority="default", tags="sparkles")
+        for t in target_list:
+            pb = merge_with_guardrails(pb, ai_res, mdata, now_cph, target_ticker=t)
+        save_playbook(pb)
+        lbl = ", ".join(target_list)
+        summary = " | ".join(f"{t}: {ai_res['positions'][t]['reason']}" for t in target_list)
+        send_ntfy(pb["ntfy"]["topic"], f"New Ticker Ready: {lbl}", summary[:1000], priority="default", tags="sparkles")
     else:
         mdata = gather_market_context(list(pb["positions"].keys()))
         ai_res = call_gemini_strategist(pb, mdata, now_cph)
