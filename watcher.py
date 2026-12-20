@@ -2,72 +2,58 @@ import json, os, requests, sys, yfinance as yf
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-PLAYBOOK_FILE = "playbook.json"
-CPH_TZ = ZoneInfo("Europe/Copenhagen")
-NY_TZ = ZoneInfo("America/New_York")
-NTFY_HOST = "ntfy" + ".sh"
-TD_HOST = "api" + ".twelvedata.com"
-TD_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
+PLAYBOOK_FILE, CPH_TZ, NY_TZ = "playbook.json", ZoneInfo("Europe/Copenhagen"), ZoneInfo("America/New_York")
+NTFY_HOST, TD_HOST, TD_KEY = "ntfy.sh", "twelvedata.com", os.environ.get("TWELVEDATA_API_KEY", "").strip()
 
 def load_playbook():
-    with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f: return json.load(f)
 
 def save_playbook(data):
-    with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
+    with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f: json.dump(data, f, indent=2)
 
 def send_ntfy(topic, title, message, priority="high", tags="chart_with_upwards_trend"):
     if topic and "YOUR_SECRET" not in topic:
-        requests.post(
-            f"https://{NTFY_HOST}/{topic}",
-            data=message.encode("utf-8"),
-            headers={"Title": title, "Priority": priority, "Tags": tags},
-            timeout=10,
-        )
+        requests.post(f"https://{NTFY_HOST}/{topic}", data=message.encode("utf-8"), headers={"Title": title, "Priority": priority, "Tags": tags}, timeout=10)
 
 def calc_fractional_order(tranche_budget, price, account):
-    if tranche_budget <= 0 or price <= 0:
-        return 0.0, 0.0, 0.0
-    cap = float(account.get("monthly_free_cap_dkk", 20000.0))
-    used = float(account.get("monthly_volume_dkk", 0.0))
-    fx = float(account.get("usd_dkk_rate", 6.95))
+    if tranche_budget <= 0 or price <= 0: return 0.0, 0.0, 0.0
+    cap, used, fx = float(account.get("monthly_free_cap_dkk", 20000.0)), float(account.get("monthly_volume_dkk", 0.0)), float(account.get("usd_dkk_rate", 6.95))
     odkk = tranche_budget * fx
-    est_fee = (
-        0.0
-        if (used + odkk <= cap)
-        else round((max(0.0, (used + odkk) - max(cap, used)) * float(account.get("over_cap_fee_pct", 0.0003))) / fx, 2)
-    )
+    est_fee = 0.0 if (used + odkk <= cap) else round((max(0.0, (used + odkk) - max(cap, used)) * float(account.get("over_cap_fee_pct", 0.0003))) / fx, 2)
     usable = max(0.0, tranche_budget - est_fee)
     return round(usable, 2), round(usable / price, 4), est_fee
 
+def count_trading_days(entry_date_str, now_ny):
+    if not entry_date_str: return 0
+    try:
+        start_d, end_d = datetime.strptime(entry_date_str, "%Y-%m-%d").date(), now_ny.date()
+        if end_d <= start_d: return 0
+        days, cur = 0, start_d + timedelta(days=1)
+        while cur <= end_d:
+            if cur.weekday() < 5: days += 1
+            cur += timedelta(days=1)
+        return days
+    except Exception: return 0
+
+def compute_session_vwap(bars):
+    cum_pv, cum_vol = 0.0, 0.0
+    for b in bars:
+        vol = float(b.get("volume", 0))
+        if vol > 0:
+            cum_pv += ((float(b["high"]) + float(b["low"]) + float(b["close"])) / 3.0) * vol
+            cum_vol += vol
+    return round(cum_pv / cum_vol, 2) if cum_vol > 0 else 0.0
+
 def is_closed_rth_bar(bar_dt_ny, now_ny):
-    if bar_dt_ny.date() != now_ny.date():
-        return False
-    if not (time(9, 30) <= bar_dt_ny.time() <= time(15, 45)):
-        return False
-    return (bar_dt_ny + timedelta(minutes=15)) <= now_ny
+    return bar_dt_ny.date() == now_ny.date() and time(9, 30) <= bar_dt_ny.time() <= time(15, 45) and (bar_dt_ny + timedelta(minutes=15)) <= now_ny
 
 def get_bar_td(ticker):
-    if not TD_KEY:
-        return None
+    if not TD_KEY: return None
     try:
         now_ny = datetime.now(NY_TZ)
-        resp = requests.get(
-            f"https://{TD_HOST}/time_series",
-            params={
-                "symbol": ticker,
-                "interval": "15min",
-                "timezone": "America/New_York",
-                "outputsize": 160,
-                "apikey": TD_KEY,
-            },
-            timeout=10,
-        ).json()
+        resp = requests.get(f"https://{TD_HOST}/time_series", params={"symbol": ticker, "interval": "15min", "timezone": "America/New_York", "outputsize": 160, "apikey": TD_KEY}, timeout=10).json()
         vals = resp.get("values", [])
-        if not vals:
-            return None
-
+        if not vals: return None
         live_px = float(vals[0]["close"])
         rth_closed, rth_vols = [], []
         for v in vals:
@@ -76,258 +62,159 @@ def get_bar_td(ticker):
             if time(9, 30) <= dt_ny.time() <= time(15, 45) and (dt_ny + timedelta(minutes=15)) <= now_ny and vol > 0:
                 rth_vols.append((dt_ny.time(), vol))
             if is_closed_rth_bar(dt_ny, now_ny):
-                rth_closed.append({
-                    "time": v["datetime"],
-                    "bar_t": dt_ny.time(),
-                    "open": float(v["open"]),
-                    "high": float(v["high"]),
-                    "low": float(v["low"]),
-                    "close": float(v["close"]),
-                    "volume": vol,
-                })
-
-        if not rth_closed:
-            return None
-
+                rth_closed.append({"time": v["datetime"], "bar_t": dt_ny.time(), "open": float(v["open"]), "high": float(v["high"]), "low": float(v["low"]), "close": float(v["close"]), "volume": vol})
+        if not rth_closed: return None
         latest = rth_closed[0]
         tod_vols = [vol for t, vol in rth_vols[1:] if t == latest["bar_t"]][:5]
         hist_vols = tod_vols if len(tod_vols) >= 2 else [vol for _, vol in rth_vols[1:21]]
         vol_sma = (sum(hist_vols) / len(hist_vols)) if hist_vols else 0.0
-        return {
-            "time": latest["time"],
-            "open": latest["open"],
-            "high": latest["high"],
-            "low": latest["low"],
-            "close": latest["close"],
-            "volume": latest["volume"],
-            "vol_sma": vol_sma,
-            "live": live_px,
-            "today_lows": [b["low"] for b in rth_closed if b["bar_t"] >= time(9, 30)],
-            "source": "TwelveData",
-        }
-    except Exception:
-        return None
+        chrono_today = list(reversed(rth_closed))
+        return {"time": latest["time"], "open": latest["open"], "high": latest["high"], "low": latest["low"], "close": latest["close"], "volume": latest["volume"], "vol_sma": vol_sma, "live": live_px, "session_vwap": compute_session_vwap(chrono_today), "today_lows": [b["low"] for b in chrono_today], "source": "TwelveData"}
+    except Exception: return None
 
 def get_bar_yf(ticker):
     try:
         now_ny = datetime.now(NY_TZ)
         df = yf.download(ticker, period="7d", interval="15m", prepost=False, progress=False)
-        if df.empty:
-            return None
-        if getattr(df.columns, "nlevels", 1) > 1:
-            df.columns = df.columns.get_level_values(0)
+        if df.empty: return None
+        if getattr(df.columns, "nlevels", 1) > 1: df.columns = df.columns.get_level_values(0)
         df.index = df.index.tz_localize("UTC").tz_convert(NY_TZ) if df.index.tz is None else df.index.tz_convert(NY_TZ)
         df = df.between_time("09:30", "15:45")
-        if df.empty:
-            return None
-
+        if df.empty: return None
         live_px = float(df["Close"].iloc[-1])
         closed_df = df[df.index + timedelta(minutes=15) <= now_ny]
         today_df = closed_df[closed_df.index.date == now_ny.date()]
-        if today_df.empty:
-            return None
-
+        if today_df.empty: return None
         latest = today_df.iloc[-1]
         prior_df = closed_df.iloc[:-1]
         tod_vols = prior_df[prior_df.index.time == latest.name.time()]["Volume"]
         tod_vols = tod_vols[tod_vols > 0].iloc[-5:]
-        if len(tod_vols) >= 2:
-            vol_sma = float(tod_vols.mean())
+        if len(tod_vols) >= 2: vol_sma = float(tod_vols.mean())
         else:
-            hist_vols = prior_df["Volume"].iloc[-20:]
-            hist_vols = hist_vols[hist_vols > 0]
+            hist_vols = prior_df["Volume"].iloc[-20:][prior_df["Volume"].iloc[-20:] > 0]
             vol_sma = float(hist_vols.mean()) if not hist_vols.empty else 0.0
-
-        return {
-            "time": latest.name.strftime("%Y-%m-%d %H:%M:%S"),
-            "open": float(latest["Open"]),
-            "high": float(latest["High"]),
-            "low": float(latest["Low"]),
-            "close": float(latest["Close"]),
-            "volume": float(latest["Volume"]),
-            "vol_sma": vol_sma,
-            "live": live_px,
-            "today_lows": [float(x) for x in today_df.between_time("09:30", "15:45")["Low"]],
-            "source": "yfinance",
-        }
-    except Exception:
-        return None
+        chrono_today = [{"high": float(row["High"]), "low": float(row["Low"]), "close": float(row["Close"]), "volume": float(row["Volume"])} for _, row in today_df.iterrows()]
+        return {"time": latest.name.strftime("%Y-%m-%d %H:%M:%S"), "open": float(latest["Open"]), "high": float(latest["High"]), "low": float(latest["Low"]), "close": float(latest["Close"]), "volume": float(latest["Volume"]), "vol_sma": vol_sma, "live": live_px, "session_vwap": compute_session_vwap(chrono_today), "today_lows": [float(x) for x in today_df["Low"]], "source": "yfinance"}
+    except Exception: return None
 
 def get_last_completed_15m_bar(ticker):
     return get_bar_td(ticker) or get_bar_yf(ticker)
 
 def maybe_send_eod_recap(pb, now_ny, now_cph):
     today_s = now_ny.strftime("%Y-%m-%d")
-    if now_ny.weekday() >= 5 or not (time(16, 5) <= now_ny.time() <= time(16, 35)):
+    if now_ny.weekday() >= 5 or not (time(16, 5) <= now_ny.time() <= time(16, 35)) or pb["account"].get("last_eod_date") == today_s:
         return False
-    if pb["account"].get("last_eod_date") == today_s:
-        return False
-
     acc = pb["account"]
-    fx = float(acc.get("usd_dkk_rate", 6.95))
-    cap = float(acc.get("monthly_free_cap_dkk", 20000.0))
-    used = float(acc.get("monthly_volume_dkk", 0.0))
+    fx, cap, used = float(acc.get("usd_dkk_rate", 6.95)), float(acc.get("monthly_free_cap_dkk", 20000.0)), float(acc.get("monthly_volume_dkk", 0.0))
     rem_dkk = max(0.0, cap - used)
-
-    lines = []
-    tot_unrl_usd, tot_risk_usd = 0.0, 0.0
-
+    lines, tot_unrl_usd, tot_risk_usd = [], 0.0, 0.0
     for sym, pos in pb["positions"].items():
         try:
             h = yf.Ticker(sym).history(period="2d")
             if len(h) >= 2:
                 prev_c, last_c = float(h["Close"].iloc[-2]), float(h["Close"].iloc[-1])
-                pos["last_price"] = round(last_c, 2)
-                pos["prev_close"] = round(prev_c, 2)
-                pos["price_updated_at"] = now_cph.strftime("%H:%M CET")
-                chg = ((last_c - prev_c) / prev_c) * 100
-                held = float(pos.get("shares_held", 0) or 0)
-                gav = float(pos.get("blended_gav", 0) or 0)
-                stop_p = pos.get("stop_15m_below")
-
+                pos.update({"last_price": round(last_c, 2), "prev_close": round(prev_c, 2), "price_updated_at": now_cph.strftime("%H:%M CET")})
+                chg, held, gav, stop_p, vwap = ((last_c - prev_c) / prev_c) * 100, float(pos.get("shares_held", 0) or 0), float(pos.get("blended_gav", 0) or 0), pos.get("stop_15m_below"), float(pos.get("session_vwap", 0.0) or 0.0)
+                vwap_tag = f" | VWAP ${vwap:.2f}" if vwap > 0 else ""
                 if held > 0 and gav > 0:
-                    unrl_usd = (last_c - gav) * held
-                    unrl_pct = ((last_c - gav) / gav) * 100
+                    unrl_usd, unrl_pct = (last_c - gav) * held, ((last_c - gav) / gav) * 100
                     tot_unrl_usd += unrl_usd
+                    days_held = count_trading_days(pos.get("entry_date"), now_ny)
+                    day_tag = f" | Day {days_held}" if days_held > 0 else ""
                     risk_str = ""
                     if stop_p:
                         risk_usd = max(0.0, (last_c - float(stop_p)) * held)
                         tot_risk_usd += risk_usd
                         risk_str = f" | Stop ${float(stop_p):.2f} (-${risk_usd:.2f})"
-                    lines.append(
-                        f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | Open {unrl_usd:+.2f} USD ({unrl_usd * fx:+.0f} DKK, {unrl_pct:+.1f}%){risk_str}"
-                    )
-                else:
-                    lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {pos['mode']}")
-        except Exception:
-            pass
-
+                    lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | Open {unrl_usd:+.2f} USD ({unrl_usd * fx:+.0f} DKK, {unrl_pct:+.1f}%){day_tag}{vwap_tag}{risk_str}")
+                else: lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {pos['mode']}{vwap_tag}")
+        except Exception: pass
     if lines:
-        summary = (
-            f"\nOpen P&L: {tot_unrl_usd:+.2f} USD ({tot_unrl_usd * fx:+.0f} DKK) | "
-            f"Stop Risk: -${tot_risk_usd:.2f} | Free Cap Left: {rem_dkk:,.0f} DKK"
-        )
-        send_ntfy(
-            pb["ntfy"]["topic"],
-            f"US Closing Bell ({today_s})",
-            "\n".join(lines) + summary,
-            priority="low",
-            tags="checkered_flag",
-        )
+        summary = f"\nOpen P&L: {tot_unrl_usd:+.2f} USD ({tot_unrl_usd * fx:+.0f} DKK) | Stop Risk: -${tot_risk_usd:.2f} | Free Cap Left: {rem_dkk:,.0f} DKK"
+        send_ntfy(pb["ntfy"]["topic"], f"US Closing Bell ({today_s})", "\n".join(lines) + summary, priority="low", tags="checkered_flag")
         acc["last_eod_date"] = today_s
         return True
     return False
 
 def evaluate_ticker(ticker, pos, account, ntfy_cfg):
-    now_ny = datetime.now(NY_TZ)
-    now_cph = datetime.now(CPH_TZ)
-    if now_ny.weekday() >= 5 or not (time(9, 45) <= now_ny.time() <= time(16, 10)):
-        return False
-
+    now_ny, now_cph = datetime.now(NY_TZ), datetime.now(CPH_TZ)
+    if now_ny.weekday() >= 5 or not (time(9, 45) <= now_ny.time() <= time(16, 10)): return False
     bar = get_last_completed_15m_bar(ticker)
-    if not bar:
-        return False
-
+    if not bar: return False
     changed = False
     today_ny_s = now_ny.strftime("%Y-%m-%d")
     if pos.get("session_date") != today_ny_s:
-        pos["session_date"] = today_ny_s
-        pos["dip_zone_touched"] = False
+        pos.update({"session_date": today_ny_s, "dip_zone_touched": False, "stop_breach_count": 0, "dead_money_warned": False})
         changed = True
-
     new_px = round(bar.get("live") or bar["close"], 2)
     if pos.get("last_price") != new_px:
-        pos["last_price"] = new_px
-        pos["price_updated_at"] = now_cph.strftime("%H:%M CET")
+        pos.update({"last_price": new_px, "price_updated_at": now_cph.strftime("%H:%M CET")})
         changed = True
-
+    vwap = bar.get("session_vwap", 0.0)
+    if vwap > 0 and pos.get("session_vwap") != vwap:
+        pos["session_vwap"] = vwap
+        changed = True
     close_p, low_p, open_p, src = bar["close"], bar["low"], bar["open"], bar["source"]
     vol_ok = (bar["vol_sma"] <= 0) or (bar["volume"] < bar["vol_sma"] * 0.20) or (bar["volume"] >= bar["vol_sma"] * 1.15)
     vol_ratio = round(bar["volume"] / bar["vol_sma"], 2) if bar["vol_sma"] > 0 else 1.0
     if pos.get("vol_ok") != bool(vol_ok) or pos.get("vol_ratio") != vol_ratio:
-        pos["vol_ok"] = bool(vol_ok)
-        pos["vol_ratio"] = vol_ratio
+        pos.update({"vol_ok": bool(vol_ok), "vol_ratio": vol_ratio})
         changed = True
+    if bar["time"] == pos.get("last_alert_bar"): return changed
 
-    if bar["time"] == pos.get("last_alert_bar"):
-        return changed
-
-    bullish_close = close_p > open_p
+    bullish_close, above_vwap = close_p > open_p, (vwap <= 0) or (close_p >= vwap)
     is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= time(14, 30))
-
-    tranche = float(
-        pos.get("tranche_budget")
-        or account.get("tranche_budget_usd")
-        or round(float(account.get("cash_usd", 0)) / 3, 2)
-    )
-    avail_cash = max(0.0, float(account.get("cash_usd", 0)) - 1.0)
-    tranche = min(tranche, round(avail_cash, 2))
+    tranche = min(float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / 3, 2)), round(max(0.0, float(account.get("cash_usd", 0)) - 1.0), 2))
     mode, topic = pos["mode"], ntfy_cfg.get("topic", "")
     title, body, priority, tags = None, None, "high", "bell"
+    d_min, d_max, d_conf, stop_p = pos.get("dip_zone_min"), pos.get("dip_zone_max"), pos.get("dip_confirm_15m_close_above"), pos.get("stop_15m_below")
 
-    d_min = pos.get("dip_zone_min")
-    d_max = pos.get("dip_zone_max")
-    d_conf = pos.get("dip_confirm_15m_close_above")
-    stop_p = pos.get("stop_15m_below")
-
-    if mode == "NO_TRADE_EVENT_HOLD":
-        return changed
+    if mode == "NO_TRADE_EVENT_HOLD": return changed
     elif mode == "ACTIVE_WATCH":
         if stop_p and close_p <= float(stop_p):
-            if pos.get("dip_zone_touched"):
-                pos["dip_zone_touched"] = False
-                changed = True
+            if pos.get("dip_zone_touched"): pos["dip_zone_touched"] = False; changed = True
             return changed
-
         if d_min and d_max:
             floor_p = float(stop_p) if stop_p else (float(d_min) * 0.9785)
-            touched_now = any(floor_p < l <= float(d_max) for l in bar.get("today_lows", []))
-            if touched_now and not pos.get("dip_zone_touched"):
-                pos["dip_zone_touched"] = True
-                changed = True
-
-        if is_friday_cutoff or now_ny.time() < time(10, 0):
-            return changed
-
+            if any(floor_p < l <= float(d_max) for l in bar.get("today_lows", [])) and not pos.get("dip_zone_touched"):
+                pos["dip_zone_touched"] = True; changed = True
+        if is_friday_cutoff or now_ny.time() < time(10, 0): return changed
         above_stop = (not stop_p) or (low_p > float(stop_p))
-        if d_min and d_max and d_conf and above_stop:
-            if pos.get("dip_zone_touched") and close_p >= float(d_conf) and bullish_close and vol_ok:
-                usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-                title = f"BUY {ticker} Full Position (Dip Hold)"
-                body = (
-                    f"[{src}] Dip zone held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol confirmed).\n"
-                    f"Pluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\n"
-                    f"AI Stop: 15m close <= ${float(stop_p):.2f}"
-                )
-                tags = "white_check_mark"
-                pos["dip_zone_touched"] = False
-
-    elif mode == "HOLD_PROTECT" and float(pos["shares_held"]) > 0:
-        held = float(pos["shares_held"])
-        gav = float(pos["blended_gav"])
-        be_stop = round(gav * 1.0015, 2)      # Breakeven + 0.15% fee buffer at +1.5%
-        std_trail = round(close_p * 0.985, 2)  # 1.5% trail at +3.0%
-        tight_trail = round(close_p * 0.980, 2)  # 2.0% trail at +6.0%
-
+        if d_min and d_max and d_conf and above_stop and pos.get("dip_zone_touched") and close_p >= float(d_conf) and bullish_close and vol_ok:
+            usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
+            vwap_note = f" | Above VWAP (${vwap:.2f})" if (vwap > 0 and above_vwap) else (f" | Below VWAP (${vwap:.2f})" if vwap > 0 else "")
+            title, body, tags = f"BUY {ticker} Full Position (Dip Hold)", f"[{src}] Dip zone held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol {vol_ratio}x{vwap_note}).\nPluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\nAI Stop: 15m close <= ${float(stop_p):.2f}", "white_check_mark"
+            pos["dip_zone_touched"] = False
+    elif mode == "HOLD_PROTECT" and float(pos.get("shares_held", 0)) > 0:
+        held, gav, days_held = float(pos["shares_held"]), float(pos["blended_gav"]), count_trading_days(pos.get("entry_date"), now_ny)
+        be_stop, mid_trail, tight_trail = round(gav * 1.0015, 2), round(close_p * 0.982, 2), round(close_p * 0.988, 2)
         if stop_p and close_p <= float(stop_p):
-            title = f"SELL ALL {ticker} (Stop Triggered)"
-            body = f"[{src}] 15m close ${close_p:.2f} (<= ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f})."
-            priority, tags = "urgent", "rotating_light"
-        elif gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
+            breaches = int(pos.get("stop_breach_count", 0)) + 1
+            pos["stop_breach_count"] = breaches; changed = True
+            disaster_breach = close_p <= round(float(stop_p) * 0.9925, 2)
+            if breaches >= 2 or disaster_breach:
+                reason = "Hard Disaster Breach (>0.75% below stop)" if disaster_breach else "2x Consecutive 15m Closes <= Stop"
+                title, body, priority, tags = f"SELL ALL {ticker} ({reason})", f"[{src}] 15m close ${close_p:.2f} (Stop: ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f}).", "urgent", "rotating_light"
+            else:
+                title, body, priority, tags = f"WARNING {ticker}: 1st Stop Breach (1/2)", f"[{src}] 15m close ${close_p:.2f} breached ${float(stop_p):.2f} (1 of 2 bars).\nHolding for confirmation unless next 15m bar closes <= ${float(stop_p):.2f}.", "high", "warning"
+        elif int(pos.get("stop_breach_count", 0)) > 0:
+            pos["stop_breach_count"] = 0; changed = True
+        
+        if gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
-            title = f"Tight Trailing Stop Raised: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+6.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-2.0% below close)."
-            priority, tags = "default", "shield"
-        elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or std_trail > float(stop_p)):
-            pos["stop_15m_below"] = std_trail
-            title = f"Trailing Stop Raised: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+3.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${std_trail:.2f} (-1.5% below close)."
-            priority, tags = "default", "shield"
+            title, body, priority, tags = f"Tight Trailing Stop Raised: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+6.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-1.2% below close).", "default", "shield"
+        elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or mid_trail > float(stop_p)):
+            pos["stop_15m_below"] = mid_trail
+            title, body, priority, tags = f"Trailing Stop Raised: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+3.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${mid_trail:.2f} (-1.8% below close).", "default", "shield"
         elif gav > 0 and close_p >= round(gav * 1.015, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
-            title = f"Breakeven+Fee Stop Locked: {ticker}"
-            body = f"[{src}] {ticker} reached ${close_p:.2f} (+1.5%+ above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven+fee: ${be_stop:.2f}."
-            priority, tags = "default", "shield"
+            title, body, priority, tags = f"Breakeven+Fee Stop Locked: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+1.5%+ above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven+fee: ${be_stop:.2f}.", "default", "shield"
+        elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= time(10, 30):
+            new_dead_stop = round(min(bar.get("today_lows", [low_p])) * 0.9985, 2)
+            pos["dead_money_warned"] = True; changed = True
+            if not stop_p or new_dead_stop > float(stop_p):
+                pos["stop_15m_below"] = new_dead_stop
+                title, body, priority, tags = f"Dead-Money Stop Tightened: {ticker} (Day {days_held})", f"[{src}] {ticker} stalled below +1.5% after {days_held} trading days (Close ${close_p:.2f} vs GAV ${gav:.2f}).\nRaised 15m Stop to session low buffer ${new_dead_stop:.2f} to protect capital & DKK fee cap.", "default", "hourglass_flowing_sand"
 
     if title and body:
         send_ntfy(topic, title, body, priority=priority, tags=tags)
@@ -340,10 +227,8 @@ if __name__ == "__main__":
     now_ny, now_cph = datetime.now(NY_TZ), datetime.now(CPH_TZ)
     if "--test" in sys.argv:
         s = get_last_completed_15m_bar("NVDA")
-        msg = f"Active 15m RTH feed: {s['source']} (${s['close']}) + +1.5% BE lock + Fri 20:30 CET cutoff." if s else "No closed RTH bar yet today."
+        msg = f"Active 15m RTH feed: {s['source']} (${s['close']}, VWAP ${s['session_vwap']}) + 2-bar stop + 3d dead-money check." if s else "No closed RTH bar yet today."
         send_ntfy(pb["ntfy"]["topic"], "Pluto Co-Pilot Feed Verified!", msg, priority="high", tags="white_check_mark")
         sys.exit(0)
-    c1 = any([evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"]) for sym, pos_data in pb["positions"].items()])
-    c2 = maybe_send_eod_recap(pb, now_ny, now_cph)
-    if c1 or c2:
+    if any([evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"]) for sym, pos_data in pb["positions"].items()]) or maybe_send_eod_recap(pb, now_ny, now_cph):
         save_playbook(pb)
