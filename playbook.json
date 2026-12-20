@@ -97,18 +97,23 @@
     },
     "TEST": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Added manually. Running AI strategist now...",
+      "reason": "Constructive pullback to daily EMA20 ($37.30) following breakout to $38.28. Targeting dip absorption between $36.80-$37.25 and confirmed reclaim above $37.40.",
       "tranche_budget": 905.88,
       "shares_held": 0,
       "blended_gav": 0,
       "tranches_filled": 0,
-      "watch_zones": [],
-      "dip_zone_min": null,
-      "dip_zone_max": null,
-      "dip_confirm_15m_close_above": null,
-      "stop_15m_below": null,
+      "watch_zones": [
+        36.8,
+        37.25
+      ],
+      "dip_zone_min": 36.8,
+      "dip_zone_max": 37.25,
+      "dip_confirm_15m_close_above": 37.4,
+      "stop_15m_below": 36.88,
       "last_alert_bar": "",
-      "dip_zone_touched": false
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false
     }
   },
   "trade_history": [
