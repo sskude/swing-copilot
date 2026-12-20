@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0034,
+    "usd_dkk_rate": 7.0039,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
@@ -94,22 +94,6 @@
       "vol_ok": true,
       "vol_ratio": 0.06,
       "prev_close": 331.85
-    },
-    "TGT": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranche_budget": 905.88,
-      "reason": "Screener pick (Score 67.72, RSI 44.3, +0.1% vs 20EMA, ATR 3.11%)",
-      "watch_zones": [],
-      "dip_zone_min": null,
-      "dip_zone_max": null,
-      "dip_confirm_15m_close_above": null,
-      "stop_15m_below": null,
-      "dip_zone_touched": false,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "last_alert_bar": ""
     }
   },
   "trade_history": [
