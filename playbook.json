@@ -95,25 +95,24 @@
       "vol_ratio": 0.06,
       "prev_close": 331.85
     },
-    "TEST": {
+    "TGT": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Constructive pullback to daily EMA20 ($37.30) following breakout to $38.28. Targeting dip absorption between $36.80-$37.25 and confirmed reclaim above $37.40.",
-      "tranche_budget": 905.88,
       "shares_held": 0,
       "blended_gav": 0,
-      "tranches_filled": 0,
+      "tranche_budget": 905.88,
+      "reason": "Consolidation pullback onto daily 20 EMA ($166.82) following bounce off $157 swing low; RSI 44.3 with macro tailwind.",
       "watch_zones": [
-        36.8,
-        37.25
+        164.25,
+        166.85
       ],
-      "dip_zone_min": 36.8,
-      "dip_zone_max": 37.25,
-      "dip_confirm_15m_close_above": 37.4,
-      "stop_15m_below": 36.88,
-      "last_alert_bar": "",
+      "dip_zone_min": 164.25,
+      "dip_zone_max": 166.85,
+      "dip_confirm_15m_close_above": 167.0,
+      "stop_15m_below": 164.15,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
-      "dead_money_warned": false
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
