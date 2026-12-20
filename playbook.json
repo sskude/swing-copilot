@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0084,
+    "usd_dkk_rate": 7.0047,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
@@ -94,25 +94,6 @@
       "vol_ok": true,
       "vol_ratio": 0.06,
       "prev_close": 331.85
-    },
-    "TGT": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranche_budget": 905.88,
-      "reason": "Retesting Daily EMA-20 ($166.82) breakout; watching for dip stabilization and 15m EMA reclaim.",
-      "watch_zones": [
-        164.35,
-        166.85
-      ],
-      "dip_zone_min": 164.35,
-      "dip_zone_max": 166.85,
-      "dip_confirm_15m_close_above": 167.0,
-      "stop_15m_below": 164.15,
-      "dip_zone_touched": false,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "last_alert_bar": ""
     }
   },
   "trade_history": [
