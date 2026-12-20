@@ -95,23 +95,21 @@
       "vol_ratio": 0.06,
       "prev_close": 331.85
     },
-    "NOW": {
+    "TGT": {
       "mode": "ACTIVE_WATCH",
-      "reason": "Oversold RSI (30.4) reversal off $74.24 swing low; watching pullback into $77.70-$79.05 support with 15m confirmation above $79.20.",
-      "tranche_budget": 905.88,
       "shares_held": 0,
       "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        77.7,
-        79.05
-      ],
-      "dip_zone_min": 77.7,
-      "dip_zone_max": 79.05,
-      "dip_confirm_15m_close_above": 79.2,
-      "stop_15m_below": 77.55,
-      "last_alert_bar": "",
-      "dip_zone_touched": false
+      "tranche_budget": 905.88,
+      "reason": "Screener pick (Score 67.72, RSI 44.3, +0.1% vs 20EMA, ATR 3.11%)",
+      "watch_zones": [],
+      "dip_zone_min": null,
+      "dip_zone_max": null,
+      "dip_confirm_15m_close_above": null,
+      "stop_15m_below": null,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
