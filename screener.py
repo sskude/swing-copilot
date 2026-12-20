@@ -32,7 +32,7 @@ def send_ntfy(topic, title, message, priority="default", tags="mag"):
 
 def get_dynamic_universe():
     tickers = set()
-    base = "https://wikipedia.org" + "/wiki/"
+    base = "https://en." + "wikipedia.org/wiki/"
     sources = [
         (base + "List_of_S%26P_500_companies", "Symbol"),
         (base + "Nasdaq-100", "Ticker"),
