@@ -32,9 +32,10 @@ def send_ntfy(topic, title, message, priority="default", tags="mag"):
 
 def get_dynamic_universe():
     tickers = set()
+    base = "https://wikipedia.org" + "/wiki/"
     sources = [
-        ("https://wikipedia.org", "Symbol"),
-        ("https://wikipedia.org", "Ticker"),
+        (base + "List_of_S%26P_500_companies", "Symbol"),
+        (base + "Nasdaq-100", "Ticker"),
     ]
     headers = {"User-Agent": "Mozilla/5.0"}
     for url, col in sources:
