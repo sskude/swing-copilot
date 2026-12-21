@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9858,
+    "usd_dkk_rate": 6.989,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 30430.11,
     "total_budget_usd": 2717.63,
@@ -51,34 +51,6 @@
       "dead_money_warned": false,
       "session_vwap": 819.31
     },
-    "MSFT": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Fresh technical levels calculated following recent profitable exit. Monitoring pullback toward daily EMA support.",
-      "tranche_budget": 905.88,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        453,
-        461.36
-      ],
-      "dip_zone_min": 445,
-      "dip_zone_max": 450.5,
-      "dip_confirm_15m_close_above": 451.5,
-      "stop_15m_below": 441.5,
-      "last_alert_bar": "",
-      "dip_zone_touched": false,
-      "session_date": "2026-12-21",
-      "last_price": 458.82,
-      "price_updated_at": "22:01 CET",
-      "vol_ok": false,
-      "vol_ratio": 0.54,
-      "prev_close": 439.2,
-      "entry_date": null,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "session_vwap": 460.85
-    },
     "GE": {
       "mode": "HOLD_PROTECT",
       "reason": "Holding tranche 1 in profit. Breakeven stop locked above GAV.",
@@ -107,30 +79,43 @@
       "dead_money_warned": false,
       "session_vwap": 347.33
     },
-    "CBRE": {
+    "ALL": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Price consolidating near daily EMA 20 ($134.51). Establishing dip zone between daily EMA 20 and SMA 50 support.",
+      "reason": "Testing 20 EMA ($258.17) / 50 SMA ($258.34) confluence; watching for dip stabilization and 15m reclaim.",
       "watch_zones": [
-        132.97,
-        134.51
+        255.2,
+        257.8
       ],
-      "dip_zone_min": 132.5,
-      "dip_zone_max": 134.2,
-      "dip_confirm_15m_close_above": 134.65,
-      "stop_15m_below": 132.58,
+      "dip_zone_min": 255.2,
+      "dip_zone_max": 257.8,
+      "dip_confirm_15m_close_above": 258.15,
+      "stop_15m_below": 254.54,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "",
-      "session_date": "2026-12-21",
-      "last_price": 135.38,
-      "price_updated_at": "22:01 CET",
-      "session_vwap": 135.19,
-      "vol_ok": false,
-      "vol_ratio": 0.5
+      "last_alert_bar": ""
+    },
+    "ECL": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 905.88,
+      "reason": "Holding near 20 EMA ($303.26) above 50 SMA ($300.16); waiting for confirmed bounce above 20 EMA.",
+      "watch_zones": [
+        300.2,
+        303.0
+      ],
+      "dip_zone_min": 300.2,
+      "dip_zone_max": 303.0,
+      "dip_confirm_15m_close_above": 303.4,
+      "stop_15m_below": 299.15,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
