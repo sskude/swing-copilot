@@ -41,15 +41,15 @@
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 817.93,
-      "price_updated_at": "21:01 CET",
+      "last_price": 817.83,
+      "price_updated_at": "21:16 CET",
       "vol_ok": false,
-      "vol_ratio": 0.61,
+      "vol_ratio": 0.47,
       "prev_close": 814.51,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 819.2
+      "session_vwap": 819.19
     },
     "MSFT": {
       "mode": "ACTIVE_WATCH",
@@ -69,15 +69,15 @@
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 459.22,
-      "price_updated_at": "21:01 CET",
+      "last_price": 459.48,
+      "price_updated_at": "21:16 CET",
       "vol_ok": false,
-      "vol_ratio": 0.71,
+      "vol_ratio": 0.51,
       "prev_close": 439.2,
       "entry_date": null,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 460.98
+      "session_vwap": 460.97
     },
     "GE": {
       "mode": "HOLD_PROTECT",
@@ -97,15 +97,15 @@
       "last_alert_bar": "2026-12-21 10:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 348.05,
-      "price_updated_at": "21:01 CET",
+      "last_price": 348.39,
+      "price_updated_at": "21:16 CET",
       "vol_ok": false,
-      "vol_ratio": 0.68,
+      "vol_ratio": 0.67,
       "prev_close": 331.85,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 347.09
+      "session_vwap": 347.11
     },
     "CBRE": {
       "mode": "ACTIVE_WATCH",
@@ -126,11 +126,11 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-21",
-      "last_price": 135.18,
-      "price_updated_at": "21:01 CET",
+      "last_price": 134.85,
+      "price_updated_at": "21:16 CET",
       "session_vwap": 135.16,
       "vol_ok": false,
-      "vol_ratio": 0.58
+      "vol_ratio": 0.6
     }
   },
   "trade_history": [
