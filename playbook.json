@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9904,
+    "usd_dkk_rate": 6.9833,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
@@ -25,7 +25,7 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 787.99.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked above GAV.",
       "tranche_budget": 905.88,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
@@ -50,7 +50,7 @@
     },
     "MSFT": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 424.02.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked above GAV.",
       "tranche_budget": 905.88,
       "shares_held": 1.0704,
       "blended_gav": 423.1781,
@@ -75,7 +75,7 @@
     },
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 334.18.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked above GAV.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
