@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9769,
+    "usd_dkk_rate": 6.9836,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
@@ -107,30 +107,24 @@
       "dead_money_warned": false,
       "session_vwap": 345.26
     },
-    "TGT": {
+    "CBRE": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Consolidation pullback onto daily 20 EMA ($166.82) following bounce off $157 swing low; RSI 44.3.",
+      "reason": "Price consolidating near daily EMA 20 ($134.51). Establishing dip zone between daily EMA 20 and SMA 50 support.",
       "watch_zones": [
-        164.25,
-        166.85
+        132.97,
+        134.51
       ],
-      "dip_zone_min": 164.25,
-      "dip_zone_max": 166.85,
-      "dip_confirm_15m_close_above": 167.0,
-      "stop_15m_below": 164.15,
+      "dip_zone_min": 132.5,
+      "dip_zone_max": 134.2,
+      "dip_confirm_15m_close_above": 134.65,
+      "stop_15m_below": 132.58,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "",
-      "session_date": "2026-12-21",
-      "last_price": 159.22,
-      "price_updated_at": "16:16 CET",
-      "session_vwap": 161.16,
-      "vol_ok": true,
-      "vol_ratio": 1.41
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
