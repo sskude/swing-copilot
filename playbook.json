@@ -41,15 +41,15 @@
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 819.41,
-      "price_updated_at": "19:01 CET",
+      "last_price": 819.87,
+      "price_updated_at": "19:16 CET",
       "vol_ok": false,
-      "vol_ratio": 0.6,
+      "vol_ratio": 0.46,
       "prev_close": 814.51,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 819.77
+      "session_vwap": 820.94
     },
     "MSFT": {
       "mode": "HOLD_PROTECT",
@@ -69,15 +69,15 @@
       "last_alert_bar": "2026-12-21 11:15:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 461.86,
-      "price_updated_at": "19:01 CET",
-      "vol_ok": false,
-      "vol_ratio": 0.66,
+      "last_price": 460.32,
+      "price_updated_at": "19:16 CET",
+      "vol_ok": true,
+      "vol_ratio": 30.77,
       "prev_close": 439.2,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 463.02
+      "session_vwap": 463.09
     },
     "GE": {
       "mode": "HOLD_PROTECT",
@@ -97,15 +97,15 @@
       "last_alert_bar": "2026-12-21 10:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 347.68,
-      "price_updated_at": "19:01 CET",
+      "last_price": 346.82,
+      "price_updated_at": "19:16 CET",
       "vol_ok": true,
-      "vol_ratio": 1.17,
+      "vol_ratio": 0.1,
       "prev_close": 331.85,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 347.31
+      "session_vwap": 347.42
     },
     "CBRE": {
       "mode": "ACTIVE_WATCH",
@@ -126,11 +126,11 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-21",
-      "last_price": 135.31,
-      "price_updated_at": "19:01 CET",
-      "session_vwap": 135.01,
+      "last_price": 135.1,
+      "price_updated_at": "19:16 CET",
+      "session_vwap": 134.92,
       "vol_ok": false,
-      "vol_ratio": 0.3
+      "vol_ratio": 0.65
     }
   },
   "trade_history": [
