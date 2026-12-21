@@ -15,7 +15,7 @@
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
     "last_brief_date": "2026-12-21",
-    "last_eod_date": "2026-12-18",
+    "last_eod_date": "2026-12-21",
     "cash_usd_bal": 1852.52,
     "cash_dkk_bal": 0
   },
@@ -41,11 +41,11 @@
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 821.39,
-      "price_updated_at": "22:01 CET",
+      "last_price": 820.7,
+      "price_updated_at": "22:16 CET",
       "vol_ok": false,
       "vol_ratio": 0.53,
-      "prev_close": 814.51,
+      "prev_close": 822.92,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
@@ -69,11 +69,11 @@
       "last_alert_bar": "2026-12-21 15:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-21",
-      "last_price": 349.18,
-      "price_updated_at": "22:01 CET",
+      "last_price": 349.22,
+      "price_updated_at": "22:16 CET",
       "vol_ok": false,
       "vol_ratio": 0.78,
-      "prev_close": 331.85,
+      "prev_close": 339.44,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
       "dead_money_warned": false,
@@ -96,7 +96,10 @@
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": ""
+      "last_alert_bar": "",
+      "last_price": 257.79,
+      "prev_close": 256.24,
+      "price_updated_at": "22:16 CET"
     },
     "ECL": {
       "mode": "ACTIVE_WATCH",
@@ -115,7 +118,10 @@
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": ""
+      "last_alert_bar": "",
+      "last_price": 303.39,
+      "prev_close": 302.02,
+      "price_updated_at": "22:16 CET"
     }
   },
   "trade_history": [
