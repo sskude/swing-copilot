@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0045,
+    "usd_dkk_rate": 6.9904,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 26999.68,
     "total_budget_usd": 2717.63,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-18",
+    "last_brief_date": "2026-12-21",
     "last_eod_date": "2026-12-18",
     "cash_usd_bal": 1361.77,
     "cash_dkk_bal": 0
@@ -25,19 +25,19 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 787.99 for the weekend.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 787.99.",
       "tranche_budget": 905.88,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
       "tranches_filled": 1,
       "watch_zones": [
-        795,
-        808
+        795.0,
+        808.0
       ],
-      "dip_zone_min": 795,
-      "dip_zone_max": 808,
+      "dip_zone_min": 795.0,
+      "dip_zone_max": 808.0,
       "dip_confirm_15m_close_above": 809.5,
-      "stop_15m_below": 810,
+      "stop_15m_below": 810.0,
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-18",
@@ -45,23 +45,24 @@
       "price_updated_at": "22:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.06,
-      "prev_close": 814.51
+      "prev_close": 814.51,
+      "entry_date": "2026-12-21"
     },
     "MSFT": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 424.02 for the weekend.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 424.02.",
       "tranche_budget": 905.88,
       "shares_held": 1.0704,
       "blended_gav": 423.1781,
       "tranches_filled": 1,
       "watch_zones": [
-        428,
+        428.0,
         435.5
       ],
-      "dip_zone_min": 428,
+      "dip_zone_min": 428.0,
       "dip_zone_max": 435.5,
-      "dip_confirm_15m_close_above": 436,
-      "stop_15m_below": 443,
+      "dip_confirm_15m_close_above": 436.0,
+      "stop_15m_below": 443.0,
       "last_alert_bar": "",
       "dip_zone_touched": false,
       "session_date": "2026-12-18",
@@ -69,11 +70,12 @@
       "price_updated_at": "22:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.08,
-      "prev_close": 439.2
+      "prev_close": 439.2,
+      "entry_date": "2026-12-21"
     },
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 334.18 for the weekend.",
+      "reason": "Holding tranche 1 in profit. Breakeven stop locked at 334.18.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -93,14 +95,15 @@
       "price_updated_at": "22:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.06,
-      "prev_close": 331.85
+      "prev_close": 331.85,
+      "entry_date": "2026-12-21"
     },
     "TGT": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Consolidation pullback onto daily 20 EMA ($166.82) following bounce off $157 swing low; RSI 44.3 with macro tailwind.",
+      "reason": "Consolidation pullback onto daily 20 EMA ($166.82) following bounce off $157 swing low; RSI 44.3.",
       "watch_zones": [
         164.25,
         166.85
