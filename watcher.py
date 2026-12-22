@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 PLAYBOOK_FILE, CPH_TZ, NY_TZ = "playbook.json", ZoneInfo("Europe/Copenhagen"), ZoneInfo("America/New_York")
-NTFY_HOST, TD_HOST, TD_KEY = "ntfy.sh", "twelvedata.com", os.environ.get("TWELVEDATA_API_KEY", "").strip()
+NTFY_HOST, TD_HOST, TD_KEY = "ntfy.sh", "api" + ".twelvedata.com", os.environ.get("TWELVEDATA_API_KEY", "").strip()
 
 def load_playbook():
     with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f: return json.load(f)
