@@ -117,7 +117,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             vwap_note = f"Above VWAP ${vwap:.2f}" if (vwap > 0 and above_vwap) else (f"Below VWAP ${vwap:.2f}" if vwap > 0 else "VWAP n/a")
             stop_risk_usd = max(0.0, (close_p - float(stop_p)) * shares) if stop_p else 0.0
             stop_line = f"Stop: 15m close ≤ ${float(stop_p):.2f} (-{fmt_usd_dkk(stop_risk_usd, fx, signed=False)} risk)" if stop_p else "Stop: None set"
-            title = f"BUY {ticker} · ${close_p:.2f} (Vol {vol_ratio}x)"
+            title = f"BUY {ticker} - ${close_p:.2f} (Vol {vol_ratio}x)"
             body = (
                 f"Dip ${float(d_min):.2f}–${float(d_max):.2f} held → 15m closed > ${float(d_conf):.2f} ({vwap_note}) [{src}]\n"
                 f"Order: ${usd_amt:.2f} (~{shares:.4f} sh · Fee ${fee:.2f})\n"
@@ -141,10 +141,16 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             breaches = int(pos.get("stop_breach_count", 0)) + 1
             pos["stop_breach_count"] = breaches
             changed = True
+            is_profit_stop = gav > 0 and float(stop_p) > gav
+            required_breaches = 1 if is_profit_stop else 2
             disaster_breach = close_p <= round(float(stop_p) * 0.9925, 2)
-            if breaches >= 2 or disaster_breach:
-                reason_lbl = "Disaster Breach (>0.75%)" if disaster_breach else "Stop Confirmed (2/2)"
-                title = f"SELL ALL {ticker} · {reason_lbl}"
+            if breaches >= required_breaches or disaster_breach:
+                reason_lbl = (
+                    "Disaster Breach (>0.75%)"
+                    if disaster_breach
+                    else ("Profit Stop (1/1)" if is_profit_stop else "Stop Confirmed (2/2)")
+                )
+                title = f"SELL ALL {ticker} - {reason_lbl}"
                 body = (
                     f"15m close ${close_p:.2f} ≤ ${float(stop_p):.2f} stop [{src}]\n"
                     f"Order: Sell 100% ({held:.4f} sh · GAV ${gav:.2f})\n"
@@ -152,7 +158,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 )
                 priority, tags = "urgent", "rotating_light"
             else:
-                title = f"WARN {ticker} (1/2) · Close ${close_p:.2f} ≤ ${float(stop_p):.2f}"
+                title = f"WARN {ticker} (1/2) - Close ${close_p:.2f} <= ${float(stop_p):.2f}"
                 body = (
                     f"1st 15m close below ${float(stop_p):.2f} stop · Open: {fmt_usd_dkk(open_usd, fx)} [{src}]\n"
                     f"Action: HOLD — exits only if next 15m bar also closes ≤ ${float(stop_p):.2f}."
@@ -165,7 +171,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         if gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
             locked_usd = (tight_trail - gav) * held
-            title = f"TRAIL +6% {ticker} · Stop ${tight_trail:.2f}"
+            title = f"TRAIL +6% {ticker} - Stop ${tight_trail:.2f}"
             body = (
                 f"{ticker} hit ${close_p:.2f} (+6.0%+ vs ${gav:.2f} GAV) [{src}]\n"
                 f"Stop raised: {old_stop_str}${tight_trail:.2f} (-1.2% tight trail)\n"
@@ -175,7 +181,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or mid_trail > float(stop_p)):
             pos["stop_15m_below"] = mid_trail
             locked_usd = (mid_trail - gav) * held
-            title = f"TRAIL +3% {ticker} · Stop ${mid_trail:.2f}"
+            title = f"TRAIL +3% {ticker} - Stop ${mid_trail:.2f}"
             body = (
                 f"{ticker} hit ${close_p:.2f} (+3.0%+ vs ${gav:.2f} GAV) [{src}]\n"
                 f"Stop raised: {old_stop_str}${mid_trail:.2f} (-1.8% trail)\n"
@@ -185,7 +191,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         elif gav > 0 and close_p >= round(gav * 1.015, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
             locked_usd = (be_stop - gav) * held
-            title = f"BREAKEVEN {ticker} · Stop ${be_stop:.2f}"
+            title = f"BREAKEVEN {ticker} - Stop ${be_stop:.2f}"
             body = (
                 f"{ticker} hit ${close_p:.2f} (+1.5%+ vs ${gav:.2f} GAV) [{src}]\n"
                 f"Stop raised: {old_stop_str}${be_stop:.2f} (Breakeven + fee buffer)\n"
@@ -199,7 +205,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             if not stop_p or new_dead_stop > float(stop_p):
                 pos["stop_15m_below"] = new_dead_stop
                 floor_usd = (new_dead_stop - gav) * held
-                title = f"DEAD-MONEY {ticker} (Day {days_held}) · Stop ${new_dead_stop:.2f}"
+                title = f"DEAD-MONEY {ticker} (Day {days_held}) - Stop ${new_dead_stop:.2f}"
                 body = (
                     f"{ticker} stalled below +1.5% after {days_held}d (Close ${close_p:.2f} vs GAV ${gav:.2f}) [{src}]\n"
                     f"Stop tightened: {old_stop_str}${new_dead_stop:.2f} (Floor {fmt_usd_dkk(floor_usd, fx)})"
@@ -207,7 +213,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 priority, tags = "default", "hourglass_flowing_sand"
 
     if title and body:
-        send_ntfy(topic, title, body, priority=priority, tags=tags)
-        pos["last_alert_bar"] = bar["time"]
+        if send_ntfy(topic, title, body, priority=priority, tags=tags):
+            pos["last_alert_bar"] = bar["time"]
         return True
     return changed
