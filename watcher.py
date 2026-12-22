@@ -23,10 +23,11 @@ def main():
         sys.exit(0)
 
     sync_stated_stops(pb)
-    updated = any(
+    updated = any([
         evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"])
         for sym, pos_data in pb["positions"].items()
-    )
+    ])
+
     if maybe_send_eod_recap(pb, now_ny, now_cph):
         updated = True
 
