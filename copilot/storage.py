@@ -1,16 +1,13 @@
 import json
 from copilot.config import PLAYBOOK_FILE
 
-
 def load_playbook():
     with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-
 def save_playbook(data):
     with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
-
 
 def make_watch_position(candidate, tranche_usd):
     return {
