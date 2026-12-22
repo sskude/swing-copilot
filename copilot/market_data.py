@@ -18,8 +18,12 @@ def td_get(path, params):
     try:
         _TD_CALL_TIMESTAMPS.append(time.time())
         r = requests.get(f"https://{TD_HOST}/{path}", params={**params, "apikey": TD_KEY}, timeout=10).json()
-        return r if r.get("status") != "error" else None
-    except Exception:
+        if r.get("status") == "error":
+            print(f"[TwelveData] API error on {path} ({params.get('symbol')}): {r.get('message')}")
+            return None
+        return r
+    except Exception as e:
+        print(f"[TwelveData] Request failed on {path} ({params.get('symbol')}): {e}")
         return None
 
 def fetch_usd_dkk(fallback=6.95):
@@ -157,17 +161,17 @@ def get_bar_td(ticker):
         return None
     try:
         now_ny = datetime.now(NY_TZ)
-        resp = requests.get(
-            f"https://{TD_HOST}/time_series",
-            params={
+        resp = td_get(
+            "time_series",
+            {
                 "symbol": ticker,
                 "interval": "15min",
                 "timezone": "America/New_York",
                 "outputsize": 160,
-                "apikey": TD_KEY,
             },
-            timeout=10,
-        ).json()
+        )
+        if not resp:
+            return None
         vals = resp.get("values", [])
         if not vals:
             return None
@@ -208,7 +212,8 @@ def get_bar_td(ticker):
             "today_lows": [b["low"] for b in chrono_today],
             "source": "TwelveData",
         }
-    except Exception:
+    except Exception as e:
+        print(f"[market_data] get_bar_td({ticker}) error: {e}")
         return None
 
 def get_bar_yf(ticker):
@@ -254,7 +259,8 @@ def get_bar_yf(ticker):
             "today_lows": [float(x) for x in today_df["Low"]],
             "source": "yfinance",
         }
-    except Exception:
+    except Exception as e:
+        print(f"[market_data] get_bar_yf({ticker}) error: {e}")
         return None
 
 def get_last_completed_15m_bar(ticker):
