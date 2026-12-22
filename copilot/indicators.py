@@ -90,3 +90,13 @@ def calc_strategist_indicators(daily_bars, intra_bars):
         "intra_15m_atr_14": atr_15m,
         "intra_15m_ema_20": ema_15m_20,
     }
+
+def compute_session_vwap(bars):
+    cum_pv, cum_vol = 0.0, 0.0
+    for b in bars:
+        vol = float(b.get("volume", 0))
+        if vol > 0:
+            cum_pv += ((float(b["high"]) + float(b["low"]) + float(b["close"])) / 3.0) * vol
+            cum_vol += vol
+    return round(cum_pv / cum_vol, 2) if cum_vol > 0 else 0.0
+
