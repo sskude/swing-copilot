@@ -13,9 +13,13 @@ on:
         required: false
         type: string
         default: ''
-  
+
 permissions:
   contents: write
+
+concurrency:
+  group: playbook-writer
+  cancel-in-progress: false
 
 jobs:
   run-strategist:
@@ -47,10 +51,28 @@ jobs:
           fi
 
       - name: Commit updated playbook.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
           git config user.name "swing-copilot-bot"
           git config user.email "actions@github.com"
-          git add playbook.json
-          git diff --staged --quiet || git commit -m "Auto-sync pre-market playbook (15:05 CET)"
-          git pull --rebase origin main
-          git push
+          if ! git diff --quiet playbook.json; then
+            git add playbook.json
+            git commit -m "Auto-sync pre-market playbook (15:05 CET)"
+            if ! git pull --rebase origin main; then
+              git rebase --abort
+              git pull --no-edit origin main
+              if [ -n "${{ github.event.inputs.ticker }}" ]; then
+                python strategist.py --ticker "${{ github.event.inputs.ticker }}"
+              elif [ "${{ github.event.inputs.force }}" = "true" ]; then
+                python strategist.py --force
+              else
+                python strategist.py
+              fi
+              git add playbook.json
+              git commit --amend --no-edit
+            fi
+            git push origin main
+          fi
