@@ -1,4 +1,5 @@
 import json
+import re
 from copilot.config import PLAYBOOK_FILE
 
 def load_playbook():
@@ -8,6 +9,36 @@ def load_playbook():
 def save_playbook(data):
     with open(PLAYBOOK_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
+
+def sync_tranche_budgets(pb):
+    acc, positions = pb["account"], pb["positions"]
+    total_shares = sum(float(p.get("shares_held", 0) or 0) for p in positions.values())
+    if total_shares == 0:
+        n_tickers = len(positions) or 3
+        max_tr = acc.get("max_tranches", 1)
+        cash = float(acc["cash_usd"])
+        acc["total_budget_usd"] = round(cash, 2)
+        acc["per_stock_budget_usd"] = round(cash / n_tickers, 2)
+        acc["tranche_budget_usd"] = round(cash / (n_tickers * max_tr), 2)
+        for p in positions.values():
+            p["tranche_budget"] = acc["tranche_budget_usd"]
+    return acc["tranche_budget_usd"]
+
+def sync_stated_stops(data):
+    for _, pos in data.get("positions", {}).items():
+        if pos.get("mode") == "HOLD_PROTECT" and float(pos.get("shares_held", 0) or 0) > 0:
+            m = re.search(
+                r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)",
+                pos.get("reason", ""),
+                re.IGNORECASE,
+            )
+            if m:
+                stated = round(float(m.group(1)), 2)
+                cur_stop = float(pos.get("stop_15m_below") or 0)
+                last_px = float(pos.get("last_price") or 0)
+                if stated > cur_stop and (last_px <= 0 or stated < last_px):
+                    pos["stop_15m_below"] = stated
+    return data
 
 def make_watch_position(candidate, tranche_usd):
     return {
