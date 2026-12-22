@@ -16,7 +16,7 @@ def send_ntfy(topic, title, body, priority="default", tags=""):
             "Tags": _clean_header(tags),
         }
         r = requests.post(
-            f"https://ntfy.sh{topic}",
+            f"https://ntfy.sh/{topic}",
             data=str(body).encode("utf-8"),
             headers=headers,
             timeout=10,
