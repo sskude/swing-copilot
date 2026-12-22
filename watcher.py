@@ -1,4 +1,4 @@
-import json, os, requests, sys, yfinance as yf
+import json, os, re, requests, sys, yfinance as yf
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -169,6 +169,15 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     title, body, priority, tags = None, None, "high", "bell"
     d_min, d_max, d_conf, stop_p = pos.get("dip_zone_min"), pos.get("dip_zone_max"), pos.get("dip_confirm_15m_close_above"), pos.get("stop_15m_below")
 
+    if mode == "HOLD_PROTECT" and float(pos.get("shares_held", 0) or 0) > 0 and pos.get("reason"):
+        m_rsn = re.search(r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)", pos["reason"], re.IGNORECASE)
+        if m_rsn:
+            stated = round(float(m_rsn.group(1)), 2)
+            if stated > float(stop_p or 0) and stated < close_p:
+                stop_p = stated
+                pos["stop_15m_below"] = stated
+                changed = True
+
     if mode == "NO_TRADE_EVENT_HOLD": return changed
     elif mode == "ACTIVE_WATCH":
         if stop_p and close_p <= float(stop_p):
@@ -199,7 +208,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 title, body, priority, tags = f"WARNING {ticker}: 1st Stop Breach (1/2)", f"[{src}] 15m close ${close_p:.2f} breached ${float(stop_p):.2f} (1 of 2 bars).\nHolding for confirmation unless next 15m bar closes <= ${float(stop_p):.2f}.", "high", "warning"
         elif int(pos.get("stop_breach_count", 0)) > 0:
             pos["stop_breach_count"] = 0; changed = True
-        
+
         if gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
             title, body, priority, tags = f"Tight Trailing Stop Raised: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+6.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-1.2% below close).", "default", "shield"
