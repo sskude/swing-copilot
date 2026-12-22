@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9851,
+    "usd_dkk_rate": 6.9921,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 30430.11,
     "total_budget_usd": 2717.63,
@@ -25,7 +25,7 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Consolidating right along daily 20 EMA following test of 833.84 swing high. Watching for push toward 50 SMA resistance as financial sector benefits from broader equity expansion.",
+      "reason": "Holding above daily 20 EMA following test of swing high. Monitoring for push toward 50 SMA resistance as financial sector benefits from broader equity expansion.",
       "tranche_budget": 905.88,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
@@ -53,7 +53,7 @@
     },
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Boeing 777X engine testing progress underpins bullish momentum toward the 355-360 expansion target.",
+      "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Boeing 777X engine testing progress underpins bullish momentum toward expansion targets.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -84,15 +84,15 @@
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Pullback testing converging 20 EMA and 50 SMA ($258.2); awaiting dip into $255.2-$258.0 support and subsequent 15m reclaim above $258.40 backed by buyback momentum.",
+      "reason": "Pullback testing converging 20 EMA and 50 SMA ($258.2); awaiting dip into $255.0-$257.5 support then 15m reclaim above $258.8 backed by buyback momentum.",
       "watch_zones": [
-        255.2,
-        258.0
+        255.0,
+        257.5
       ],
-      "dip_zone_min": 255.2,
-      "dip_zone_max": 258.0,
-      "dip_confirm_15m_close_above": 258.4,
-      "stop_15m_below": 254.78,
+      "dip_zone_min": 255.0,
+      "dip_zone_max": 257.5,
+      "dip_confirm_15m_close_above": 258.8,
+      "stop_15m_below": 255.18,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
@@ -106,15 +106,15 @@
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Consolidating above 50 SMA ($300.9) and 20 EMA ($303.8); awaiting dip into $300.8-$303.8 support band then 15m candle close above $304.20 to confirm swing reversal.",
+      "reason": "Consolidating above 50 SMA ($300.9) and 20 EMA ($303.8); awaiting dip into $300.5-$303.0 support band then 15m candle close above $304.50 to confirm swing reversal.",
       "watch_zones": [
-        300.8,
-        303.8
+        300.5,
+        303.0
       ],
-      "dip_zone_min": 300.8,
-      "dip_zone_max": 303.8,
-      "dip_confirm_15m_close_above": 304.2,
-      "stop_15m_below": 299.94,
+      "dip_zone_min": 300.5,
+      "dip_zone_max": 303.0,
+      "dip_confirm_15m_close_above": 304.5,
+      "stop_15m_below": 300.24,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
