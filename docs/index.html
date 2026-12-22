@@ -1,55 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Swing Copilot</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:10px 12px 24px;max-width:560px;margin:auto}
-.top{position:sticky;top:0;z-index:10;background:#0f172a;padding:6px 0 8px;border-bottom:1px solid #1e293b;margin-bottom:10px}
-.top-row{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kpi{font-size:12px;color:#94a3b8;line-height:1.35;white-space:nowrap}.kpi b{color:#f8fafc;font-variant-numeric:tabular-nums;}
-#msg{position:absolute;right:40px;top:50%;transform:translateY(-50%);z-index:20;height:30px;line-height:30px;padding:0 10px;border-radius:8px;box-sizing:border-box;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;opacity:0;transition:opacity 0.3s ease;pointer-events:none;box-shadow:0 4px 12px rgba(15,23,42,0.85)}
-.btn-ic{width:34px;height:34px;padding:0;margin:0;border-radius:8px;background:#1e293b;color:#38bdf8;border:1px solid #334155;font-size:16px}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.tab{padding:8px 4px;margin:0;border-radius:8px;background:#1e293b;color:#94a3b8;border:1px solid #334155;font-size:12px;font-weight:700}
-.tab.on{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
-.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.pill{width:auto;padding:7px 12px;margin:0;border-radius:99px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;font-size:13px;white-space:nowrap}
-.pill.on{background:#0284c7;color:#fff;border-color:#38bdf8}
-.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;margin-right:5px}
-.card{background:#1e293b;border-radius:12px;padding:12px;margin-bottom:12px;border:1px solid #263348}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.fld{display:flex;flex-direction:column;gap:4px;margin-top:8px}
-.row .fld,.row3 .fld{margin-top:0}
-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#94a3b8}
-input,select,button{width:100%;padding:9px 10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;box-sizing:border-box;font-size:14px}
-button{background:#38bdf8;color:#0f172a;font-weight:700;border:none;cursor:pointer;margin-top:10px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.seg button{margin:0;background:#0f172a;color:#94a3b8;border:1px solid #334155}
-.seg button.buy{background:#22c55e;color:#052e16;border-color:#22c55e}
-.seg button.sell{background:#ef4444;color:#fff;border-color:#ef4444}
-.btn-del{width:auto;padding:5px 10px;margin:0;background:#ef4444;color:#fff;font-size:11px}
-.btn-fresh{background:transparent;color:#94a3b8;border:1px solid #334155;font-size:12px;margin-top:8px}
-.btn-max{width:auto;padding:2px 7px;margin:0 0 0 6px;background:#334155;color:#38bdf8;font-size:10px;border-radius:4px}
-h3{margin:0 0 6px;color:#38bdf8;font-size:1rem;display:flex;justify-content:space-between;align-items:center}
-small{color:#94a3b8}
-.qbox{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:9px 10px;margin-bottom:8px}
-.qtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.qpx{font-size:1.15rem;font-weight:800;color:#f8fafc}
-.bar{position:relative;height:8px;background:#1e293b;border-radius:99px;margin:10px 0 4px}
-.bar-dip{position:absolute;top:0;height:8px;background:rgba(56,189,248,0.35);border-radius:4px}
-.bar-tick{position:absolute;top:-2px;width:2px;height:12px;border-radius:1px;transform:translateX(-50%)}
-.bar-pin{position:absolute;top:-4px;width:5px;height:16px;background:#f8fafc;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 6px rgba(248,250,252,0.8)}
-.bar-lbl{display:flex;justify-content:space-between;font-size:10px;color:#64748b}
-.chk{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:7px;border-top:1px solid #1e293b;font-size:12px}
-.chk-r{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.rsn{font-size:0.8rem;color:#cbd5e1;background:#0f172a;padding:8px;border-radius:8px;margin:6px 0;line-height:1.35;border-left:3px solid #38bdf8}
-.tot{font-size:0.82rem;color:#38bdf8;font-weight:600;margin-top:8px;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #334155}
-.sec{font-size:10px;font-weight:700;color:#64748b;margin:10px 0 2px;border-top:1px solid #334155;padding-top:8px;letter-spacing:0.05em}
-.wrow,.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
-.wrow:last-child,.hrow:last-child{border-bottom:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Swing Copilot</title>
+  <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
 
@@ -58,20 +13,21 @@ small{color:#94a3b8}
   <div class="fld"><label for="o">GitHub Username</label><input id="o" value="sskude"></div>
   <div class="fld"><label for="r">Repository Name</label><input id="r" value="swing-copilot"></div>
   <div class="fld"><label for="t">Fine-Grained PAT (Contents + Actions R/W)</label><input id="t" type="password" placeholder="github_pat_..."></div>
-  <button type="button" onclick="saveCfg()">Connect</button>
+  <button type="button" id="btn_connect">Connect</button>
 </div>
+
 <div id="app" style="display:none">
   <div class="top">
     <div class="top-row">
       <div class="kpi" id="stats">Loading...</div>
       <div id="msg"></div>
-      <button type="button" class="btn-ic" onclick="load()" title="Refresh">↻</button>
+      <button type="button" class="btn-ic" id="btn_refresh" title="Refresh">↻</button>
     </div>
     <div class="tabs">
-      <button type="button" class="tab on" id="tb_play" onclick="setTab('play')">Playbook</button>
-      <button type="button" class="tab" id="tb_trade" onclick="setTab('trade')">Trade</button>
-      <button type="button" class="tab" id="tb_acc" onclick="setTab('acc')">Account</button>
-      <button type="button" class="tab" id="tb_hist" onclick="setTab('hist')">History</button>
+      <button type="button" class="tab on" data-tab="play" id="tb_play">Playbook</button>
+      <button type="button" class="tab" data-tab="trade" id="tb_trade">Trade</button>
+      <button type="button" class="tab" data-tab="acc" id="tb_acc">Account</button>
+      <button type="button" class="tab" data-tab="hist" id="tb_hist">History</button>
     </div>
   </div>
 
@@ -83,19 +39,19 @@ small{color:#94a3b8}
   <div id="v_trade" style="display:none">
     <div class="card">
       <h3>Log Trade Fill</h3>
-      <div class="fld"><label for="tk">Ticker</label><select id="tk" onchange="updTradeHint()"></select></div>
+      <div class="fld"><label for="tk">Ticker</label><select id="tk"></select></div>
       <div class="fld"><label>Action</label>
         <div class="seg">
-          <button type="button" id="b_buy" class="buy" onclick="setAct('BUY')">BUY</button>
-          <button type="button" id="b_sell" onclick="setAct('SELL')">SELL</button>
+          <button type="button" id="b_buy" class="buy" data-act="BUY">BUY</button>
+          <button type="button" id="b_sell" data-act="SELL">SELL</button>
         </div>
       </div>
       <div class="row">
-        <div class="fld"><label for="sh">Shares <button type="button" id="btn_max" class="btn-max" style="display:none" onclick="fillMax()">Max</button></label><input id="sh" type="number" step="0.0001" placeholder="0.0000"></div>
+        <div class="fld"><label for="sh">Shares <button type="button" id="btn_max" class="btn-max" style="display:none">Max</button></label><input id="sh" type="number" step="0.0001" placeholder="0.0000"></div>
         <div class="fld"><label for="pr">Fill Price (USD)</label><input id="pr" type="number" step="0.01" placeholder="0.00"></div>
       </div>
       <div class="fld"><label for="rsn">Trade Note (Optional)</label><input id="rsn" placeholder="e.g. Tranche 1 dip confirm"></div>
-      <button type="button" style="background:#22c55e" onclick="fill()">Commit Trade</button>
+      <button type="button" id="btn_commit_trade" style="background:#22c55e">Commit Trade</button>
     </div>
   </div>
 
@@ -103,24 +59,24 @@ small{color:#94a3b8}
     <div class="card">
       <h3>Cash & Fee Cap</h3>
       <div class="row3">
-        <div class="fld"><label for="cash_usd">Cash (USD)</label><input id="cash_usd" type="number" step="0.01" oninput="previewCash()"></div>
-        <div class="fld"><label for="cash_dkk">Cash (DKK)</label><input id="cash_dkk" type="number" step="0.01" oninput="previewCash()"></div>
+        <div class="fld"><label for="cash_usd">Cash (USD)</label><input id="cash_usd" type="number" step="0.01"></div>
+        <div class="fld"><label for="cash_dkk">Cash (DKK)</label><input id="cash_dkk" type="number" step="0.01"></div>
         <div class="fld"><label for="vol">Monthly Vol</label><input id="vol" type="number" step="0.01"></div>
       </div>
       <div class="tot" id="cash_tot">Collective Cash: $0.00 (0 DKK)</div>
-      <button type="button" onclick="saveAcc()">Update Cash & Volume</button>
+      <button type="button" id="btn_save_acc">Update Cash & Volume</button>
     </div>
     <div class="card">
       <h3>Live Quote & FX Feeds (Optional)</h3>
       <div class="fld"><label for="fh_key">Finnhub API Key (Live Stock Quotes)</label><input id="fh_key" type="password" autocomplete="off" placeholder="Paste Finnhub key"></div>
       <div class="fld"><label for="td_key">Twelve Data API Key (Live USD/DKK FX)</label><input id="td_key" type="password" autocomplete="off" placeholder="Paste Twelve Data key"></div>
-      <button type="button" onclick="saveFh()">Save Live Feed Keys</button>
+      <button type="button" id="btn_save_fh">Save Live Feed Keys</button>
     </div>
     <div class="card">
       <h3>Watchlist</h3>
       <div class="row">
         <div class="fld"><label for="new_tk">New Symbol</label><input id="new_tk" placeholder="e.g. TSLA" style="text-transform:uppercase"></div>
-        <div class="fld"><label>&nbsp;</label><button type="button" style="margin-top:0" onclick="addTk()">+ Add</button></div>
+        <div class="fld"><label>&nbsp;</label><button type="button" id="btn_add_tk" style="margin-top:0">+ Add</button></div>
       </div>
       <div id="wlist" style="margin-top:8px"></div>
     </div>
@@ -135,587 +91,6 @@ small{color:#94a3b8}
   </div>
 </div>
 
-<script>
-let pb, sha, mem = {}, quotes = {}, curTab = 'play', selTk = '', curAct = 'BUY';
-const WORKFLOW_FILE = 'strategist.yml';
-const g = id => document.getElementById(id);
-const apiBase = () => 'https://' + ['api','github','com'].join('.') + '/repos/';
-const fhBase = () => 'https://' + ['finnhub','io'].join('.') + '/api/v1/quote';
-let msgTmr;
-function say(txt, err){
-  const m=g('msg'); if(!m) return;
-  clearTimeout(msgTmr);
-  m.style.background=err?'#ef4444':'#22c55e';
-  m.style.color=err?'#fff':'#052e16';
-  m.textContent=txt;
-  m.style.opacity='1';
-  msgTmr = setTimeout(()=>{ m.style.opacity='0'; }, err ? 6000 : 2500);
-}
-function getStore(k, def){ try{ return localStorage.getItem(k) || mem[k] || def; }catch(e){ return mem[k] || def; } }
-function setStore(k, v){ mem[k]=v; try{ localStorage.setItem(k, v); }catch(e){} }
-const c = () => ({
-  o: getStore('o','') || g('o').value.trim() || 'sskude',
-  r: getStore('r','') || g('r').value.trim() || 'swing-copilot',
-  t: getStore('t','') || g('t').value.trim()
-});
-
-async function fetchFx(){
-  const td = getStore('td','');
-  if(td){
-    try{
-      const tdFxUrl = 'https://' + ['api','twelvedata','com'].join('.') + '/price?symbol=USD/DKK&apikey=' + td;
-      const r = await fetch(tdFxUrl);
-      const d = await r.json();
-      if(d && d.price && pb && pb.account){
-        pb.account.usd_dkk_rate = +parseFloat(d.price).toFixed(4);
-        syncFlatBudgets();
-        render();
-        return;
-      }
-    }catch(e){}
-  }
-  try{
-    const fbUrl = 'https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK';
-    const r2 = await fetch(fbUrl);
-    const d2 = await r2.json();
-    if(d2 && d2.rates && d2.rates.DKK && pb && pb.account){
-      pb.account.usd_dkk_rate = +d2.rates.DKK.toFixed(4);
-      syncFlatBudgets();
-      render();
-    }
-  }catch(e){}
-}
-
-function setTab(t){
-  curTab = t;
-  ['play','trade','acc','hist'].forEach(x => {
-    g('v_'+x).style.display = x===t ? 'block' : 'none';
-    g('tb_'+x).classList.toggle('on', x===t);
-  });
-  if(t==='trade'){ g('tk').value = selTk; updTradeHint(); }
-}
-
-function setAct(a){
-  curAct = a;
-  g('b_buy').className = a==='BUY' ? 'buy' : '';
-  g('b_sell').className = a==='SELL' ? 'sell' : '';
-  updTradeHint();
-}
-
-function updTradeHint(){
-  const p = pb && pb.positions && pb.positions[g('tk').value];
-  const held = p ? (+p.shares_held || 0) : 0;
-  const btn = g('btn_max');
-  if(curAct==='SELL' && held > 0){ btn.style.display='inline-block'; btn.textContent='Max ('+held+')'; }
-  else { btn.style.display='none'; }
-}
-
-function fillMax(){ const p = pb && pb.positions && pb.positions[g('tk').value]; if(p && +p.shares_held > 0) g('sh').value = +p.shares_held; }
-
-function saveFh(){
-  setStore('fh', g('fh_key').value.trim());
-  setStore('td', g('td_key').value.trim());
-  say('Live feed keys saved locally!', false);
-  fetchQuotes();
-  fetchFx();
-}
-
-function saveCfg(){
-  const o = g('o').value.trim() || 'sskude';
-  const r = g('r').value.trim() || 'swing-copilot';
-  const t = g('t').value.trim();
-  if(!o || !r || !t) return say('Please paste your GitHub token first.', true);
-  setStore('o',o); setStore('r',r); setStore('t',t);
-  load();
-}
-
-async function fetchQuotes(){
-  const fh = getStore('fh',''); if(!fh || !pb) return;
-  const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-  await Promise.all(Object.keys(pb.positions).map(async sym => {
-    try{
-      const r = await fetch(fhBase() + '?symbol=' + sym + '&token=' + fh);
-      const d = await r.json();
-      if(d && d.c > 0) quotes[sym] = {px: +d.c.toFixed(2), pc: +d.pc.toFixed(2), dp: +(d.dp||0).toFixed(2), src: 'Live · ' + ts};
-    }catch(e){}
-  }));
-  const qw = g('qbox_wrap');
-  if(qw && selTk && pb.positions[selTk]) qw.innerHTML = buildStatusHtml(selTk, pb.positions[selTk]);
-  updateTopStats();
-}
-
-async function load(quiet = false){
-  const {o,r,t} = c(); if(!t) return;
-  if(!quiet) say('Syncing...', false);
-  try{
-    const url = apiBase() + o + '/' + r + '/contents/playbook.json?t=' + Date.now();
-    const res = await fetch(url, {headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json'}});
-    if(!res.ok){
-      if(res.status === 401){ g('cfg').style.display='block'; }
-      return say('Error ' + res.status, true);
-    }
-    const d = await res.json(); sha = d.sha;
-    pb = JSON.parse(decodeURIComponent(escape(atob(d.content.replace(/\n/g,'')))));
-    const ts = new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
-    if(!quiet) say('Synced ' + ts, false);
-    await fetchFx();
-    render();
-    fetchQuotes();
-  }catch(e){ if(!quiet) say('Sync failed', true); }
-}
-
-async function commit(msg){
-  const {o,r,t} = c(); say('Saving to GitHub...', false);
-  const content = btoa(unescape(encodeURIComponent(JSON.stringify(pb,null,2)+'\n')));
-  const url = apiBase() + o + '/' + r + '/contents/playbook.json';
-  const res = await fetch(url, {method:'PUT', headers:{Authorization:'Bearer ' + t, Accept:'application/vnd.github+json', 'Content-Type':'application/json'}, body: JSON.stringify({message:msg, content, sha})});
-  if(!res.ok){ const err = await res.json().catch(()=>({})); return say('Save failed (' + res.status + ': ' + (err.message || 'Check R/W permission'), true); }
-  sha = (await res.json()).content.sha; render(); say('Committed to playbook.json!', false);
-}
-
-function syncFlatBudgets(){
-  const a = pb.account, fx = a.usd_dkk_rate || 6.8853, pos = Object.values(pb.positions);
-  const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
-  const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
-  const cash = +(usdBal + dkkBal / fx).toFixed(2);
-  a.cash_usd = cash;
-  const totShares = pos.reduce((s, p) => s + (+p.shares_held || 0), 0);
-  if(totShares === 0 && pos.length > 0){
-    const maxTr = a.max_tranches || 1;
-    a.total_budget_usd = cash;
-    a.per_stock_budget_usd = +(cash / pos.length).toFixed(2);
-    a.tranche_budget_usd = +(cash / (pos.length * maxTr)).toFixed(2);
-    pos.forEach(p => p.tranche_budget = a.tranche_budget_usd);
-  }
-}
-
-function previewCash(){
-  const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.903;
-  const usd = +g('cash_usd').value || 0, dkk = +g('cash_dkk').value || 0;
-  g('cash_tot').textContent = 'Collective Cash: $' + (usd + dkk/fx).toFixed(2) + ' (' + Math.round(dkk + usd*fx) + ' DKK) @ ' + fx + ' FX';
-}
-
-function countTradingDays(entryStr){
-  if(!entryStr) return 0;
-  const start = new Date(entryStr + "T00:00:00");
-  const today = new Date(); today.setHours(0,0,0,0);
-  let days = 0, cur = new Date(start);
-  while(cur < today){
-    cur.setDate(cur.getDate() + 1);
-    const wd = cur.getDay();
-    if(wd >= 1 && wd <= 5) days++;
-  }
-  return days;
-}
-
-function getEffectiveStop(p){
-  const saved = +p.stop_15m_below || 0;
-  if((+p.shares_held || 0) <= 0 || !p.reason) return saved || null;
-  const m = p.reason.match(/(?:stop|trail(?:ing)?)(?:\s+\w+){0,2}\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)/i);
-  const stated = m ? +m[1] : 0;
-  const best = Math.max(saved, stated);
-  return best > 0 ? +best.toFixed(2) : null;
-}
-
-function buildStatusHtml(k, p){
-  const q = quotes[k] || (p.last_price ? {px: +p.last_price, pc: +(p.prev_close||p.last_price), dp: p.prev_close ? +(((p.last_price-p.prev_close)/p.prev_close)*100).toFixed(2) : 0, src: p.price_updated_at || 'Cached'} : null);
-  if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
-  const fx = (pb && pb.account && pb.account.usd_dkk_rate) || 6.95;
-  const px = q.px, pct = (t) => (((t - px) / px) * 100).toFixed(2);
-  const held = +p.shares_held || 0, gav = +p.blended_gav || 0;
-  const upct = (held > 0 && gav > 0) ? ((px - gav) / gav) * 100 : 0;
-  const effStop = getEffectiveStop(p);
-
-  let nextGoalPx = null, nextGoalLbl = '';
-  if(held > 0 && gav > 0){
-    if(upct < 1.5){ nextGoalPx = +(gav * 1.015).toFixed(2); nextGoalLbl = '+1.5% BE $' + nextGoalPx; }
-    else if(upct < 3.0){ nextGoalPx = +(gav * 1.030).toFixed(2); nextGoalLbl = '+3% Trail $' + nextGoalPx; }
-    else if(upct < 6.0){ nextGoalPx = +(gav * 1.060).toFixed(2); nextGoalLbl = '+6% Tight $' + nextGoalPx; }
-  }
-
-  const pts = [px];
-  if(effStop) pts.push(effStop);
-  if(held > 0){
-    if(nextGoalPx) pts.push(nextGoalPx);
-  } else {
-    if(p.dip_zone_min) pts.push(+p.dip_zone_min);
-    if(p.dip_confirm_15m_close_above) pts.push(+p.dip_confirm_15m_close_above);
-  }
-
-  const rawLo = Math.min(...pts), rawHi = Math.max(...pts);
-  const pad = Math.max(0.5, (rawHi - rawLo) * 0.08);
-  const lo = +(rawLo - pad).toFixed(2), hi = +(rawHi + pad).toFixed(2);
-  const span = Math.max(0.01, hi - lo);
-  const clamp = v => Math.max(1, Math.min(99, ((v - lo) / span) * 100));
-
-  const pinPct = clamp(px);
-  const dipBar = (held === 0 && p.dip_zone_min && p.dip_zone_max)
-    ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
-  const stopTick = effStop ? '<div class="bar-tick" style="left:'+clamp(effStop)+'%;background:#ef4444" title="Stop"></div>' : '';
-  const rightTick = held > 0
-    ? (nextGoalPx ? '<div class="bar-tick" style="left:'+clamp(nextGoalPx)+'%;background:#22c55e" title="Next Trail Tier"></div>' : '')
-    : (p.dip_confirm_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.dip_confirm_15m_close_above)+'%;background:#38bdf8" title="Dip Confirm"></div>' : '');
-
-  const now = new Date();
-  const cphStr = now.toLocaleTimeString('en-GB', {timeZone:'Europe/Copenhagen', hour:'2-digit', minute:'2-digit'});
-  const [hh, mm] = cphStr.split(':').map(Number);
-  const mins = hh*60 + mm, wd = now.getDay();
-  const inHours = wd >= 1 && wd <= 5 && mins >= 945 && mins <= 1330;
-
-  let rows = [];
-  if(p.mode === 'NO_TRADE_EVENT_HOLD'){
-    rows.push(['🚫 Entry Gate', 'Blocked (Event Hold)']);
-  } else if(held > 0){
-    const upnl = (px - gav) * held, upnlDkk = Math.round(upnl * fx);
-    const col = upnl >= 0 ? '#22c55e' : '#ef4444';
-    rows.push(['💰 Open P&L', '<b style="color:'+col+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+(upnlDkk>=0?'+':'')+upnlDkk+' DKK · '+upct.toFixed(2)+'%)</b>']);
-    if(effStop){
-      const breaches = +p.stop_breach_count || 0;
-      const riskUsd = Math.max(0, (px - effStop) * held);
-      const riskDkk = Math.round(riskUsd * fx);
-      let stopLbl = px > effStop ? '🛡️ Risk To Stop ($'+effStop+')' : '🚨 Stop Breached';
-      if(breaches === 1) stopLbl = '⚠️ Stop Breach (1/2 Confirming)';
-      else if(breaches >= 2) stopLbl = '🚨 Stop Confirmed (2/2 Exit)';
-      rows.push([stopLbl, '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(effStop)+'%)']);
-    }
-    const lockedStop = Math.max(effStop || 0, gav * 1.0015).toFixed(2);
-    const trail3 = Math.max(effStop || 0, px * 0.982).toFixed(2);
-    const trail6 = Math.max(effStop || 0, px * 0.988).toFixed(2);
-    let trailLbl, trailVal;
-    if(upct >= 6.0){
-      trailLbl = '🔥 +6.0% Tight Trail';
-      trailVal = 'Trailing -1.2% ($'+trail6+')';
-    } else if(upct >= 3.0){
-      trailLbl = '🚀 +3.0% Trail Active';
-      trailVal = 'Trail $'+trail3+' · +6% @ $'+(gav*1.06).toFixed(2);
-    } else if(upct >= 1.5){
-      trailLbl = '✅ +1.5% BE Lock';
-      trailVal = 'Stop $'+lockedStop+' · +3% @ $'+(gav*1.03).toFixed(2);
-    } else {
-      trailLbl = '⏳ +1.5% BE Lock';
-      trailVal = 'Needs +'+(1.5-upct).toFixed(2)+'% ($'+(gav*1.015).toFixed(2)+')';
-    }
-    rows.push([trailLbl, trailVal]);
-    if(p.entry_date){
-      const daysHeld = countTradingDays(p.entry_date);
-      const dmTxt = p.dead_money_warned ? '<b style="color:#f59e0b">Day '+daysHeld+'/3 · Dead-Money Flagged</b>' : 'Day '+daysHeld+'/3 ('+p.entry_date+')';
-      rows.push([p.dead_money_warned ? '⚠️ Hold Timer' : '📅 Hold Timer', dmTxt]);
-    }
-  } else {
-    rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (15:45–22:10 CET)' : 'Opens 15:45 CET']);
-    if(p.dip_zone_min && p.dip_zone_max){
-      const inDipNow = inHours && px >= p.dip_zone_min && px <= p.dip_zone_max;
-      const s1 = Boolean(p.dip_zone_touched);
-      rows.push([s1 ? '✅ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')' : '⏳ 1. Dip Zone ($'+p.dip_zone_min+'–'+p.dip_zone_max+')', s1 ? 'Confirmed by 15m bar' : (inDipNow ? 'In zone — awaiting 15m bar' : pct(p.dip_zone_max)+'% away')]);
-      if(p.dip_confirm_15m_close_above){
-        const s2 = s1 && px >= p.dip_confirm_15m_close_above;
-        rows.push([s2 ? '✅ 2. Dip Confirm' : '⏳ 2. Dip Confirm (>$'+p.dip_confirm_15m_close_above+')', s2 ? 'Holding above confirm!' : (s1 ? '+'+pct(p.dip_confirm_15m_close_above)+'% needed' : 'Waiting for Step 1')]);
-      }
-    }
-    if(p.vol_ok !== undefined && p.vol_ok !== null){
-      rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
-    }
-    if(effStop) rows.push([px > effStop ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(effStop)+'% ($'+effStop+')']);
-  }
-
-  const lblL = effStop ? 'Stop $'+effStop : '$'+lo.toFixed(1);
-  const lblR = held > 0 ? (nextGoalLbl || 'Trail Active') : (p.dip_confirm_15m_close_above ? 'Confirm $'+p.dip_confirm_15m_close_above : '$'+hi.toFixed(1));
-
-  return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
-    '<div class="bar">'+dipBar+stopTick+rightTick+'<div class="bar-pin" style="left:'+pinPct+'%"></div></div>' +
-    '<div class="bar-lbl"><span>'+lblL+'</span><span></span><span>'+lblR+'</span></div>' +
-    '<div class="chk">'+rows.map(r=>'<div class="chk-r"><span>'+r[0]+'</span><small>'+r[1]+'</small></div>').join('')+'</div></div>';
-}
-
-function updateTopStats(){
-  if(!pb || !pb.account) return;
-  const a = pb.account, fx = a.usd_dkk_rate || 6.903;
-  const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
-  const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
-
-  const cashUsd = +(usdBal + dkkBal / fx).toFixed(2);
-  const cashDkk = Math.round(dkkBal + usdBal * fx);
-  const trancheUsd = +(a.tranche_budget_usd || 0);
-  const trancheDkk = Math.round(trancheUsd * fx);
-
-  const posUsd = Object.entries(pb.positions || {}).reduce((sum, [sym, p]) => {
-    const held = +p.shares_held || 0;
-    if(held <= 0) return sum;
-    const livePx = (quotes[sym] && quotes[sym].px) || +p.last_price || +p.blended_gav || 0;
-    return sum + (held * livePx);
-  }, 0);
-
-  const portUsd = +(cashUsd + posUsd).toFixed(2);
-  const portDkk = Math.round(portUsd * fx);
-
-  g('stats').innerHTML =
-    'Portfolio: <b>$' + portUsd.toFixed(2) + '</b> (' + portDkk + ' DKK)<br>' +
-    'Cash: <b>$' + cashUsd.toFixed(2) + '</b> (' + cashDkk + ' DKK)<br>' +
-    'Tranche: <b>$' + trancheUsd.toFixed(2) + '</b> (' + trancheDkk + ' DKK)';
-}
-
-function render(){
-  g('cfg').style.display='none'; g('app').style.display='block';
-  const a = pb.account, fx = a.usd_dkk_rate || 6.903, keys = Object.keys(pb.positions);
-  if(!selTk || !pb.positions[selTk]) selTk = keys[0] || '';
-  g('fh_key').value = getStore('fh','');
-  g('td_key').value = getStore('td','');
-  const usdBal = a.cash_usd_bal != null ? a.cash_usd_bal : (a.cash_usd || 0);
-  const dkkBal = a.cash_dkk_bal != null ? a.cash_dkk_bal : 0;
-  
-  updateTopStats();
-  
-  g('cash_usd').value = usdBal; g('cash_dkk').value = dkkBal; g('vol').value = a.monthly_volume_dkk; previewCash();
-  g('tk').innerHTML = keys.map(k=>'<option'+(k===selTk?' selected':'')+'>'+k+'</option>').join('');
-
-  updTradeHint();
-
-  const allFlat = keys.length > 0 && keys.every(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
-  const hasEmptySlot = keys.some(k => !pb.positions[k].shares_held || +pb.positions[k].shares_held === 0);
-  if(g('fresh_wrap')){
-    let extra = '';
-    if(hasEmptySlot) extra += '<div class="card"><h3>Auto Screener</h3><small>Scan 503 S&P 500 + Nasdaq-100 stocks and rotate empty watchlist slots.</small><button type="button" class="btn-fresh" onclick="triggerScreener()">Scan & Rotate Empty Slots</button></div>';
-    if(allFlat) extra += '<div class="card"><h3>Portfolio Reset</h3><small>Recalculate equal tranche budgets and run AI Strategist across all flat tickers.</small><button type="button" class="btn-fresh" onclick="runFreshStart()">Fresh Start: Run Strategist</button></div>';
-    g('fresh_wrap').innerHTML = extra;
-  }
-
-  g('pills').innerHTML = keys.map(k => {
-    const held = +pb.positions[k].shares_held > 0;
-    return '<button type="button" class="pill'+(k===selTk?' on':'')+'" onclick="selTk=\''+k+'\';render()">'+(held?'<span class="dot"></span>':'')+k+'</button>';
-  }).join('');
-
-  if(selTk && pb.positions[selTk]){
-    const k = selTk, p = pb.positions[k], val = v => v != null ? v : '';
-    const modeLbl = {
-      ACTIVE_WATCH: '🔍 Monitoring',
-      HOLD_PROTECT: '🛡️ Trailing',
-      NO_TRADE_EVENT_HOLD: '⏸️ Paused'
-    };
-    const modes = ['ACTIVE_WATCH','HOLD_PROTECT','NO_TRADE_EVENT_HOLD'];
-    const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
-    const opts = allModes.map(m => '<option value="'+m+'"'+(p.mode===m?' selected':'')+'>'+(modeLbl[m]||m)+'</option>').join('');
-    g('pos_card').innerHTML = '<div class="card"><h3><span>'+k+' · '+p.shares_held+' sh @ $'+(p.blended_gav||0).toFixed(2)+'</span><small>'+(p.tranches_filled||0)+'/1 tranche</small></h3>' +
-      '<div id="qbox_wrap">' + buildStatusHtml(k, p) + '</div>' +
-      '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
-      '<div class="row">' +
-        '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
-        '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(getEffectiveStop(p))+'" placeholder="None"></div>' +
-      '</div>' +
-      '<div class="sec">ENTRY TRIGGERS</div>' +
-      '<div class="row3">' +
-        '<div class="fld"><label for="dmin_'+k+'">Dip Min ($)</label><input id="dmin_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_min)+'" placeholder="None"></div>' +
-        '<div class="fld"><label for="dmax_'+k+'">Dip Max ($)</label><input id="dmax_'+k+'" type="number" step="0.01" value="'+val(p.dip_zone_max)+'" placeholder="None"></div>' +
-        '<div class="fld"><label for="dc_'+k+'">Dip Confirm ($)</label><input id="dc_'+k+'" type="number" step="0.01" value="'+val(p.dip_confirm_15m_close_above)+'" placeholder="None"></div>' +
-      '</div>' +
-      '<button type="button" onclick="savePos(\''+k+'\')">Save '+k+' Levels</button></div>';
-  } else { g('pos_card').innerHTML = ''; }
-  g('wlist').innerHTML = keys.map(k => {
-    const held = +pb.positions[k].shares_held || 0;
-    const act = held === 0 ? '<button type="button" class="btn-del" onclick="delTk(\''+k+'\')">Remove</button>' : '<small>'+held+' shares held</small>';
-    return '<div class="wrow"><b>'+k+'</b>'+act+'</div>';
-  }).join('');
-
-  const rawHist = pb.trade_history || [];
-  const openMap = {};
-  const annotated = rawHist.map(x => {
-    const tk = x.ticker;
-    openMap[tk] = openMap[tk] || 0;
-    if (x.action === 'BUY') {
-      openMap[tk] = +(openMap[tk] + (+x.shares || 0)).toFixed(4);
-      return { ...x, _stillOpen: true };
-    } else {
-      openMap[tk] = Math.max(0, +(openMap[tk] - (+x.shares || 0)).toFixed(4));
-      return { ...x, _stillOpen: false };
-    }
-  });
-
-  const rem = { ...openMap };
-  for (let i = annotated.length - 1; i >= 0; i--) {
-    if (annotated[i].action === 'BUY') {
-      if (rem[annotated[i].ticker] > 0) {
-        annotated[i]._stillOpen = true;
-        rem[annotated[i].ticker] = Math.max(0, +(rem[annotated[i].ticker] - (+annotated[i].shares || 0)).toFixed(4));
-      } else {
-        annotated[i]._stillOpen = false;
-      }
-    }
-  }
-
-  const hist = annotated.slice().reverse();
-  const netPnl = hist.reduce((s, x) => s + (+x.pnl_usd || 0), 0);
-  g('pnl_tot').textContent = 'Net: ' + (netPnl>=0?'+':'') + '$' + netPnl.toFixed(2);
-  g('hist').innerHTML = hist.length ? hist.map(x => {
-    let pTxt;
-    if (x.pnl_usd != null) {
-      pTxt = '<b style="color:'+(x.pnl_usd>=0?'#22c55e':'#ef4444')+'">'+(x.pnl_usd>=0?'+':'')+'$'+x.pnl_usd+'</b>';
-    } else {
-      pTxt = x._stillOpen ? '<small style="color:#38bdf8">OPEN</small>' : '<small>CLOSED</small>';
-    }
-    return '<div class="hrow"><div><b>'+x.ticker+'</b> <small>'+x.action+' '+x.shares+' @ $'+x.price+'</small><br><small>'+x.date+(x.reason?' · '+x.reason:'')+'</small></div><div>'+pTxt+'</div></div>';
-  }).join('') : '<small>No trades logged yet.</small>';
-}
-
-function pollForLevels(sym, prevSha, attempts = 0){
-  if(attempts >= 15) return say('Still running — tap ↻ soon', false);
-  setTimeout(async () => {
-    await load(true);
-    if(sha !== prevSha){
-      say(sym ? (sym + ' ready!') : 'All tickers ready!', false);
-    } else {
-      pollForLevels(sym, prevSha, attempts + 1);
-    }
-  }, 5000);
-}
-
-async function triggerScreener(){
-  const {o,r,t} = c(), prevSha = sha;
-  const url = apiBase() + o + '/' + r + '/actions/workflows/screener.yml/dispatches';
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
-    body: JSON.stringify({ref: 'main', inputs: {force: 'true'}})
-  });
-  if(res.ok){
-    say('Running 503-stock Screener (auto-refreshing)...', false);
-    pollForLevels('', prevSha);
-  } else {
-    const err = await res.json().catch(()=>({}));
-    say('Screener failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope') + ')', true);
-  }
-}
-
-async function triggerStrategist(sym = ''){
-  const {o,r,t} = c(), prevSha = sha;
-  const url = apiBase() + o + '/' + r + '/actions/workflows/' + WORKFLOW_FILE + '/dispatches';
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {Authorization: 'Bearer ' + t, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json'},
-    body: JSON.stringify({ref: 'main', inputs: {ticker: sym, force: 'true'}})
-  });
-  if(res.ok){
-    say((sym ? 'Running AI Strategist for ' + sym : 'Running AI Strategist for all tickers') + ' (auto-refreshing)...', false);
-    pollForLevels(sym, prevSha);
-  } else {
-    const err = await res.json().catch(()=>({}));
-    say('Workflow failed (' + res.status + ': ' + (err.message || 'Check Actions R/W scope & WORKFLOW_FILE') + ')', true);
-  }
-}
-
-async function runFreshStart(){
-  const allFlat = Object.values(pb.positions).every(p => !p.shares_held || +p.shares_held === 0);
-  if(!allFlat) return say('Fresh Start is only available when 0 shares are held across all tickers.', true);
-  if(!confirm('Run AI Strategist across ALL tickers and reset tranche budgets?')) return;
-  syncFlatBudgets();
-  Object.values(pb.positions).forEach(p => { p.reason = 'Fresh Start requested. Running AI strategist...'; p.dip_zone_touched = false; });
-  await commit('Admin: fresh start reset');
-  await triggerStrategist('');
-}
-
-async function addTk(){
-  const sym = g('new_tk').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');
-  if(!sym) return say('Enter a valid ticker symbol.', true);
-  if(pb.positions[sym]) return say(sym + ' is already in your watchlist.', true);
-  pb.positions[sym] = {
-    mode: 'ACTIVE_WATCH', reason: 'Added manually. Running AI strategist now...',
-    tranche_budget: pb.account.tranche_budget_usd || 0, shares_held: 0, blended_gav: 0, tranches_filled: 0,
-    watch_zones: [], dip_zone_min: null, dip_zone_max: null, dip_confirm_15m_close_above: null,
-    stop_15m_below: null, last_alert_bar: '', dip_zone_touched: false
-  };
-  selTk = sym;
-  syncFlatBudgets();
-  g('new_tk').value = '';
-  setTab('play');
-  await commit('Admin: add ' + sym);
-  await triggerStrategist(sym);
-}
-
-async function delTk(k){
-  if(pb.positions[k].shares_held > 0) return say('Sell shares before removing ' + k, true);
-  if(!confirm('Remove ' + k + ' from watchlist?')) return;
-  delete pb.positions[k];
-  if(selTk === k) selTk = Object.keys(pb.positions)[0] || '';
-  syncFlatBudgets();
-  await commit('Admin: remove ' + k);
-}
-
-function saveAcc(){
-  const a = pb.account, fx = a.usd_dkk_rate || 6.903;
-  a.cash_usd_bal = +(+g('cash_usd').value || 0).toFixed(2);
-  a.cash_dkk_bal = +(+g('cash_dkk').value || 0).toFixed(2);
-  a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
-  a.monthly_volume_dkk = +(+g('vol').value || 0).toFixed(2);
-  syncFlatBudgets();
-  commit('Admin: account');
-}
-
-function savePos(k){
-  const p=pb.positions[k], v=id=>g(id).value===''?null:+g(id).value;
-  p.mode=g('m_'+k).value; p.stop_15m_below=v('s_'+k); delete p.profit_target;
-  p.dip_zone_min=v('dmin_'+k); p.dip_zone_max=v('dmax_'+k); p.dip_confirm_15m_close_above=v('dc_'+k);
-  commit('Admin: ' + k);
-}
-
-async function fill(){
-  const k=g('tk').value, act=curAct, sh=+g('sh').value, pr=+g('pr').value, rsn=g('rsn').value||act;
-  if(!sh||!pr) return say('Enter shares & price first.', true);
-  const a=pb.account, p=pb.positions[k], usd=sh*pr, dt=new Date().toISOString().slice(0,10), fx=a.usd_dkk_rate||6.903;
-  if(a.cash_usd_bal == null) a.cash_usd_bal = a.cash_usd || 0;
-  if(a.cash_dkk_bal == null) a.cash_dkk_bal = 0;
-  a.monthly_volume_dkk = +(a.monthly_volume_dkk + usd*fx).toFixed(2);
-  let closedTicker = false;
-  if(act==='BUY'){
-    const wasFlat = (+p.shares_held || 0) === 0;
-    const tot = p.shares_held*p.blended_gav + usd;
-    p.shares_held = +(p.shares_held+sh).toFixed(4); p.blended_gav = +(tot/p.shares_held).toFixed(4);
-    p.tranches_filled=(p.tranches_filled||0)+1; p.mode='HOLD_PROTECT'; p.dip_zone_touched=false;
-    if(wasFlat){ p.entry_date = dt; p.stop_breach_count = 0; p.dead_money_warned = false; }
-    a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
-    pb.trade_history.push({date:dt,ticker:k,action:'BUY',shares:sh,price:pr,gav:p.blended_gav,reason:rsn});
-  } else {
-    const gav=p.blended_gav, pnl=+((pr-gav)*sh).toFixed(2), pct=+(((pr-gav)/gav)*100).toFixed(2);
-    p.shares_held = Math.max(0,+(p.shares_held-sh).toFixed(4)); a.cash_usd_bal = +(a.cash_usd_bal + usd).toFixed(2);
-    if(p.shares_held===0){
-      p.mode='ACTIVE_WATCH'; p.blended_gav=0; p.tranches_filled=0; p.stop_15m_below=null; delete p.profit_target;
-      p.dip_zone_touched=false; p.entry_date=null; p.stop_breach_count=0; p.dead_money_warned=false;
-      p.reason='Position closed. Running AI strategist for fresh levels...';
-      closedTicker = true;
-    }
-    pb.trade_history.push({date:dt,ticker:k,action:'SELL',shares:sh,price:pr,gav,pnl_usd:pnl,pnl_pct:pct,reason:rsn});
-  }
-  a.cash_usd = +(a.cash_usd_bal + (a.cash_dkk_bal / fx)).toFixed(2);
-  selTk = k; g('sh').value=''; g('pr').value=''; g('rsn').value='';
-  syncFlatBudgets();
-  setTab('play');
-  await commit('Admin: ' + act + ' ' + sh + ' ' + k);
-  if(closedTicker){
-    const allFlat = Object.values(pb.positions).every(pos => !pos.shares_held || +pos.shares_held === 0);
-    await triggerStrategist(allFlat ? '' : k);
-  }
-}
-
-const _origFetch = window.fetch;
-window.fetch = function(resource, init = {}) {
-  return _origFetch(resource, { ...init, cache: 'no-store' });
-};
-
-window.onload = () => {
-  if (c().t) {
-    g('t').value = c().t;
-    load();
-  }
-};
-
-setInterval(() => {
-  if (document.hidden || !pb || !getStore('fh', '')) return;
-  const tag = document.activeElement && document.activeElement.tagName;
-  if (tag === 'INPUT' || tag === 'SELECT') return;
-  const now = new Date();
-  const [h, m] = now.toLocaleTimeString('en-GB', { timeZone: 'Europe/Copenhagen', hour: '2-digit', minute: '2-digit' }).split(':').map(Number);
-  const mins = h * 60 + m;
-  if (now.getDay() >= 1 && now.getDay() <= 5 && mins >= 930 && mins <= 1330) {
-    fetchQuotes();
-  }
-}, 20000);
-</script>
+<script type="module" src="./js/app.js"></script>
 </body>
 </html>
