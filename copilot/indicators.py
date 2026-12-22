@@ -6,7 +6,7 @@ def calc_ema(values, period):
     return ema
 
 def calc_atr(highs, lows, closes, period=14):
-    trs = [
+    trs = [highs[0] - lows[0]] + [
         max(
             highs[i] - lows[i],
             abs(highs[i] - closes[i - 1]),
@@ -14,12 +14,12 @@ def calc_atr(highs, lows, closes, period=14):
         )
         for i in range(1, len(closes))
     ]
-    return sum(trs[-period:]) / float(period)
+    return sum(trs[-period:]) / float(min(period, len(trs)))
 
 def calc_rsi(closes, period=14):
     deltas = [closes[i] - closes[i - 1] for i in range(1, len(closes))][-period:]
-    avg_g = sum(d for d in deltas if d > 0) / float(period)
-    avg_l = sum(-d for d in deltas if d < 0) / float(period)
+    avg_g = sum(d for d in deltas if d > 0) / float(period) if deltas else 0.0
+    avg_l = sum(-d for d in deltas if d < 0) / float(period) if deltas else 0.0
     return 100.0 - (100.0 / (1.0 + (avg_g / avg_l))) if avg_l > 0 else 100.0
 
 def score_pullback_df(sym, df):
@@ -60,4 +60,33 @@ def score_pullback_df(sym, df):
         "rsi14": round(rsi14, 1),
         "atr_pct": round(atr_pct, 2),
         "dist_ema20_pct": round(dist_ema20_pct, 2),
+    }
+
+def calc_strategist_indicators(daily_bars, intra_bars):
+    if len(daily_bars) < 5:
+        return {}
+    closes = [b["close"] for b in daily_bars]
+    highs = [b["high"] for b in daily_bars]
+    lows = [b["low"] for b in daily_bars]
+
+    atr_14 = round(calc_atr(highs, lows, closes, 14), 2)
+    rsi_14 = round(calc_rsi(closes, 14), 1)
+    atr_15m, ema_15m_20 = None, None
+    if len(intra_bars) >= 5:
+        ic = [b["close"] for b in intra_bars]
+        ih = [b["high"] for b in intra_bars]
+        il = [b["low"] for b in intra_bars]
+        atr_15m = round(calc_atr(ih, il, ic, 14), 2)
+        ema_15m_20 = round(calc_ema(ic[-25:], 20), 2)
+
+    return {
+        "daily_atr_14": atr_14,
+        "daily_atr_pct": round((atr_14 / closes[-1]) * 100, 2) if closes[-1] else 0,
+        "daily_ema_20": round(calc_ema(closes[-30:], 20), 2),
+        "daily_sma_50": round(sum(closes[-50:]) / len(closes[-50:]), 2),
+        "daily_rsi_14": rsi_14,
+        "swing_10d_high": round(max(highs[-10:]), 2),
+        "swing_10d_low": round(min(lows[-10:]), 2),
+        "intra_15m_atr_14": atr_15m,
+        "intra_15m_ema_20": ema_15m_20,
     }
