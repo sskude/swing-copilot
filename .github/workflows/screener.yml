@@ -11,7 +11,15 @@ on:
         options:
           - "false"
           - "true"
-
+      dry_run:
+        description: "Preview top 5 candidates in logs without saving"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+          
 permissions:
   contents: write
 
@@ -37,12 +45,11 @@ jobs:
         env:
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
-          if [ "${{ github.event.inputs.force }}" = "true" ]; then
-            python screener.py --force
-          else
-            python screener.py
-          fi
-
+          FLAGS=""
+          [ "${{ github.event.inputs.force }}" = "true" ] && FLAGS="$FLAGS --force"
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && FLAGS="$FLAGS --dry-run"
+          python screener.py $FLAGS
+      
       - name: Run Strategist for rotated tickers only
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
