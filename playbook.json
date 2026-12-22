@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.984,
+    "usd_dkk_rate": 6.9842,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 33662.67,
+    "monthly_volume_dkk": 39988.48,
     "total_budget_usd": 2717.63,
-    "cash_usd": 2315.18,
+    "cash_usd": 1409.45,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
     "last_brief_date": "2026-12-22",
     "last_eod_date": "2026-12-21",
-    "cash_usd_bal": 2315.18,
+    "cash_usd_bal": 1409.45,
     "cash_dkk_bal": 0
   },
   "ntfy": {
@@ -52,9 +52,9 @@
       "session_vwap": 347.71
     },
     "PCAR": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
+      "mode": "HOLD_PROTECT",
+      "shares_held": 8.5941,
+      "blended_gav": 105.39,
       "tranche_budget": 905.88,
       "reason": "Pullback to daily EMA 20 ($106.21) in steady uptrend; awaiting dip into $103.5-$104.9 then 15m reclaim > $105.15.",
       "watch_zones": [
@@ -74,7 +74,9 @@
       "price_updated_at": "20:31 CET",
       "session_vwap": 104.87,
       "vol_ok": true,
-      "vol_ratio": 0.03
+      "vol_ratio": 0.03,
+      "tranches_filled": 1,
+      "entry_date": "2026-12-22"
     },
     "MO": {
       "mode": "ACTIVE_WATCH",
@@ -218,6 +220,15 @@
       "pnl_usd": 10.85,
       "pnl_pct": 2.4,
       "reason": "Stopped out by two 15m candles below"
+    },
+    {
+      "date": "2026-12-22",
+      "ticker": "PCAR",
+      "action": "BUY",
+      "shares": 8.5941,
+      "price": 105.39,
+      "gav": 105.39,
+      "reason": "Bought on dip confirm"
     }
   ]
 }
