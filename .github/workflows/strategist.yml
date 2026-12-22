@@ -1,4 +1,4 @@
-name: Daily Pre-Market AI Strategist
+name: Daily Strategist
 
 on:
   workflow_dispatch:
