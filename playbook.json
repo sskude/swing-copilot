@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9773,
+    "usd_dkk_rate": 6.9891,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 30430.11,
     "total_budget_usd": 2717.63,
@@ -25,7 +25,7 @@
   "positions": {
     "GS": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 with unrealized gain. Trailing stop active at $818.50 based on progressive trail.",
+      "reason": "Holding tranche 1 with unrealized gain. Trailing stop active at $810.00 locking in profit.",
       "tranche_budget": 905.88,
       "shares_held": 0.5747,
       "blended_gav": 786.42,
@@ -53,7 +53,7 @@
     },
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding tranche 1 with unrealized gain. Trailing stop active at $343.58 locking in profit.",
+      "reason": "Holding tranche 1 with unrealized gain. Trailing stop active at $343.25 locking in profit.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
