@@ -50,7 +50,6 @@ small{color:#94a3b8}
 .wrow,.hrow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #263348;font-size:13px}
 .wrow:last-child,.hrow:last-child{border-bottom:none}
 </style>
-
 </head>
 <body>
 
@@ -137,7 +136,6 @@ small{color:#94a3b8}
 </div>
 
 <script>
-
 let pb, sha, mem = {}, quotes = {}, curTab = 'play', selTk = '', curAct = 'BUY';
 const WORKFLOW_FILE = 'strategist.yml';
 const g = id => document.getElementById(id);
@@ -176,7 +174,6 @@ async function fetchFx(){
       }
     }catch(e){}
   }
-
   try{
     const fbUrl = 'https://' + ['api','frankfurter','dev'].join('.') + '/v1/latest?base=USD&symbols=DKK';
     const r2 = await fetch(fbUrl);
@@ -311,6 +308,15 @@ function countTradingDays(entryStr){
   return days;
 }
 
+function getEffectiveStop(p){
+  const saved = +p.stop_15m_below || 0;
+  if((+p.shares_held || 0) <= 0 || !p.reason) return saved || null;
+  const m = p.reason.match(/(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)/i);
+  const stated = m ? +m[1] : 0;
+  const best = Math.max(saved, stated);
+  return best > 0 ? +best.toFixed(2) : null;
+}
+
 function buildStatusHtml(k, p){
   const q = quotes[k] || (p.last_price ? {px: +p.last_price, pc: +(p.prev_close||p.last_price), dp: p.prev_close ? +(((p.last_price-p.prev_close)/p.prev_close)*100).toFixed(2) : 0, src: p.price_updated_at || 'Cached'} : null);
   if(!q || !q.px) return '<div class="qbox"><small>No live price cached yet (add Finnhub key in Account or wait for 15m watcher).</small></div>';
@@ -318,6 +324,7 @@ function buildStatusHtml(k, p){
   const px = q.px, pct = (t) => (((t - px) / px) * 100).toFixed(2);
   const held = +p.shares_held || 0, gav = +p.blended_gav || 0;
   const upct = (held > 0 && gav > 0) ? ((px - gav) / gav) * 100 : 0;
+  const effStop = getEffectiveStop(p);
 
   let nextGoalPx = null, nextGoalLbl = '';
   if(held > 0 && gav > 0){
@@ -327,7 +334,7 @@ function buildStatusHtml(k, p){
   }
 
   const pts = [px];
-  if(p.stop_15m_below) pts.push(+p.stop_15m_below);
+  if(effStop) pts.push(effStop);
   if(held > 0){
     if(nextGoalPx) pts.push(nextGoalPx);
   } else {
@@ -344,7 +351,7 @@ function buildStatusHtml(k, p){
   const pinPct = clamp(px);
   const dipBar = (held === 0 && p.dip_zone_min && p.dip_zone_max)
     ? '<div class="bar-dip" style="left:'+clamp(p.dip_zone_min)+'%;width:'+Math.max(3, clamp(p.dip_zone_max)-clamp(p.dip_zone_min))+'%"></div>' : '';
-  const stopTick = p.stop_15m_below ? '<div class="bar-tick" style="left:'+clamp(+p.stop_15m_below)+'%;background:#ef4444" title="Stop"></div>' : '';
+  const stopTick = effStop ? '<div class="bar-tick" style="left:'+clamp(effStop)+'%;background:#ef4444" title="Stop"></div>' : '';
   const rightTick = held > 0
     ? (nextGoalPx ? '<div class="bar-tick" style="left:'+clamp(nextGoalPx)+'%;background:#22c55e" title="Next Trail Tier"></div>' : '')
     : (p.dip_confirm_15m_close_above ? '<div class="bar-tick" style="left:'+clamp(+p.dip_confirm_15m_close_above)+'%;background:#38bdf8" title="Dip Confirm"></div>' : '');
@@ -362,18 +369,18 @@ function buildStatusHtml(k, p){
     const upnl = (px - gav) * held, upnlDkk = Math.round(upnl * fx);
     const col = upnl >= 0 ? '#22c55e' : '#ef4444';
     rows.push(['💰 Open P&L', '<b style="color:'+col+'">'+(upnl>=0?'+':'')+'$'+upnl.toFixed(2)+' ('+(upnlDkk>=0?'+':'')+upnlDkk+' DKK · '+upct.toFixed(2)+'%)</b>']);
-    if(p.stop_15m_below){
+    if(effStop){
       const breaches = +p.stop_breach_count || 0;
-      const riskUsd = Math.max(0, (px - (+p.stop_15m_below)) * held);
+      const riskUsd = Math.max(0, (px - effStop) * held);
       const riskDkk = Math.round(riskUsd * fx);
-      let stopLbl = px > p.stop_15m_below ? '🛡️ Risk To Stop ($'+p.stop_15m_below+')' : '🚨 Stop Breached';
+      let stopLbl = px > effStop ? '🛡️ Risk To Stop ($'+effStop+')' : '🚨 Stop Breached';
       if(breaches === 1) stopLbl = '⚠️ Stop Breach (1/2 Confirming)';
       else if(breaches >= 2) stopLbl = '🚨 Stop Confirmed (2/2 Exit)';
-      rows.push([stopLbl, '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(p.stop_15m_below)+'%)']);
+      rows.push([stopLbl, '-$'+riskUsd.toFixed(2)+' (-'+riskDkk+' DKK · '+pct(effStop)+'%)']);
     }
-    const lockedStop = Math.max(+p.stop_15m_below || 0, gav * 1.0015).toFixed(2);
-    const trail3 = Math.max(+p.stop_15m_below || 0, px * 0.982).toFixed(2);
-    const trail6 = Math.max(+p.stop_15m_below || 0, px * 0.988).toFixed(2);
+    const lockedStop = Math.max(effStop || 0, gav * 1.0015).toFixed(2);
+    const trail3 = Math.max(effStop || 0, px * 0.982).toFixed(2);
+    const trail6 = Math.max(effStop || 0, px * 0.988).toFixed(2);
     let trailLbl, trailVal;
     if(upct >= 6.0){
       trailLbl = '🔥 +6.0% Tight Trail';
@@ -408,10 +415,10 @@ function buildStatusHtml(k, p){
     if(p.vol_ok !== undefined && p.vol_ok !== null){
       rows.push([p.vol_ok ? '✅ 15m Volume' : '⏳ 15m Volume', p.vol_ok ? 'In range (≥ 1.15x)' : 'Low (< 1.15x)']);
     }
-    if(p.stop_15m_below) rows.push([px > p.stop_15m_below ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(p.stop_15m_below)+'% ($'+p.stop_15m_below+')']);
+    if(effStop) rows.push([px > effStop ? '✅ Stop Floor' : '❌ Below Stop Floor', pct(effStop)+'% ($'+effStop+')']);
   }
 
-  const lblL = p.stop_15m_below ? 'Stop $'+p.stop_15m_below : '$'+lo.toFixed(1);
+  const lblL = effStop ? 'Stop $'+effStop : '$'+lo.toFixed(1);
   const lblR = held > 0 ? (nextGoalLbl || 'Trail Active') : (p.dip_confirm_15m_close_above ? 'Confirm $'+p.dip_confirm_15m_close_above : '$'+hi.toFixed(1));
 
   return '<div class="qbox"><div class="qtop"><div><span class="qpx">$'+px.toFixed(2)+'</span> <b style="color:'+(q.dp>=0?'#22c55e':'#ef4444')+'">'+(q.dp>=0?'+':'')+q.dp+'%</b></div><small>'+q.src+'</small></div>' +
@@ -492,7 +499,7 @@ function render(){
       '<div class="rsn">'+(p.reason || 'No strategist note yet.')+'</div>' +
       '<div class="row">' +
         '<div class="fld"><label for="m_'+k+'">Mode</label><select id="m_'+k+'">'+opts+'</select></div>' +
-        '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(p.stop_15m_below)+'" placeholder="None"></div>' +
+        '<div class="fld"><label for="s_'+k+'">Main Stop ($)</label><input id="s_'+k+'" type="number" step="0.01" value="'+val(getEffectiveStop(p))+'" placeholder="None"></div>' +
       '</div>' +
       '<div class="sec">ENTRY TRIGGERS</div>' +
       '<div class="row3">' +
