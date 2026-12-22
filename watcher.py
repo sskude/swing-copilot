@@ -15,6 +15,12 @@ def send_ntfy(topic, title, message, priority="high", tags="chart_with_upwards_t
     if topic and "YOUR_SECRET" not in topic:
         requests.post(f"https://{NTFY_HOST}/{topic}", data=message.encode("utf-8"), headers={"Title": title, "Priority": priority, "Tags": tags}, timeout=10)
 
+def fmt_usd_dkk(usd_val, fx, signed=True):
+    dkk_val = usd_val * fx
+    if signed:
+        return f"{usd_val:+.2f} USD ({dkk_val:+.0f} DKK)"
+    return f"${usd_val:.2f} ({dkk_val:,.0f} DKK)"
+
 def calc_fractional_order(tranche_budget, price, account):
     if tranche_budget <= 0 or price <= 0: return 0.0, 0.0, 0.0
     cap, used, fx = float(account.get("monthly_free_cap_dkk", 20000.0)), float(account.get("monthly_volume_dkk", 0.0)), float(account.get("usd_dkk_rate", 6.95))
@@ -114,24 +120,34 @@ def maybe_send_eod_recap(pb, now_ny, now_cph):
             if len(h) >= 2:
                 prev_c, last_c = float(h["Close"].iloc[-2]), float(h["Close"].iloc[-1])
                 pos.update({"last_price": round(last_c, 2), "prev_close": round(prev_c, 2), "price_updated_at": now_cph.strftime("%H:%M CET")})
-                chg, held, gav, stop_p, vwap = ((last_c - prev_c) / prev_c) * 100, float(pos.get("shares_held", 0) or 0), float(pos.get("blended_gav", 0) or 0), pos.get("stop_15m_below"), float(pos.get("session_vwap", 0.0) or 0.0)
-                vwap_tag = f" | VWAP ${vwap:.2f}" if vwap > 0 else ""
+                chg = ((last_c - prev_c) / prev_c) * 100
+                held = float(pos.get("shares_held", 0) or 0)
+                gav = float(pos.get("blended_gav", 0) or 0)
+                stop_p = pos.get("stop_15m_below")
                 if held > 0 and gav > 0:
-                    unrl_usd, unrl_pct = (last_c - gav) * held, ((last_c - gav) / gav) * 100
+                    unrl_usd = (last_c - gav) * held
+                    unrl_pct = ((last_c - gav) / gav) * 100
                     tot_unrl_usd += unrl_usd
                     days_held = count_trading_days(pos.get("entry_date"), now_ny)
-                    day_tag = f" | Day {days_held}" if days_held > 0 else ""
-                    risk_str = ""
+                    day_tag = f" · Day {days_held}" if days_held > 0 else ""
+                    stop_tag = ""
                     if stop_p:
                         risk_usd = max(0.0, (last_c - float(stop_p)) * held)
                         tot_risk_usd += risk_usd
-                        risk_str = f" | Stop ${float(stop_p):.2f} (-${risk_usd:.2f})"
-                    lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | Open {unrl_usd:+.2f} USD ({unrl_usd * fx:+.0f} DKK, {unrl_pct:+.1f}%){day_tag}{vwap_tag}{risk_str}")
-                else: lines.append(f"{sym}: ${last_c:.2f} ({chg:+.2f}%) | {pos['mode']}{vwap_tag}")
+                        stop_tag = f" · Stop ${float(stop_p):.2f}"
+                    lines.append(f"🛡️ {sym}: ${last_c:.2f} ({chg:+.2f}%) · Open {unrl_usd:+.2f} USD ({unrl_usd * fx:+.0f} DKK, {unrl_pct:+.1f}%){day_tag}{stop_tag}")
+                elif pos.get("mode") == "ACTIVE_WATCH":
+                    d_min, d_max, d_conf = pos.get("dip_zone_min"), pos.get("dip_zone_max"), pos.get("dip_confirm_15m_close_above")
+                    setup = f" · Watch ${float(d_min):.2f}–${float(d_max):.2f} → >${float(d_conf):.2f}" if (d_min and d_max and d_conf) else ""
+                    lines.append(f"🔍 {sym}: ${last_c:.2f} ({chg:+.2f}%){setup}")
+                else:
+                    lines.append(f"⏸️ {sym}: ${last_c:.2f} ({chg:+.2f}%) · Event Hold")
         except Exception: pass
     if lines:
-        summary = f"\nOpen P&L: {tot_unrl_usd:+.2f} USD ({tot_unrl_usd * fx:+.0f} DKK) | Stop Risk: -${tot_risk_usd:.2f} | Free Cap Left: {rem_dkk:,.0f} DKK"
-        send_ntfy(pb["ntfy"]["topic"], f"US Closing Bell ({today_s})", "\n".join(lines) + summary, priority="low", tags="checkered_flag")
+        date_lbl = now_ny.strftime("%a %d %b")
+        title = f"US Close ({date_lbl}) · Open {fmt_usd_dkk(tot_unrl_usd, fx)}"
+        footer = f"\n────────────────────\nStop Risk: -{fmt_usd_dkk(tot_risk_usd, fx, signed=False)} · Free Cap: {rem_dkk:,.0f} DKK"
+        send_ntfy(pb["ntfy"]["topic"], title, "\n".join(lines) + footer, priority="low", tags="checkered_flag")
         acc["last_eod_date"] = today_s
         return True
     return False
@@ -162,6 +178,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         changed = True
     if bar["time"] == pos.get("last_alert_bar"): return changed
 
+    fx = float(account.get("usd_dkk_rate", 6.95))
     bullish_close, above_vwap = close_p > open_p, (vwap <= 0) or (close_p >= vwap)
     is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= time(14, 30))
     tranche = min(float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / 3, 2)), round(max(0.0, float(account.get("cash_usd", 0)) - 1.0), 2))
@@ -191,39 +208,89 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         above_stop = (not stop_p) or (low_p > float(stop_p))
         if d_min and d_max and d_conf and above_stop and pos.get("dip_zone_touched") and close_p >= float(d_conf) and bullish_close and vol_ok:
             usd_amt, shares, fee = calc_fractional_order(tranche, close_p, account)
-            vwap_note = f" | Above VWAP (${vwap:.2f})" if (vwap > 0 and above_vwap) else (f" | Below VWAP (${vwap:.2f})" if vwap > 0 else "")
-            title, body, tags = f"BUY {ticker} Full Position (Dip Hold)", f"[{src}] Dip zone held & 15m close ${close_p:.2f} (>= ${float(d_conf):.2f}, vol {vol_ratio}x{vwap_note}).\nPluto Order: Buy ${usd_amt:.2f} (~{shares:.4f} sh, fee ${fee:.2f}).\nAI Stop: 15m close <= ${float(stop_p):.2f}", "white_check_mark"
+            vwap_note = f"Above VWAP ${vwap:.2f}" if (vwap > 0 and above_vwap) else (f"Below VWAP ${vwap:.2f}" if vwap > 0 else "VWAP n/a")
+            stop_risk_usd = max(0.0, (close_p - float(stop_p)) * shares) if stop_p else 0.0
+            stop_line = f"Stop: 15m close ≤ ${float(stop_p):.2f} (-{fmt_usd_dkk(stop_risk_usd, fx, signed=False)} risk)" if stop_p else "Stop: None set"
+            title = f"BUY {ticker} · ${close_p:.2f} (Vol {vol_ratio}x)"
+            body = (
+                f"Dip ${float(d_min):.2f}–${float(d_max):.2f} held → 15m closed > ${float(d_conf):.2f} ({vwap_note}) [{src}]\n"
+                f"Order: ${usd_amt:.2f} (~{shares:.4f} sh · Fee ${fee:.2f})\n"
+                f"{stop_line}"
+            )
+            tags = "white_check_mark"
             pos["dip_zone_touched"] = False
     elif mode == "HOLD_PROTECT" and float(pos.get("shares_held", 0)) > 0:
         held, gav, days_held = float(pos["shares_held"]), float(pos["blended_gav"]), count_trading_days(pos.get("entry_date"), now_ny)
+        open_usd = (close_p - gav) * held
+        open_pct = ((close_p - gav) / gav) * 100 if gav > 0 else 0.0
         be_stop, mid_trail, tight_trail = round(gav * 1.0015, 2), round(close_p * 0.982, 2), round(close_p * 0.988, 2)
+        old_stop_str = f"${float(stop_p):.2f} → " if stop_p else ""
+
         if stop_p and close_p <= float(stop_p):
             breaches = int(pos.get("stop_breach_count", 0)) + 1
             pos["stop_breach_count"] = breaches; changed = True
             disaster_breach = close_p <= round(float(stop_p) * 0.9925, 2)
             if breaches >= 2 or disaster_breach:
-                reason = "Hard Disaster Breach (>0.75% below stop)" if disaster_breach else "2x Consecutive 15m Closes <= Stop"
-                title, body, priority, tags = f"SELL ALL {ticker} ({reason})", f"[{src}] 15m close ${close_p:.2f} (Stop: ${float(stop_p):.2f}).\nPluto Order: Sell 100% ({held:.4f} sh, GAV: ${gav:.2f}).", "urgent", "rotating_light"
+                reason_lbl = "Disaster Breach (>0.75%)" if disaster_breach else "Stop Confirmed (2/2)"
+                title = f"SELL ALL {ticker} · {reason_lbl}"
+                body = (
+                    f"15m close ${close_p:.2f} ≤ ${float(stop_p):.2f} stop [{src}]\n"
+                    f"Order: Sell 100% ({held:.4f} sh · GAV ${gav:.2f})\n"
+                    f"Est P&L: {fmt_usd_dkk(open_usd, fx)} ({open_pct:+.1f}%)"
+                )
+                priority, tags = "urgent", "rotating_light"
             else:
-                title, body, priority, tags = f"WARNING {ticker}: 1st Stop Breach (1/2)", f"[{src}] 15m close ${close_p:.2f} breached ${float(stop_p):.2f} (1 of 2 bars).\nHolding for confirmation unless next 15m bar closes <= ${float(stop_p):.2f}.", "high", "warning"
+                title = f"WARN {ticker} (1/2) · Close ${close_p:.2f} ≤ ${float(stop_p):.2f}"
+                body = (
+                    f"1st 15m close below ${float(stop_p):.2f} stop · Open: {fmt_usd_dkk(open_usd, fx)} [{src}]\n"
+                    f"Action: HOLD — exits only if next 15m bar also closes ≤ ${float(stop_p):.2f}."
+                )
+                priority, tags = "high", "warning"
         elif int(pos.get("stop_breach_count", 0)) > 0:
             pos["stop_breach_count"] = 0; changed = True
 
         if gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
-            title, body, priority, tags = f"Tight Trailing Stop Raised: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+6.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${tight_trail:.2f} (-1.2% below close).", "default", "shield"
+            locked_usd = (tight_trail - gav) * held
+            title = f"TRAIL +6% {ticker} · Stop ${tight_trail:.2f}"
+            body = (
+                f"{ticker} hit ${close_p:.2f} (+6.0%+ vs ${gav:.2f} GAV) [{src}]\n"
+                f"Stop raised: {old_stop_str}${tight_trail:.2f} (-1.2% tight trail)\n"
+                f"Locked Profit: {fmt_usd_dkk(locked_usd, fx)}"
+            )
+            priority, tags = "default", "shield"
         elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or mid_trail > float(stop_p)):
             pos["stop_15m_below"] = mid_trail
-            title, body, priority, tags = f"Trailing Stop Raised: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+3.0%+ above ${gav:.2f} GAV).\nAuto-trailed 15m Stop up to ${mid_trail:.2f} (-1.8% below close).", "default", "shield"
+            locked_usd = (mid_trail - gav) * held
+            title = f"TRAIL +3% {ticker} · Stop ${mid_trail:.2f}"
+            body = (
+                f"{ticker} hit ${close_p:.2f} (+3.0%+ vs ${gav:.2f} GAV) [{src}]\n"
+                f"Stop raised: {old_stop_str}${mid_trail:.2f} (-1.8% trail)\n"
+                f"Locked Profit: {fmt_usd_dkk(locked_usd, fx)}"
+            )
+            priority, tags = "default", "shield"
         elif gav > 0 and close_p >= round(gav * 1.015, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
-            title, body, priority, tags = f"Breakeven+Fee Stop Locked: {ticker}", f"[{src}] {ticker} reached ${close_p:.2f} (+1.5%+ above ${gav:.2f} GAV).\nAuto-raised 15m Stop to breakeven+fee: ${be_stop:.2f}.", "default", "shield"
+            locked_usd = (be_stop - gav) * held
+            title = f"BREAKEVEN {ticker} · Stop ${be_stop:.2f}"
+            body = (
+                f"{ticker} hit ${close_p:.2f} (+1.5%+ vs ${gav:.2f} GAV) [{src}]\n"
+                f"Stop raised: {old_stop_str}${be_stop:.2f} (Breakeven + fee buffer)\n"
+                f"Locked Floor: {fmt_usd_dkk(locked_usd, fx)}"
+            )
+            priority, tags = "default", "shield"
         elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= time(10, 30):
             new_dead_stop = round(min(bar.get("today_lows", [low_p])) * 0.9985, 2)
             pos["dead_money_warned"] = True; changed = True
             if not stop_p or new_dead_stop > float(stop_p):
                 pos["stop_15m_below"] = new_dead_stop
-                title, body, priority, tags = f"Dead-Money Stop Tightened: {ticker} (Day {days_held})", f"[{src}] {ticker} stalled below +1.5% after {days_held} trading days (Close ${close_p:.2f} vs GAV ${gav:.2f}).\nRaised 15m Stop to session low buffer ${new_dead_stop:.2f} to protect capital & DKK fee cap.", "default", "hourglass_flowing_sand"
+                floor_usd = (new_dead_stop - gav) * held
+                title = f"DEAD-MONEY {ticker} (Day {days_held}) · Stop ${new_dead_stop:.2f}"
+                body = (
+                    f"{ticker} stalled below +1.5% after {days_held}d (Close ${close_p:.2f} vs GAV ${gav:.2f}) [{src}]\n"
+                    f"Stop tightened: {old_stop_str}${new_dead_stop:.2f} (Floor {fmt_usd_dkk(floor_usd, fx)})"
+                )
+                priority, tags = "default", "hourglass_flowing_sand"
 
     if title and body:
         send_ntfy(topic, title, body, priority=priority, tags=tags)
