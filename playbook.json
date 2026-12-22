@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.991,
+    "usd_dkk_rate": 6.9847,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 30430.11,
+    "monthly_volume_dkk": 33662.67,
     "total_budget_usd": 2717.63,
-    "cash_usd": 1852.52,
+    "cash_usd": 2315.33,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
     "last_brief_date": "2026-12-22",
     "last_eod_date": "2026-12-21",
-    "cash_usd_bal": 1852.52,
+    "cash_usd_bal": 2315.33,
     "cash_dkk_bal": 0
   },
   "ntfy": {
@@ -24,20 +24,20 @@
   },
   "positions": {
     "GS": {
-      "mode": "HOLD_PROTECT",
-      "reason": "Holding above daily 20 EMA following test of swing high. Monitoring for push toward 50 SMA resistance as financial sector benefits from broader equity expansion.",
+      "mode": "ACTIVE_WATCH",
+      "reason": "Position closed. Running AI strategist for fresh levels...",
       "tranche_budget": 905.88,
-      "shares_held": 0.5747,
-      "blended_gav": 786.42,
-      "tranches_filled": 1,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
       "watch_zones": [
-        814.0,
-        819.0
+        814,
+        819
       ],
-      "dip_zone_min": 814.0,
-      "dip_zone_max": 819.0,
+      "dip_zone_min": 814,
+      "dip_zone_max": 819,
       "dip_confirm_15m_close_above": 820.8,
-      "stop_15m_below": 810.0,
+      "stop_15m_below": null,
       "last_alert_bar": "2026-12-22 11:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-22",
@@ -46,8 +46,8 @@
       "vol_ok": true,
       "vol_ratio": 0.02,
       "prev_close": 822.92,
-      "entry_date": "2026-12-21",
-      "stop_breach_count": 2,
+      "entry_date": null,
+      "stop_breach_count": 0,
       "dead_money_warned": false,
       "session_vwap": 810.6
     },
@@ -60,10 +60,10 @@
       "tranches_filled": 1,
       "watch_zones": [
         334.8,
-        340.0
+        340
       ],
       "dip_zone_min": 334.8,
-      "dip_zone_max": 340.0,
+      "dip_zone_max": 340,
       "dip_confirm_15m_close_above": 348.5,
       "stop_15m_below": 343.58,
       "last_alert_bar": "2026-12-21 15:45:00",
@@ -72,7 +72,7 @@
       "last_price": 346.56,
       "price_updated_at": "18:01 CET",
       "vol_ok": true,
-      "vol_ratio": 0.0,
+      "vol_ratio": 0,
       "prev_close": 339.44,
       "entry_date": "2026-12-21",
       "stop_breach_count": 0,
@@ -86,10 +86,10 @@
       "tranche_budget": 905.88,
       "reason": "Pullback testing converging 20 EMA and 50 SMA ($258.2); awaiting dip into $255.0-$257.5 support then 15m reclaim above $258.8 backed by buyback momentum.",
       "watch_zones": [
-        255.0,
+        255,
         257.5
       ],
-      "dip_zone_min": 255.0,
+      "dip_zone_min": 255,
       "dip_zone_max": 257.5,
       "dip_confirm_15m_close_above": 258.8,
       "stop_15m_below": 255.18,
@@ -113,10 +113,10 @@
       "reason": "Consolidating above 50 SMA ($300.9) and 20 EMA ($303.8); awaiting dip into $300.5-$303.0 support band then 15m candle close above $304.50 to confirm swing reversal.",
       "watch_zones": [
         300.5,
-        303.0
+        303
       ],
       "dip_zone_min": 300.5,
-      "dip_zone_max": 303.0,
+      "dip_zone_max": 303,
       "dip_confirm_15m_close_above": 304.5,
       "stop_15m_below": 300.24,
       "dip_zone_touched": true,
@@ -212,6 +212,17 @@
       "pnl_usd": 37.95,
       "pnl_pct": 8.38,
       "reason": "Stopped out after two 15min candles"
+    },
+    {
+      "date": "2026-12-22",
+      "ticker": "GS",
+      "action": "SELL",
+      "shares": 0.5747,
+      "price": 805.3,
+      "gav": 786.42,
+      "pnl_usd": 10.85,
+      "pnl_pct": 2.4,
+      "reason": "Stopped out by two 15m candles below"
     }
   ]
 }
