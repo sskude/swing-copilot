@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9842,
+    "usd_dkk_rate": 6.9839,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 39988.48,
+    "monthly_volume_dkk": 44903.92,
     "total_budget_usd": 2717.63,
-    "cash_usd": 1409.18,
+    "cash_usd": 705.36,
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
     "last_brief_date": "2026-12-22",
     "last_eod_date": "2026-12-21",
-    "cash_usd_bal": 1409.18,
+    "cash_usd_bal": 705.36,
     "cash_dkk_bal": 0
   },
   "ntfy": {
@@ -79,9 +79,9 @@
       "entry_date": "2026-12-22"
     },
     "MO": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
+      "mode": "HOLD_PROTECT",
+      "shares_held": 9.2196,
+      "blended_gav": 76.34,
       "tranche_budget": 905.88,
       "reason": "Pullback to daily SMA 50 ($76.02) in steady uptrend; awaiting dip into $74.8-$75.8 then 15m reclaim > $76.25.",
       "watch_zones": [
@@ -101,7 +101,9 @@
       "price_updated_at": "21:17 CET",
       "session_vwap": 76.14,
       "vol_ok": true,
-      "vol_ratio": 0.09
+      "vol_ratio": 0.09,
+      "tranches_filled": 1,
+      "entry_date": "2026-12-22"
     },
     "PEP": {
       "mode": "ACTIVE_WATCH",
@@ -228,6 +230,15 @@
       "shares": 8.5941,
       "price": 105.39,
       "gav": 105.39,
+      "reason": "Bought on dip confirm"
+    },
+    {
+      "date": "2026-12-22",
+      "ticker": "MO",
+      "action": "BUY",
+      "shares": 9.2196,
+      "price": 76.34,
+      "gav": 76.34,
       "reason": "Bought on dip confirm"
     }
   ]
