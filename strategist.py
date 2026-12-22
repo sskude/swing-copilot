@@ -331,6 +331,22 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
 
     return pb
 
+def sync_stated_stops(data):
+    for sym, pos in data.get("positions", {}).items():
+        if pos.get("mode") == "HOLD_PROTECT" and float(pos.get("shares_held", 0) or 0) > 0:
+            m = re.search(
+                r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)",
+                pos.get("reason", ""),
+                re.IGNORECASE,
+            )
+            if m:
+                stated = round(float(m.group(1)), 2)
+                cur_stop = float(pos.get("stop_15m_below") or 0)
+                last_px = float(pos.get("last_price") or 0)
+                if stated > cur_stop and (last_px <= 0 or stated < last_px):
+                    pos["stop_15m_below"] = stated
+    return data
+
 if __name__ == "__main__":
     now_cph, force = datetime.now(CPH_TZ), "--force" in sys.argv
     only_tk = sys.argv[sys.argv.index("--ticker") + 1].strip().upper() if ("--ticker" in sys.argv and sys.argv.index("--ticker") + 1 < len(sys.argv)) else None
@@ -357,21 +373,7 @@ if __name__ == "__main__":
         ai_res = call_gemini_strategist(sub_pb, mdata, now_cph)
         for t in target_list:
             pb = merge_with_guardrails(pb, ai_res, mdata, now_cph, target_ticker=t)
-            
-        for sym, pos in pb.get("positions", {}).items():
-            if pos.get("mode") == "HOLD_PROTECT" and float(pos.get("shares_held", 0) or 0) > 0:
-                m = re.search(
-                    r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)",
-                    pos.get("reason", ""),
-                    re.IGNORECASE,
-                )
-                if m:
-                    stated = round(float(m.group(1)), 2)
-                    cur_stop = float(pos.get("stop_15m_below") or 0)
-                    last_px = float(pos.get("last_price") or 0)
-                    if stated > cur_stop and (last_px <= 0 or stated < last_px):
-                        pos["stop_15m_below"] = stated
-
+        pb = sync_stated_stops(pb)
         save_playbook(pb)
         lbl = ", ".join(target_list)
         summary = " | ".join(f"{t}: {ai_res['positions'][t]['reason']}" for t in target_list)
@@ -381,21 +383,7 @@ if __name__ == "__main__":
         ai_res = call_gemini_strategist(pb, mdata, now_cph)
         upd = merge_with_guardrails(pb, ai_res, mdata, now_cph)
         upd["account"]["last_brief_date"] = today_s
-
-        for sym, pos in pb.get("positions", {}).items():
-            if pos.get("mode") == "HOLD_PROTECT" and float(pos.get("shares_held", 0) or 0) > 0:
-                m = re.search(
-                    r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)",
-                    pos.get("reason", ""),
-                    re.IGNORECASE,
-                )
-                if m:
-                    stated = round(float(m.group(1)), 2)
-                    cur_stop = float(pos.get("stop_15m_below") or 0)
-                    last_px = float(pos.get("last_price") or 0)
-                    if stated > cur_stop and (last_px <= 0 or stated < last_px):
-                        pos["stop_15m_below"] = stated
-        
+        upd = sync_stated_stops(upd)
         save_playbook(upd)
         srcs = "/".join(sorted({f"{v['price_source']}+{v['news_source']}" for k, v in mdata.items() if not k.startswith("_")}))
         send_ntfy(pb["ntfy"]["topic"], f"Pluto Sync ({now_cph.strftime('%a %d %b')} | FX {upd['account']['usd_dkk_rate']} | {srcs})", ai_res["daily_brief"], priority="default", tags="chart_with_upwards_trend")
