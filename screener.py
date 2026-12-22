@@ -165,11 +165,14 @@ def run_screener(target_slots=4, force=False, dry_run=False):
         print("Watchlist already holds top candidates:", new_empty_syms)
         return
 
-    for old_s in empty_syms:
-        if old_s not in new_empty_syms:
-            positions.pop(old_s, None)
+    dropped_syms = [s for s in empty_syms if s not in new_empty_syms]
+    for old_s in dropped_syms:
+        positions.pop(old_s, None)
 
-    tranche_usd = pb["account"].get("tranche_budget_usd", 900.0)
+    acc = pb["account"]
+    tranche_usd = float(acc.get("tranche_budget_usd", 900.0))
+    fx = float(acc.get("usd_dkk_rate", 6.95))
+
     for c in chosen:
         sym = c["symbol"]
         if sym not in positions:
@@ -178,7 +181,7 @@ def run_screener(target_slots=4, force=False, dry_run=False):
                 "shares_held": 0,
                 "blended_gav": 0,
                 "tranche_budget": tranche_usd,
-                "reason": f"Screener pick (Score {c['score']}, RSI {c['rsi14']}, {c['dist_ema20_pct']:+.1f}% vs 20EMA, ATR {c['atr_pct']}%)",
+                "reason": f"Quant pullback candidate (Score {c['score']} · RSI {c['rsi14']} · {c['dist_ema20_pct']:+.1f}% vs 20 EMA · ATR {c['atr_pct']}%). Awaiting AI dip-zone levels.",
                 "watch_zones": [],
                 "dip_zone_min": None,
                 "dip_zone_max": None,
@@ -191,9 +194,18 @@ def run_screener(target_slots=4, force=False, dry_run=False):
             }
 
     save_playbook(pb)
-    summary = "\n".join([f"• {c['symbol']} (${c['price']}): Score {c['score']} | RSI {c['rsi14']} | {c['dist_ema20_pct']:+.1f}% vs 20EMA" for c in chosen])
+    lines = [
+        f"🔍 {c['symbol']} (${c['price']:.2f}) · Score {c['score']} · RSI {c['rsi14']} · {c['dist_ema20_pct']:+.1f}% vs 20EMA · ATR {c['atr_pct']}%"
+        for c in chosen
+    ]
+    dropped_line = f"\nDropped: {', '.join(dropped_syms)}" if dropped_syms else ""
+    footer = f"\n────────────────────\nTarget Allocation: ${tranche_usd:.2f} ({tranche_usd * fx:,.0f} DKK)/slot{dropped_line}"
     print("Rotated empty watchlist slots to:", new_empty_syms)
-    send_ntfy(pb["ntfy"]["topic"], f"Screener Watchlist Update ({now_cph.strftime('%a %d %b')})", summary)
+    send_ntfy(
+        pb["ntfy"]["topic"],
+        f"Watchlist Rotation ({now_cph.strftime('%a %d %b')}) · {len(chosen)} New",
+        "\n".join(lines) + footer,
+    )
 
 if __name__ == "__main__":
     run_screener(
