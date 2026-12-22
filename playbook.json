@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9767,
+    "usd_dkk_rate": 6.9773,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 30430.11,
     "total_budget_usd": 2717.63,
@@ -84,7 +84,7 @@
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Consolidating near 20 EMA and 50 SMA. Watching for 15m reclaim confirmation above $259.25.",
+      "reason": "Consolidating near daily EMA 20 and SMA 50 support. Watching for 15m reclaim confirmation.",
       "watch_zones": [
         255.2,
         257.8
@@ -106,7 +106,7 @@
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Holding support above 50 SMA. Awaiting confirmed 15m close back above 20 EMA for entry.",
+      "reason": "Holding support above daily SMA 50. Awaiting confirmed 15m close back above EMA 20.",
       "watch_zones": [
         300.5,
         303.0
