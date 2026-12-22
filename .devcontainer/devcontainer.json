@@ -5,7 +5,7 @@
     "codespaces": {
       "openFiles": [
         "README.md",
-        "index.html"
+        "docs/index.html"
       ]
     },
     "vscode": {
@@ -18,7 +18,7 @@
   },
   "updateContentCommand": "[ -f packages.txt ] && sudo apt update && sudo apt upgrade -y && sudo xargs apt install -y <packages.txt; [ -f requirements.txt ] && pip3 install --user -r requirements.txt; echo '✅ Packages installed and Requirements met'",
   "postAttachCommand": {
-    "server": "python3 -m http.server 8000"
+    "server": "python3 -m http.server 8000 -d docs"
   },
   "portsAttributes": {
     "8000": {
