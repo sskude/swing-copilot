@@ -1,10 +1,10 @@
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, time as dt_time, timedelta
 import requests
 import yfinance as yf
 
-from copilot.config import CPH_TZ, FH_HOST, FH_KEY, TD_HOST, TD_KEY
-from copilot.indicators import calc_strategist_indicators
+from copilot.config import CPH_TZ, FH_HOST, FH_KEY, NY_TZ, TD_HOST, TD_KEY
+from copilot.indicators import calc_strategist_indicators, compute_session_vwap
 
 _TD_CALL_TIMESTAMPS = []
 
