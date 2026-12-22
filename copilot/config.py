@@ -1,8 +1,10 @@
 import os
 import pytz
+from zoneinfo import ZoneInfo
 
 PLAYBOOK_FILE = "playbook.json"
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
+NY_TZ = ZoneInfo("America/New_York")
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = "gemini-3.8-flash"
