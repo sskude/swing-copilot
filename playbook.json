@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9848,
+    "usd_dkk_rate": 6.984,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 33662.67,
     "total_budget_usd": 2717.63,
@@ -23,34 +23,6 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "GS": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Position closed. Running AI strategist for fresh levels...",
-      "tranche_budget": 905.88,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        814,
-        819
-      ],
-      "dip_zone_min": 814,
-      "dip_zone_max": 819,
-      "dip_confirm_15m_close_above": 820.8,
-      "stop_15m_below": null,
-      "last_alert_bar": "2026-12-22 11:45:00",
-      "dip_zone_touched": true,
-      "session_date": "2026-12-22",
-      "last_price": 809.92,
-      "price_updated_at": "20:01 CET",
-      "vol_ok": true,
-      "vol_ratio": 0.03,
-      "prev_close": 822.92,
-      "entry_date": null,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "session_vwap": 809.9
-    },
     "GE": {
       "mode": "HOLD_PROTECT",
       "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Boeing 777X engine testing progress underpins bullish momentum toward expansion targets.",
@@ -79,57 +51,62 @@
       "dead_money_warned": false,
       "session_vwap": 347.72
     },
-    "ALL": {
+    "PCAR": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Pullback testing converging 20 EMA and 50 SMA ($258.2); awaiting dip into $255.0-$257.5 support then 15m reclaim above $258.8 backed by buyback momentum.",
+      "reason": "Pullback to daily EMA 20 ($106.21) in steady uptrend; awaiting dip into $103.5-$104.9 then 15m reclaim > $105.15.",
       "watch_zones": [
-        255,
-        257.5
+        103.5,
+        104.9
       ],
-      "dip_zone_min": 255,
-      "dip_zone_max": 257.5,
-      "dip_confirm_15m_close_above": 258.8,
-      "stop_15m_below": 255.18,
+      "dip_zone_min": 103.5,
+      "dip_zone_max": 104.9,
+      "dip_confirm_15m_close_above": 105.15,
+      "stop_15m_below": 103.62,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "",
-      "last_price": 258.78,
-      "prev_close": 256.24,
-      "price_updated_at": "20:01 CET",
-      "session_date": "2026-12-22",
-      "session_vwap": 259.73,
-      "vol_ok": true,
-      "vol_ratio": 0.02
+      "last_alert_bar": ""
     },
-    "ECL": {
+    "MO": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 905.88,
-      "reason": "Consolidating above 50 SMA ($300.9) and 20 EMA ($303.8); awaiting dip into $300.5-$303.0 support band then 15m candle close above $304.50 to confirm swing reversal.",
+      "reason": "Pullback to daily SMA 50 ($76.02) in steady uptrend; awaiting dip into $74.8-$75.8 then 15m reclaim > $76.25.",
       "watch_zones": [
-        300.5,
-        303
+        74.8,
+        75.8
       ],
-      "dip_zone_min": 300.5,
-      "dip_zone_max": 303,
-      "dip_confirm_15m_close_above": 304.5,
-      "stop_15m_below": 300.24,
-      "dip_zone_touched": true,
+      "dip_zone_min": 74.8,
+      "dip_zone_max": 75.8,
+      "dip_confirm_15m_close_above": 76.25,
+      "stop_15m_below": 75.18,
+      "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "",
-      "last_price": 303.51,
-      "prev_close": 302.02,
-      "price_updated_at": "20:01 CET",
-      "session_date": "2026-12-22",
-      "session_vwap": 303.67,
-      "vol_ok": true,
-      "vol_ratio": 0.0
+      "last_alert_bar": ""
+    },
+    "PEP": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 905.88,
+      "reason": "Pullback to daily EMA 20 ($138.54) in steady uptrend; awaiting dip into $136.6-$137.9 then 15m reclaim > $138.85.",
+      "watch_zones": [
+        136.6,
+        137.9
+      ],
+      "dip_zone_min": 136.6,
+      "dip_zone_max": 137.9,
+      "dip_confirm_15m_close_above": 138.85,
+      "stop_15m_below": 136.91,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
