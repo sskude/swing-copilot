@@ -311,7 +311,7 @@ function countTradingDays(entryStr){
 function getEffectiveStop(p){
   const saved = +p.stop_15m_below || 0;
   if((+p.shares_held || 0) <= 0 || !p.reason) return saved || null;
-  const m = p.reason.match(/(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)/i);
+  const m = p.reason.match(/(?:stop|trail(?:ing)?)(?:\s+\w+){0,2}\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)/i);
   const stated = m ? +m[1] : 0;
   const best = Math.max(saved, stated);
   return best > 0 ? +best.toFixed(2) : null;
