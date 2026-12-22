@@ -1,4 +1,4 @@
-name: Daily Watchlist Screener
+name: Watchlist Screener
 
 on:
   workflow_dispatch:
@@ -19,9 +19,13 @@ on:
         options:
           - "false"
           - "true"
-          
+
 permissions:
   contents: write
+
+concurrency:
+  group: playbook-writer
+  cancel-in-progress: false
 
 jobs:
   screen:
@@ -49,7 +53,7 @@ jobs:
           [ "${{ github.event.inputs.force }}" = "true" ] && FLAGS="$FLAGS --force"
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && FLAGS="$FLAGS --dry-run"
           python screener.py $FLAGS
-      
+
       - name: Run Strategist for rotated tickers only
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -61,13 +65,31 @@ jobs:
             echo "Running Strategist directly for rotated ticker(s): $CHANGED"
             python strategist.py --ticker "$CHANGED" --force
           fi
-      
+
       - name: Commit and push updated playbook
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@github.com"
-          git add playbook.json
-          if ! git diff --staged --quiet; then
+          if ! git diff --quiet playbook.json; then
+            git add playbook.json
             git commit -m "chore: rotate watchlist via screener"
-            git push
+            if ! git pull --rebase origin main; then
+              git rebase --abort
+              git pull --no-edit origin main
+              FLAGS=""
+              [ "${{ github.event.inputs.force }}" = "true" ] && FLAGS="$FLAGS --force"
+              [ "${{ github.event.inputs.dry_run }}" = "true" ] && FLAGS="$FLAGS --dry-run"
+              python screener.py $FLAGS
+              CHANGED=$(git diff playbook.json | grep -E '^\+\s*"[A-Z0-9.-]+":\s*\{' | sed -E 's/^\+\s*"([^"]+)".*/\1/' | paste -sd "," -)
+              if [ -n "$CHANGED" ]; then
+                python strategist.py --ticker "$CHANGED" --force
+              fi
+              git add playbook.json
+              git commit --amend --no-edit
+            fi
+            git push origin main
           fi
