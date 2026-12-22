@@ -7,9 +7,13 @@ on:
         description: 'Send a test ntfy push notification'
         required: false
         default: 'false'
-  
+
 permissions:
   contents: write
+
+concurrency:
+  group: playbook-writer
+  cancel-in-progress: false
 
 jobs:
   watch:
@@ -37,12 +41,20 @@ jobs:
           fi
 
       - name: Commit updated playbook state
+        env:
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
         run: |
-          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.email "github-actions[bot]@github.com"
           git config --local user.name "github-actions[bot]"
           if ! git diff --quiet playbook.json; then
             git add playbook.json
             git commit -m "chore: update watcher state [skip ci]"
-            git pull --rebase origin main
-            git push
+            if ! git pull --rebase origin main; then
+              git rebase --abort
+              git pull --no-edit origin main
+              python watcher.py
+              git add playbook.json
+              git commit --amend --no-edit
+            fi
+            git push origin main
           fi
