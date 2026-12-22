@@ -4,10 +4,18 @@ import pytz
 PLAYBOOK_FILE = "playbook.json"
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
 
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = "gemini-3.8-flash"
+TD_KEY = os.environ.get("TWELVEDATA_API_KEY", "").strip()
 FH_KEY = os.environ.get("FINNHUB_API_KEY", "").strip()
+
 NTFY_HOST = "ntfy" + ".sh"
+TD_HOST = "api" + ".twelvedata.com"
 FH_HOST = "finnhub" + ".io"
+GEMINI_HOST = "generativelanguage" + ".googleapis.com"
 WIKI_BASE = "https://en." + "wikipedia.org/wiki/"
+
+WEEKEND_GAP_TICKERS = {"COIN", "HOOD", "MSTR", "MARA", "RIOT", "CLSK", "IBIT", "ETHA", "BITO"}
 
 FALLBACK_UNIVERSE = [
     "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "AVGO", "TSLA", "AMD", "NFLX",
