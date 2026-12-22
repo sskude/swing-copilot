@@ -144,3 +144,118 @@ def gather_market_context(tickers):
             "recent_headlines": headlines,
         }
     return context
+
+def is_closed_rth_bar(bar_dt_ny, now_ny):
+    return (
+        bar_dt_ny.date() == now_ny.date()
+        and dt_time(9, 30) <= bar_dt_ny.time() <= dt_time(15, 45)
+        and (bar_dt_ny + timedelta(minutes=15)) <= now_ny
+    )
+
+def get_bar_td(ticker):
+    if not TD_KEY:
+        return None
+    try:
+        now_ny = datetime.now(NY_TZ)
+        resp = requests.get(
+            f"https://{TD_HOST}/time_series",
+            params={
+                "symbol": ticker,
+                "interval": "15min",
+                "timezone": "America/New_York",
+                "outputsize": 160,
+                "apikey": TD_KEY,
+            },
+            timeout=10,
+        ).json()
+        vals = resp.get("values", [])
+        if not vals:
+            return None
+        live_px = float(vals[0]["close"])
+        rth_closed, rth_vols = [], []
+        for v in vals:
+            dt_ny = datetime.strptime(v["datetime"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=NY_TZ)
+            vol = float(v.get("volume", 0))
+            if dt_time(9, 30) <= dt_ny.time() <= dt_time(15, 45) and (dt_ny + timedelta(minutes=15)) <= now_ny and vol > 0:
+                rth_vols.append((dt_ny.time(), vol))
+            if is_closed_rth_bar(dt_ny, now_ny):
+                rth_closed.append({
+                    "time": v["datetime"],
+                    "bar_t": dt_ny.time(),
+                    "open": float(v["open"]),
+                    "high": float(v["high"]),
+                    "low": float(v["low"]),
+                    "close": float(v["close"]),
+                    "volume": vol,
+                })
+        if not rth_closed:
+            return None
+        latest = rth_closed[0]
+        tod_vols = [vol for t, vol in rth_vols[1:] if t == latest["bar_t"]][:5]
+        hist_vols = tod_vols if len(tod_vols) >= 2 else [vol for _, vol in rth_vols[1:21]]
+        vol_sma = (sum(hist_vols) / len(hist_vols)) if hist_vols else 0.0
+        chrono_today = list(reversed(rth_closed))
+        return {
+            "time": latest["time"],
+            "open": latest["open"],
+            "high": latest["high"],
+            "low": latest["low"],
+            "close": latest["close"],
+            "volume": latest["volume"],
+            "vol_sma": vol_sma,
+            "live": live_px,
+            "session_vwap": compute_session_vwap(chrono_today),
+            "today_lows": [b["low"] for b in chrono_today],
+            "source": "TwelveData",
+        }
+    except Exception:
+        return None
+
+def get_bar_yf(ticker):
+    try:
+        now_ny = datetime.now(NY_TZ)
+        df = yf.download(ticker, period="7d", interval="15m", prepost=False, progress=False)
+        if df.empty:
+            return None
+        if getattr(df.columns, "nlevels", 1) > 1:
+            df.columns = df.columns.get_level_values(0)
+        df.index = df.index.tz_localize("UTC").tz_convert(NY_TZ) if df.index.tz is None else df.index.tz_convert(NY_TZ)
+        df = df.between_time("09:30", "15:45")
+        if df.empty:
+            return None
+        live_px = float(df["Close"].iloc[-1])
+        closed_df = df[df.index + timedelta(minutes=15) <= now_ny]
+        today_df = closed_df[closed_df.index.date == now_ny.date()]
+        if today_df.empty:
+            return None
+        latest = today_df.iloc[-1]
+        prior_df = closed_df.iloc[:-1]
+        tod_vols = prior_df[prior_df.index.time == latest.name.time()]["Volume"]
+        tod_vols = tod_vols[tod_vols > 0].iloc[-5:]
+        if len(tod_vols) >= 2:
+            vol_sma = float(tod_vols.mean())
+        else:
+            hist_vols = prior_df["Volume"].iloc[-20:][prior_df["Volume"].iloc[-20:] > 0]
+            vol_sma = float(hist_vols.mean()) if not hist_vols.empty else 0.0
+        chrono_today = [
+            {"high": float(row["High"]), "low": float(row["Low"]), "close": float(row["Close"]), "volume": float(row["Volume"])}
+            for _, row in today_df.iterrows()
+        ]
+        return {
+            "time": latest.name.strftime("%Y-%m-%d %H:%M:%S"),
+            "open": float(latest["Open"]),
+            "high": float(latest["High"]),
+            "low": float(latest["Low"]),
+            "close": float(latest["Close"]),
+            "volume": float(latest["Volume"]),
+            "vol_sma": vol_sma,
+            "live": live_px,
+            "session_vwap": compute_session_vwap(chrono_today),
+            "today_lows": [float(x) for x in today_df["Low"]],
+            "source": "yfinance",
+        }
+    except Exception:
+        return None
+
+def get_last_completed_15m_bar(ticker):
+    return get_bar_td(ticker) or get_bar_yf(ticker)
