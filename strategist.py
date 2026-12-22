@@ -1,4 +1,4 @@
-import copy, json, os, pytz, requests, sys, time, yfinance as yf
+import copy, json, os, pytz, re, requests, sys, time, yfinance as yf
 from datetime import datetime, timedelta
 
 PLAYBOOK_FILE, CPH_TZ = "playbook.json", pytz.timezone("Europe/Copenhagen")
@@ -265,26 +265,6 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
         dconf = new_p.get("dip_confirm_15m_close_above")
         new_stop = new_p.get("stop_15m_below")
 
-        if dmin is not None and dmax is not None:
-            dmin, dmax = min(float(dmin), float(dmax)), max(float(dmin), float(dmax))
-            min_buf = max(0.05, round(m_atr * 0.35, 2)) if m_atr > 0 else round(dmax * 0.004, 2)
-            if dconf is None or float(dconf) < dmax + min_buf:
-                dconf = round(dmax + min_buf, 2)
-            else:
-                dconf = round(float(dconf), 2)
-
-            if new_stop is not None:
-                atr_stop_dist = max(d_atr * 0.55, m_atr * 1.35) if (d_atr > 0 or m_atr > 0) else (dconf * 0.02)
-                max_stop_dist = min(max(atr_stop_dist, dconf * 0.014), dconf * 0.035)
-                pct_floor = round(dconf - max_stop_dist, 2)
-                pct_ceiling = round(min(dmin - 0.15, dconf * 0.9860), 2)
-                if pct_ceiling < pct_floor:
-                    pct_ceiling = pct_floor
-                new_stop = round(max(pct_floor, min(float(new_stop), pct_ceiling)), 2)
-
-        cur["dip_zone_min"] = dmin
-        cur["dip_zone_max"] = dmax
-        cur["dip_confirm_15m_close_above"] = dconf
         for legacy_k in ("profit_target", "breakout_15m_close_above", "breakout_stop_15m_below"):
             cur.pop(legacy_k, None)
 
@@ -295,12 +275,42 @@ def merge_with_guardrails(pb, ai_res, market_data=None, now_cph=None, target_tic
             old_stop = cur.get("stop_15m_below")
             floor_candidates = [float(old_stop)] if old_stop is not None else []
             if new_stop is not None:
-                floor_candidates.append(float(new_stop))
+                floor_candidates.append(round(float(new_stop), 2))
+            m_reason = re.search(
+                r"(?:stop|trail(?:ing)?)\s+(?:ratcheted|raised|moved|set|at|to)\s+(?:to\s+)?\$?(\d+(?:\.\d+)?)",
+                cur["reason"],
+                re.IGNORECASE,
+            )
+            if m_reason:
+                stated_stop = round(float(m_reason.group(1)), 2)
+                if latest_px <= 0 or stated_stop < latest_px:
+                    floor_candidates.append(stated_stop)
             if gav > 0 and latest_px >= gav * 1.015:
                 floor_candidates.append(round(gav * 1.0015, 2))
             if floor_candidates:
                 cur["stop_15m_below"] = max(floor_candidates)
         else:
+            if dmin is not None and dmax is not None:
+                dmin, dmax = min(float(dmin), float(dmax)), max(float(dmin), float(dmax))
+                min_buf = max(0.05, round(m_atr * 0.35, 2)) if m_atr > 0 else round(dmax * 0.004, 2)
+                if dconf is None or float(dconf) < dmax + min_buf:
+                    dconf = round(dmax + min_buf, 2)
+                else:
+                    dconf = round(float(dconf), 2)
+
+                if new_stop is not None:
+                    atr_stop_dist = max(d_atr * 0.55, m_atr * 1.35) if (d_atr > 0 or m_atr > 0) else (dconf * 0.02)
+                    max_stop_dist = min(max(atr_stop_dist, dconf * 0.014), dconf * 0.035)
+                    pct_floor = round(dconf - max_stop_dist, 2)
+                    pct_ceiling = round(min(dmin - 0.15, dconf * 0.9860), 2)
+                    if pct_ceiling < pct_floor:
+                        pct_ceiling = pct_floor
+                    new_stop = round(max(pct_floor, min(float(new_stop), pct_ceiling)), 2)
+
+            cur["dip_zone_min"] = dmin
+            cur["dip_zone_max"] = dmax
+            cur["dip_confirm_15m_close_above"] = dconf
+
             proposed_mode = new_p.get("mode", "ACTIVE_WATCH")
             d_atr_pct = float(ind.get("daily_atr_pct") or 0)
             if now_cph and now_cph.weekday() == 4:
