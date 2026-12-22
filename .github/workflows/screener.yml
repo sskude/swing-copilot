@@ -1,4 +1,4 @@
-name: Watchlist Screener
+name: Daily Watchlist Screener
 
 on:
   workflow_dispatch:
