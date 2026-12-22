@@ -88,7 +88,7 @@ def gather_market_context(tickers):
     for sym in tickers:
         tk = yf.Ticker(sym)
         td_d = td_get("time_series", {"symbol": sym, "interval": "1day", "outputsize": 60})
-        td_i = td_get("time_series", {"symbol": sym, "interval": "15min", "outputsize": 40, "prepost": "true"})
+        td_i = td_get("time_series", {"symbol": sym, "interval": "15min", "outputsize": 40})
         all_days, intra_bars, p_src = [], [], "TwelveData"
 
         if td_d and td_d.get("values"):
