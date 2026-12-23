@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9843,
+    "usd_dkk_rate": 7.0002,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2717.63,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 905.88,
     "tranche_budget_usd": 905.88,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-22",
+    "last_brief_date": "2026-12-23",
     "last_eod_date": "2026-12-22",
     "cash_usd_bal": 0.18,
     "cash_dkk_bal": 0
@@ -25,14 +25,14 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Boeing 777X engine testing progress underpins bullish momentum toward expansion targets.",
+      "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Aerospace engine investments reinforce bullish momentum toward expansion targets.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
       "tranches_filled": 1,
       "watch_zones": [
         334.8,
-        340
+        340.0
       ],
       "dip_zone_min": 334.8,
       "dip_zone_max": 340,
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 905.88,
-      "reason": "Pullback to daily EMA 20 ($106.21) in steady uptrend; awaiting dip into $103.5-$104.9 then 15m reclaim > $105.15.",
+      "reason": "Holding steady uptrend above rising 20 EMA with price action consolidating near recent highs. Core commercial vehicle demand provides underlying valuation support.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 905.88,
-      "reason": "Pullback to daily SMA 50 ($76.02) in steady uptrend; awaiting dip into $74.8-$75.8 then 15m reclaim > $76.25.",
+      "reason": "Holding steady uptrend above daily SMA 50 support as defensive consumer sentiment persists. Resilient cash generation buffers broader market volatility.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 905.88,
-      "reason": "Pullback to daily EMA 20 ($138.54) in steady uptrend; awaiting dip into $136.6-$137.9 then 15m reclaim > $138.85.",
+      "reason": "Holding steady uptrend above rising 20 EMA while defending key moving average support. Ongoing activist shareholder interest continues to underpin structural value.",
       "watch_zones": [
         136.6,
         137.9
