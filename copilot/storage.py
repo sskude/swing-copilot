@@ -1,6 +1,6 @@
 import json
 import re
-from copilot.config import PLAYBOOK_FILE
+from copilot.config import PLAYBOOK_FILE, MAX_SLOTS
 
 def load_playbook():
     with open(PLAYBOOK_FILE, "r", encoding="utf-8") as f:
@@ -14,7 +14,7 @@ def sync_tranche_budgets(pb):
     acc, positions = pb["account"], pb["positions"]
     total_shares = sum(float(p.get("shares_held", 0) or 0) for p in positions.values())
     if total_shares == 0:
-        n_tickers = len(positions) or 3
+        n_tickers = len(positions) or MAX_SLOTS
         max_tr = acc.get("max_tranches", 1)
         cash = float(acc["cash_usd"])
         acc["total_budget_usd"] = round(cash, 2)
