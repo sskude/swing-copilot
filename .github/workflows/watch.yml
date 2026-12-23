@@ -7,6 +7,12 @@ on:
         description: 'Send a test ntfy push notification'
         required: false
         default: 'false'
+        type: boolean
+      send_recap:
+        description: 'Send EOD portfolio recap now'
+        required: false
+        default: 'false'
+        type: boolean
 
 permissions:
   contents: write
@@ -36,6 +42,8 @@ jobs:
         run: |
           if [ "${{ github.event.inputs.test_ntfy }}" == "true" ]; then
             python watcher.py --test
+          elif [ "${{ github.event.inputs.send_recap }}" == "true" ]; then
+            python watcher.py --recap
           else
             python watcher.py
           fi
