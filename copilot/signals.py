@@ -1,5 +1,5 @@
 from datetime import datetime, time, timedelta
-from copilot.config import CPH_TZ, NY_TZ
+from copilot.config import CPH_TZ, MAX_SLOTS, NY_TZ
 from copilot.market_data import get_last_completed_15m_bar
 from copilot.notify import send_ntfy
 
@@ -81,7 +81,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     above_vwap = (vwap <= 0) or (close_p >= vwap)
     is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= time(14, 30))
     tranche = min(
-        float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / 3, 2)),
+        float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / MAX_SLOTS, 2)),
         round(max(0.0, float(account.get("cash_usd", 0)) - 1.0), 2),
     )
 
