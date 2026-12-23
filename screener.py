@@ -2,10 +2,10 @@ import sys
 from datetime import datetime, timedelta
 import yfinance as yf
 
-from copilot.config import CPH_TZ
+from copilot.config import CPH_TZ, MAX_SLOTS
 from copilot.indicators import score_pullback_df
 from copilot.notify import send_ntfy
-from copilot.storage import load_playbook, make_watch_position, save_playbook
+from copilot.storage import load_playbook, make_watch_position, save_playbook, sync_tranche_budgets
 from copilot.universe import get_dynamic_universe, has_upcoming_earnings
 
 def scan_universe_batch(universe, exclude_syms):
@@ -25,7 +25,7 @@ def scan_universe_batch(universe, exclude_syms):
     candidates.sort(key=lambda x: x["score"], reverse=True)
     return candidates
 
-def run_screener(target_slots=4, force=False, dry_run=False):
+def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False):
     now_cph = datetime.now(CPH_TZ)
     if not force and not dry_run and now_cph.weekday() >= 5:
         return
@@ -82,6 +82,7 @@ def run_screener(target_slots=4, force=False, dry_run=False):
         if sym not in positions:
             positions[sym] = make_watch_position(c, tranche_usd)
 
+    tranche_usd = sync_tranche_budgets(pb)
     save_playbook(pb)
     lines = [
         f"🔍 {c['symbol']} (${c['price']:.2f}) · Score {c['score']} · RSI {c['rsi14']} · {c['dist_ema20_pct']:+.1f}% vs 20EMA · ATR {c['atr_pct']}%"
@@ -98,7 +99,7 @@ def run_screener(target_slots=4, force=False, dry_run=False):
 
 if __name__ == "__main__":
     run_screener(
-        target_slots=4,
+        target_slots=MAX_SLOTS,
         force="--force" in sys.argv,
         dry_run="--dry-run" in sys.argv,
     )
