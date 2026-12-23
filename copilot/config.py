@@ -3,6 +3,7 @@ import pytz
 from zoneinfo import ZoneInfo
 
 PLAYBOOK_FILE = "playbook.json"
+MAX_SLOTS = 4
 CPH_TZ = pytz.timezone("Europe/Copenhagen")
 NY_TZ = ZoneInfo("America/New_York")
 
