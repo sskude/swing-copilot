@@ -22,6 +22,11 @@ def main():
         send_ntfy(pb["ntfy"]["topic"], "Pluto Co-Pilot Feed Verified!", msg, priority="high", tags="white_check_mark")
         sys.exit(0)
 
+    if "--recap" in sys.argv:
+        if maybe_send_eod_recap(pb, now_ny.replace(hour=16, minute=15), now_cph):
+            save_playbook(pb)
+        sys.exit(0)
+
     sync_stated_stops(pb)
     updated = any([
         evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"])
