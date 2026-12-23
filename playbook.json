@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0002,
+    "usd_dkk_rate": 7.0076,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2717.63,
@@ -25,7 +25,7 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding strong uptrend well above rising 20 EMA while pressing fresh 10d highs. Aerospace engine investments reinforce bullish momentum toward expansion targets.",
+      "reason": "Holding strong above the rising 20 EMA while pressing fresh 10-day highs on robust aerospace demand. Aerospace expansion targets continue to reinforce bullish momentum.",
       "tranche_budget": 905.88,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 905.88,
-      "reason": "Holding steady uptrend above rising 20 EMA with price action consolidating near recent highs. Core commercial vehicle demand provides underlying valuation support.",
+      "reason": "Maintaining steady uptrend above moving averages with price consolidating near recent highs. Solid commercial vehicle recovery catalysts provide fundamental valuation support.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 905.88,
-      "reason": "Holding steady uptrend above daily SMA 50 support as defensive consumer sentiment persists. Resilient cash generation buffers broader market volatility.",
+      "reason": "Defending daily SMA 50 support as defensive consumer sentiment and strong cash generation sustain momentum. Resilient dividend profiles buffer broader market volatility.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 905.88,
-      "reason": "Holding steady uptrend above rising 20 EMA while defending key moving average support. Ongoing activist shareholder interest continues to underpin structural value.",
+      "reason": "Holding firmly above key moving averages while defending recent support zones against market churn. Ongoing activist shareholder interest continues to underpin structural value.",
       "watch_zones": [
         136.6,
         137.9
