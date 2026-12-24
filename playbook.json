@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9942,
+    "usd_dkk_rate": 6.9906,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2800,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-23",
+    "last_brief_date": "2026-12-24",
     "last_eod_date": "2026-12-23",
     "cash_usd_bal": 0.18,
     "cash_dkk_bal": 0
@@ -25,7 +25,7 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Holding strong above the rising 20 EMA while pressing fresh 10-day highs on robust aerospace demand. Aerospace expansion targets continue to reinforce bullish momentum.",
+      "reason": "Trading well above the rising 20 EMA ($338.3) and pressing new 10-day highs near $356.5. Clearance toward the $360 psychological barrier is supported by robust aerospace engine demand and Eva Air order momentum.",
       "tranche_budget": 700,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -37,7 +37,7 @@
       "dip_zone_min": 334.8,
       "dip_zone_max": 340,
       "dip_confirm_15m_close_above": 348.5,
-      "stop_15m_below": 351.76,
+      "stop_15m_below": 352.19,
       "last_alert_bar": "2026-12-23 15:45:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-23",
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 700,
-      "reason": "Maintaining steady uptrend above moving averages with price consolidating near recent highs. Solid commercial vehicle recovery catalysts provide fundamental valuation support.",
+      "reason": "Consolidating right along the 20 EMA ($106.3) while eyeing overhead resistance at the 10-day high of $109.5. Freight equipment cycle recovery thesis and solid value multiples continue to underpin the steady technical base.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "Defending daily SMA 50 support as defensive consumer sentiment and strong cash generation sustain momentum. Resilient dividend profiles buffer broader market volatility.",
+      "reason": "Holding constructively above the rising 20 EMA ($76.4) and 50 SMA as price tests resistance near the $78.6 10-day high. Agreed terms on the Imperial Brands acquisition provide strong structural backing amid steady yield demand.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "Holding firmly above key moving averages while defending recent support zones against market churn. Ongoing activist shareholder interest continues to underpin structural value.",
+      "reason": "Defending support above both the 20 EMA ($138.7) and 50 SMA as shares push toward overhead resistance at the $141.6 swing high. Stable defensive staples inflows and ongoing activist engagement sustain the constructive setup.",
       "watch_zones": [
         136.6,
         137.9
