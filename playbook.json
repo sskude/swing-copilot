@@ -15,7 +15,7 @@
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-24",
-    "last_eod_date": "2026-12-23",
+    "last_eod_date": "2026-12-24",
     "cash_usd_bal": 0.18,
     "cash_dkk_bal": 0
   },
@@ -41,11 +41,11 @@
       "last_alert_bar": "2026-12-24 11:15:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-24",
-      "last_price": 360.24,
-      "price_updated_at": "19:01 CET",
+      "last_price": 360.12,
+      "price_updated_at": "22:16 CET",
       "vol_ok": false,
       "vol_ratio": 0.32,
-      "prev_close": 349.22,
+      "prev_close": 356.07,
       "entry_date": "2026-12-18",
       "stop_breach_count": 0,
       "dead_money_warned": false,
@@ -71,13 +71,13 @@
       "last_alert_bar": "2026-12-24 10:30:00",
       "session_date": "2026-12-24",
       "last_price": 107.53,
-      "price_updated_at": "19:46 CET",
+      "price_updated_at": "22:16 CET",
       "session_vwap": 107.14,
       "vol_ok": true,
       "vol_ratio": 5.18,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 103.51
+      "prev_close": 106.28
     },
     "MO": {
       "mode": "HOLD_PROTECT",
@@ -98,14 +98,14 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-22 15:00:00",
       "session_date": "2026-12-24",
-      "last_price": 77.46,
-      "price_updated_at": "18:46 CET",
+      "last_price": 77.42,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 76.98,
       "vol_ok": true,
       "vol_ratio": 0.17,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 75.8
+      "prev_close": 76.83
     },
     "PEP": {
       "mode": "HOLD_PROTECT",
@@ -127,13 +127,13 @@
       "last_alert_bar": "2026-12-24 12:00:00",
       "session_date": "2026-12-24",
       "last_price": 141.93,
-      "price_updated_at": "19:46 CET",
+      "price_updated_at": "22:16 CET",
       "session_vwap": 141.13,
       "vol_ok": true,
       "vol_ratio": 4.41,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 136.83
+      "prev_close": 139.7
     }
   },
   "trade_history": [
