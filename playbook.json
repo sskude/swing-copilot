@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9906,
+    "usd_dkk_rate": 6.9893,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2800,
@@ -25,14 +25,14 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Trading well above the rising 20 EMA ($338.3) and pressing new 10-day highs near $356.5. Clearance toward the $360 psychological barrier is supported by robust aerospace engine demand and Eva Air order momentum.",
+      "reason": "Trending strongly above rising 20 EMA ($338.3) while consolidating near fresh 10-day highs ($356.5). Clearance toward psychological resistance at $360 is fueled by commercial aerospace momentum and Eva Air order flow.",
       "tranche_budget": 700,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
       "tranches_filled": 1,
       "watch_zones": [
         334.8,
-        340
+        340.0
       ],
       "dip_zone_min": 334.8,
       "dip_zone_max": 340,
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 700,
-      "reason": "Consolidating right along the 20 EMA ($106.3) while eyeing overhead resistance at the 10-day high of $109.5. Freight equipment cycle recovery thesis and solid value multiples continue to underpin the steady technical base.",
+      "reason": "Basing along converging 20 EMA ($106.3) and 50 SMA with overhead resistance capped at the $109.5 10-day high. Class 8 truck replacement cycle tailwinds and undemanding value multiples support constructive consolidation.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "Holding constructively above the rising 20 EMA ($76.4) and 50 SMA as price tests resistance near the $78.6 10-day high. Agreed terms on the Imperial Brands acquisition provide strong structural backing amid steady yield demand.",
+      "reason": "Holding support above rising 20 EMA ($76.4) and 50 SMA while approaching secondary resistance at the $78.6 high. Formal board backing for the Imperial Brands buyout provides a steady M&A floor alongside defensive yield.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "Defending support above both the 20 EMA ($138.7) and 50 SMA as shares push toward overhead resistance at the $141.6 swing high. Stable defensive staples inflows and ongoing activist engagement sustain the constructive setup.",
+      "reason": "Holding firm above cluster of 20 EMA ($138.7) and 50 SMA while testing resistance below the $141.6 swing top. Defensive staple flows and constructive activist dialogues continue to stabilize the multiday rebound.",
       "watch_zones": [
         136.6,
         137.9
