@@ -2,7 +2,7 @@ from datetime import datetime, time, timedelta
 from copilot.config import CPH_TZ, MAX_SLOTS, NY_TZ
 from copilot.market_data import get_last_completed_15m_bar
 from copilot.notify import send_ntfy
-from exchange_calendars import count_nyse_sessions, get_nyse_session
+from copilot.exchange_calendars import count_nyse_sessions, get_nyse_session
 
 def fmt_usd_dkk(usd_val, fx, signed=True):
     dkk_val = usd_val * fx
