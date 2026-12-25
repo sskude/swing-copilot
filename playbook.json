@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 6.9851,
+    "usd_dkk_rate": 6.9836,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2800,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-24",
+    "last_brief_date": "2026-12-25",
     "last_eod_date": "2026-12-24",
     "cash_usd_bal": 0.18,
     "cash_dkk_bal": 0
@@ -25,7 +25,7 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "Trending strongly above rising 20 EMA ($338.3) while consolidating near fresh 10-day highs ($356.5). Clearance toward psychological resistance at $360 is fueled by commercial aerospace momentum and Eva Air order flow.",
+      "reason": "GE Aerospace trends strongly above the rising 20 EMA ($339.8) while consolidating near fresh 10-day highs ($361.6). Ongoing commercial aerospace momentum and strong order flow continue to fuel upward structural progress.",
       "tranche_budget": 700,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 700,
-      "reason": "Basing along converging 20 EMA ($106.3) and 50 SMA with overhead resistance capped at the $109.5 10-day high. Class 8 truck replacement cycle tailwinds and undemanding value multiples support constructive consolidation.",
+      "reason": "PCAR consolidates along converging 20 EMA ($106.4) and 50 SMA support levels with resistance near the $109.0 swing high. Class 8 truck replacement cycle tailwinds continue to reinforce its constructive base.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "Holding support above rising 20 EMA ($76.4) and 50 SMA while approaching secondary resistance at the $78.6 high. Formal board backing for the Imperial Brands buyout provides a steady M&A floor alongside defensive yield.",
+      "reason": "MO holds firm above its rising 20 EMA ($76.6) and 50 SMA while pressing secondary resistance near the $77.5 high. Formal board backing for the Imperial Brands buyout maintains a reliable M&A floor.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "Holding firm above cluster of 20 EMA ($138.7) and 50 SMA while testing resistance below the $141.6 swing top. Defensive staple flows and constructive activist dialogues continue to stabilize the multiday rebound.",
+      "reason": "PEP maintains position above the 20 EMA ($139.0) cluster and 50 SMA while testing resistance below the $142.1 swing top. Defensive consumer staple inflows continue to support the ongoing multiday rebound.",
       "watch_zones": [
         136.6,
         137.9
