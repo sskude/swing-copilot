@@ -7,6 +7,7 @@ from copilot.notify import send_ntfy
 from copilot.recap import maybe_send_eod_recap
 from copilot.signals import evaluate_ticker
 from copilot.storage import load_playbook, save_playbook, sync_stated_stops
+from copilot.exchange_calendars import get_nyse_session
 
 def main():
     pb = load_playbook()
@@ -23,8 +24,12 @@ def main():
         sys.exit(0)
 
     if "--recap" in sys.argv:
-        if maybe_send_eod_recap(pb, now_ny.replace(hour=16, minute=15), now_cph):
+        if maybe_send_eod_recap(pb, now_ny, now_cph, force=True):
             save_playbook(pb)
+        sys.exit(0)
+
+    is_open, _, _ = get_nyse_session(now_ny)
+    if not is_open:
         sys.exit(0)
 
     sync_stated_stops(pb)
