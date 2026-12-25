@@ -4,7 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: "Force run even on weekends or when slots look full"
+        description: "Force run even when slots look full"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      ignore_holiday:
+        description: "Run even on NYSE holidays or weekends"
         required: false
         default: "false"
         type: choice
@@ -51,6 +59,7 @@ jobs:
         run: |
           FLAGS=""
           [ "${{ github.event.inputs.force }}" = "true" ] && FLAGS="$FLAGS --force"
+          [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && FLAGS="$FLAGS --ignore-holiday"
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && FLAGS="$FLAGS --dry-run"
           python screener.py $FLAGS
 
@@ -63,7 +72,9 @@ jobs:
           CHANGED=$(git diff playbook.json | grep -E '^\+\s*"[A-Z0-9.-]+":\s*\{' | sed -E 's/^\+\s*"([^"]+)".*/\1/' | paste -sd "," -)
           if [ -n "$CHANGED" ]; then
             echo "Running Strategist directly for rotated ticker(s): $CHANGED"
-            python strategist.py --ticker "$CHANGED" --force
+            STRAT_FLAGS="--force"
+            [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && STRAT_FLAGS="$STRAT_FLAGS --ignore-holiday"
+            python strategist.py --ticker "$CHANGED" $STRAT_FLAGS
           fi
 
       - name: Commit and push updated playbook
@@ -82,11 +93,14 @@ jobs:
               git pull --no-edit origin main
               FLAGS=""
               [ "${{ github.event.inputs.force }}" = "true" ] && FLAGS="$FLAGS --force"
+              [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && FLAGS="$FLAGS --ignore-holiday"
               [ "${{ github.event.inputs.dry_run }}" = "true" ] && FLAGS="$FLAGS --dry-run"
               python screener.py $FLAGS
               CHANGED=$(git diff playbook.json | grep -E '^\+\s*"[A-Z0-9.-]+":\s*\{' | sed -E 's/^\+\s*"([^"]+)".*/\1/' | paste -sd "," -)
               if [ -n "$CHANGED" ]; then
-                python strategist.py --ticker "$CHANGED" --force
+                STRAT_FLAGS="--force"
+                [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && STRAT_FLAGS="$STRAT_FLAGS --ignore-holiday"
+                python strategist.py --ticker "$CHANGED" $STRAT_FLAGS
               fi
               git add playbook.json
               git commit --amend --no-edit
