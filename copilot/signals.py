@@ -2,6 +2,7 @@ from datetime import datetime, time, timedelta
 from copilot.config import CPH_TZ, MAX_SLOTS, NY_TZ
 from copilot.market_data import get_last_completed_15m_bar
 from copilot.notify import send_ntfy
+from copilot.exchange_calendars import get_nyse_session
 
 def fmt_usd_dkk(usd_val, fx, signed=True):
     dkk_val = usd_val * fx
@@ -43,7 +44,12 @@ def count_trading_days(entry_date_str, now_ny):
 
 def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     now_ny, now_cph = datetime.now(NY_TZ), datetime.now(CPH_TZ)
-    if now_ny.weekday() >= 5 or not (time(9, 45) <= now_ny.time() <= time(16, 10)):
+    is_open, open_dt, close_dt = get_nyse_session(now_ny)
+    if not is_open:
+        return False
+    start_t = (open_dt + timedelta(minutes=15)).time()
+    end_t = (close_dt + timedelta(minutes=10)).time()
+    if not (start_t <= now_ny.time() <= end_t):
         return False
 
     bar = get_last_completed_15m_bar(ticker)
@@ -79,7 +85,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
     fx = float(account.get("usd_dkk_rate", 6.95))
     bullish_close = close_p > open_p
     above_vwap = (vwap <= 0) or (close_p >= vwap)
-    is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= time(14, 30))
+    is_friday_cutoff = (now_ny.weekday() == 4) and (now_ny.time() >= (close_dt - timedelta(minutes=90)).time())
     tranche = min(
         float(pos.get("tranche_budget") or account.get("tranche_budget_usd") or round(float(account.get("cash_usd", 0)) / MAX_SLOTS, 2)),
         round(max(0.0, float(account.get("cash_usd", 0)) - 1.0), 2),
@@ -108,7 +114,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 pos["dip_zone_touched"] = True
                 changed = True
 
-        if is_friday_cutoff or now_ny.time() < time(10, 0):
+        if is_friday_cutoff or now_ny.time() < (open_dt + timedelta(minutes=30)).time():
             return changed
 
         above_stop = (not stop_p) or (low_p > float(stop_p))
@@ -198,7 +204,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Locked Floor: {fmt_usd_dkk(locked_usd, fx)}"
             )
             priority, tags = "default", "shield"
-        elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= time(10, 30):
+        elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= (open_dt + timedelta(minutes=60)).time():
             new_dead_stop = round(min(bar.get("today_lows", [low_p])) * 0.9985, 2)
             pos["dead_money_warned"] = True
             changed = True
