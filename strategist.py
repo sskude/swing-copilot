@@ -8,7 +8,7 @@ from copilot.guardrails import merge_with_guardrails
 from copilot.market_data import fetch_usd_dkk, gather_market_context
 from copilot.notify import send_ntfy
 from copilot.storage import load_playbook, save_playbook, sync_stated_stops, sync_tranche_budgets
-from exchange_calendars import get_nyse_session
+from copilot.exchange_calendars import get_nyse_session
 
 def parse_args(argv):
     force = "--force" in argv
