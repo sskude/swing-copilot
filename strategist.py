@@ -12,20 +12,24 @@ from copilot.exchange_calendars import get_nyse_session
 
 def parse_args(argv):
     force = "--force" in argv
+    ignore_holiday = "--ignore-holiday" in argv
     only_tk = None
     if "--ticker" in argv and argv.index("--ticker") + 1 < len(argv):
         only_tk = argv[argv.index("--ticker") + 1].strip().upper()
         force = True
-    return force, only_tk
+    return force, ignore_holiday, only_tk
 
 def main():
     now_cph = datetime.now(CPH_TZ)
     now_ny = datetime.now(NY_TZ)
-    force, only_tk = parse_args(sys.argv)
+    force, ignore_holiday, only_tk = parse_args(sys.argv)
     today_s = now_cph.strftime("%Y-%m-%d")
 
     is_open, _, _ = get_nyse_session(now_ny)
-    if not force and (not is_open or now_cph.hour != 15):
+    if not is_open and not ignore_holiday:
+        print(f"NYSE closed on {now_ny.strftime('%Y-%m-%d')}; skipping strategist.")
+        sys.exit(0)
+    if not force and now_cph.hour != 15:
         sys.exit(0)
 
     pb = load_playbook()
