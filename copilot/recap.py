@@ -1,16 +1,19 @@
-from datetime import time
+from datetime import timedelta
 import yfinance as yf
 from copilot.notify import send_ntfy
 from copilot.signals import count_trading_days, fmt_usd_dkk
+from copilot.exchange_calendars import get_nyse_session
 
-def maybe_send_eod_recap(pb, now_ny, now_cph):
+def maybe_send_eod_recap(pb, now_ny, now_cph, force=False):
     today_s = now_ny.strftime("%Y-%m-%d")
-    if (
-        now_ny.weekday() >= 5
-        or not (time(16, 5) <= now_ny.time() <= time(16, 35))
-        or pb["account"].get("last_eod_date") == today_s
-    ):
-        return False
+    if not force:
+        is_open, _, close_dt = get_nyse_session(now_ny)
+        if not is_open:
+            return False
+        recap_start = (close_dt + timedelta(minutes=5)).time()
+        recap_end = (close_dt + timedelta(minutes=35)).time()
+        if not (recap_start <= now_ny.time() <= recap_end) or pb["account"].get("last_eod_date") == today_s:
+            return False
 
     acc = pb["account"]
     fx = float(acc.get("usd_dkk_rate", 6.95))
