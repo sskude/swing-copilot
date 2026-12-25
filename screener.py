@@ -2,11 +2,12 @@ import sys
 from datetime import datetime, timedelta
 import yfinance as yf
 
-from copilot.config import CPH_TZ, MAX_SLOTS
+from copilot.config import CPH_TZ, MAX_SLOTS, NY_TZ
 from copilot.indicators import score_pullback_df
 from copilot.notify import send_ntfy
 from copilot.storage import load_playbook, make_watch_position, save_playbook, sync_tranche_budgets
 from copilot.universe import get_dynamic_universe, has_upcoming_earnings
+from copilot.exchange_calendars import get_nyse_session
 
 def scan_universe_batch(universe, exclude_syms):
     syms = [s for s in universe if s not in exclude_syms]
@@ -27,7 +28,9 @@ def scan_universe_batch(universe, exclude_syms):
 
 def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False):
     now_cph = datetime.now(CPH_TZ)
-    if not force and not dry_run and now_cph.weekday() >= 5:
+    now_ny = datetime.now(NY_TZ)
+    is_open, _, _ = get_nyse_session(now_ny)
+    if not force and not dry_run and not is_open:
         return
 
     pb = load_playbook()
@@ -74,7 +77,7 @@ def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False):
         positions.pop(old_s, None)
 
     acc = pb["account"]
-    tranche_usd = float(acc.get("tranche_budget_usd", 900.0))
+    tranche_usd = float(acc.get("tranche_budget_usd", 700.0))
     fx = float(acc.get("usd_dkk_rate", 6.95))
 
     for c in chosen:
