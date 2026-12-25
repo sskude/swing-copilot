@@ -2,12 +2,13 @@ import copy
 import sys
 from datetime import datetime
 
-from copilot.config import CPH_TZ
+from copilot.config import CPH_TZ, NY_TZ
 from copilot.gemini_client import call_gemini_strategist
 from copilot.guardrails import merge_with_guardrails
 from copilot.market_data import fetch_usd_dkk, gather_market_context
 from copilot.notify import send_ntfy
 from copilot.storage import load_playbook, save_playbook, sync_stated_stops, sync_tranche_budgets
+from exchange_calendars import get_nyse_session
 
 def parse_args(argv):
     force = "--force" in argv
@@ -19,10 +20,12 @@ def parse_args(argv):
 
 def main():
     now_cph = datetime.now(CPH_TZ)
+    now_ny = datetime.now(NY_TZ)
     force, only_tk = parse_args(sys.argv)
     today_s = now_cph.strftime("%Y-%m-%d")
 
-    if not force and (now_cph.weekday() >= 5 or now_cph.hour != 15):
+    is_open, _, _ = get_nyse_session(now_ny)
+    if not force and (not is_open or now_cph.hour != 15):
         sys.exit(0)
 
     pb = load_playbook()
