@@ -120,7 +120,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Order: ${usd_amt:.2f} (~{shares:.4f} sh · Fee ${fee:.2f})\n"
                 f"{stop_line}"
             )
-            tags = "white_check_mark"
+            priority, tags = "high", "white_check_mark"
             pos["dip_zone_touched"] = False
 
     elif mode == "HOLD_PROTECT" and float(pos.get("shares_held", 0)) > 0:
@@ -153,7 +153,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                     f"Order: Sell 100% ({held:.4f} sh · GAV ${gav:.2f})\n"
                     f"Est P&L: {fmt_usd_dkk(open_usd, fx)} ({open_pct:+.1f}%)"
                 )
-                priority, tags = "urgent", "rotating_light"
+                priority, tags = "high", "rotating_light"
             else:
                 title = f"WARN {ticker} (1/2) - Close ${close_p:.2f} <= ${float(stop_p):.2f}"
                 body = (
@@ -174,7 +174,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Stop raised: {old_stop_str}${tight_trail:.2f} (-1.2% tight trail)\n"
                 f"Locked Profit: {fmt_usd_dkk(locked_usd, fx)}"
             )
-            priority, tags = "default", "shield"
+            priority, tags = "low", "shield"
         elif gav > 0 and close_p >= round(gav * 1.030, 2) and (not stop_p or mid_trail > float(stop_p)):
             pos["stop_15m_below"] = mid_trail
             locked_usd = (mid_trail - gav) * held
@@ -184,7 +184,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Stop raised: {old_stop_str}${mid_trail:.2f} (-1.8% trail)\n"
                 f"Locked Profit: {fmt_usd_dkk(locked_usd, fx)}"
             )
-            priority, tags = "default", "shield"
+            priority, tags = "low", "shield"
         elif gav > 0 and close_p >= round(gav * 1.015, 2) and (not stop_p or float(stop_p) < be_stop):
             pos["stop_15m_below"] = be_stop
             locked_usd = (be_stop - gav) * held
@@ -194,7 +194,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Stop raised: {old_stop_str}${be_stop:.2f} (Breakeven + fee buffer)\n"
                 f"Locked Floor: {fmt_usd_dkk(locked_usd, fx)}"
             )
-            priority, tags = "default", "shield"
+            priority, tags = "low", "shield"
         elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= (open_dt + timedelta(minutes=60)).time():
             new_dead_stop = round(min(bar.get("today_lows", [low_p])) * 0.9985, 2)
             pos["dead_money_warned"] = True
