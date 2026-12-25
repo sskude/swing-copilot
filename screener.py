@@ -90,17 +90,18 @@ def select_diversified_candidates(ranked, held_syms, returns_df, target_count, d
                 return chosen
     return chosen
 
-def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False):
+def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False, ignore_holiday=False):
     now_cph = datetime.now(CPH_TZ)
     now_ny = datetime.now(NY_TZ)
     is_open, _, _ = get_nyse_session(now_ny)
-    if not force and not dry_run and not is_open:
+    if not is_open and not dry_run and not ignore_holiday:
+        print(f"NYSE closed on {now_ny.strftime('%Y-%m-%d')}; skipping screener.")
         return
     pb = load_playbook()
     positions = pb.get("positions", {})
     held_syms = [s for s, p in positions.items() if float(p.get("shares_held", 0) or 0) > 0]
     empty_syms = [s for s in positions.keys() if s not in held_syms]
-    if not dry_run and not empty_syms and len(positions) >= target_slots:
+    if not force and not dry_run and not empty_syms and len(positions) >= target_slots:
         print("All slots currently held; skipping screener rotation.")
         return
     universe = get_dynamic_universe()
@@ -153,4 +154,5 @@ if __name__ == "__main__":
         target_slots=MAX_SLOTS,
         force="--force" in sys.argv,
         dry_run="--dry-run" in sys.argv,
+        ignore_holiday="--ignore-holiday" in sys.argv,
     )
