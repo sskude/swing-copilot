@@ -1,11 +1,6 @@
 name: Daily Watchlist Screener
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - 'playbook.json'
   workflow_dispatch:
     inputs:
       force:
@@ -42,7 +37,6 @@ concurrency:
 
 jobs:
   screen:
-    if: github.actor != 'github-actions[bot]' && github.actor != 'swing-copilot-bot'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
