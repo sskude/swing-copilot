@@ -54,7 +54,7 @@ async function handleFill() {
     if (p.shares_held === 0) {
       p.mode = 'ACTIVE_WATCH'; p.blended_gav = 0; p.tranches_filled = 0; p.stop_15m_below = null; delete p.profit_target;
       p.dip_zone_touched = false; p.entry_date = null; p.stop_breach_count = 0; p.dead_money_warned = false;
-      p.reason = 'Position closed. Running AI strategist for fresh levels...';
+      p.reason = 'Position closed. Scanning for best replacement...';
       closedTicker = true;
     }
     pb.trade_history.push({ date: dt, ticker: k, action: 'SELL', shares: sh, price: pr, gav, pnl_usd: pnl, pnl_pct: pct, reason: rsn });
@@ -67,8 +67,7 @@ async function handleFill() {
   setTab('play');
   await commitPlaybook(`Admin: ${act} ${sh} ${k}`, render);
   if (closedTicker) {
-    const allFlat = Object.values(pb.positions).every(pos => !pos.shares_held || +pos.shares_held === 0);
-    await triggerStrategist(allFlat ? '' : k, callbacks);
+    await triggerScreener(callbacks);
   }
 }
 
