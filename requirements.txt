@@ -1,5 +1,7 @@
 yfinance
 requests
 pytz
+pandas
+pandas-market-calendars
 lxml
 html5lib
