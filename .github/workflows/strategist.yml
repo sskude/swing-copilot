@@ -8,6 +8,11 @@ on:
         required: false
         type: boolean
         default: true
+      ignore_holiday:
+        description: 'Run even on NYSE holidays or weekends'
+        required: false
+        type: boolean
+        default: false
       ticker:
         description: 'Optional single ticker symbol (e.g. AMD)'
         required: false
@@ -43,12 +48,14 @@ jobs:
           TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
+          EXTRA=""
+          [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && EXTRA="$EXTRA --ignore-holiday"
           if [ -n "${{ github.event.inputs.ticker }}" ]; then
-            python strategist.py --ticker "${{ github.event.inputs.ticker }}"
+            python strategist.py --ticker "${{ github.event.inputs.ticker }}" $EXTRA
           elif [ "${{ github.event.inputs.force }}" = "true" ]; then
-            python strategist.py --force
+            python strategist.py --force $EXTRA
           else
-            python strategist.py
+            python strategist.py $EXTRA
           fi
 
       - name: Commit updated playbook.json
@@ -65,12 +72,14 @@ jobs:
             if ! git pull --rebase origin main; then
               git rebase --abort
               git pull --no-edit origin main
+              EXTRA=""
+              [ "${{ github.event.inputs.ignore_holiday }}" = "true" ] && EXTRA="$EXTRA --ignore-holiday"
               if [ -n "${{ github.event.inputs.ticker }}" ]; then
-                python strategist.py --ticker "${{ github.event.inputs.ticker }}"
+                python strategist.py --ticker "${{ github.event.inputs.ticker }}" $EXTRA
               elif [ "${{ github.event.inputs.force }}" = "true" ]; then
-                python strategist.py --force
+                python strategist.py --force $EXTRA
               else
-                python strategist.py
+                python strategist.py $EXTRA
               fi
               git add playbook.json
               git commit --amend --no-edit
