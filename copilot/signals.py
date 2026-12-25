@@ -2,7 +2,7 @@ from datetime import datetime, time, timedelta
 from copilot.config import CPH_TZ, MAX_SLOTS, NY_TZ
 from copilot.market_data import get_last_completed_15m_bar
 from copilot.notify import send_ntfy
-from copilot.exchange_calendars import get_nyse_session
+from exchange_calendars import count_nyse_sessions, get_nyse_session
 
 def fmt_usd_dkk(usd_val, fx, signed=True):
     dkk_val = usd_val * fx
@@ -29,16 +29,7 @@ def count_trading_days(entry_date_str, now_ny):
     if not entry_date_str:
         return 0
     try:
-        start_d = datetime.strptime(entry_date_str, "%Y-%m-%d").date()
-        end_d = now_ny.date()
-        if end_d <= start_d:
-            return 0
-        days, cur = 0, start_d + timedelta(days=1)
-        while cur <= end_d:
-            if cur.weekday() < 5:
-                days += 1
-            cur += timedelta(days=1)
-        return days
+        return count_nyse_sessions(entry_date_str, now_ny.strftime("%Y-%m-%d"))
     except Exception:
         return 0
 
