@@ -25,7 +25,7 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "GE Aerospace trends strongly above the rising 20 EMA ($339.8) while consolidating near fresh 10-day highs ($361.6). Ongoing commercial aerospace momentum and strong order flow continue to fuel upward structural progress.",
+      "reason": "GE trades firmly above the rising 20 EMA ($339.8) while probing fresh 10-day highs near $361.6. Persistent commercial aerospace backlog expansion and aftermarket engine service demand sustain strong multiday upside momentum.",
       "tranche_budget": 700,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -37,7 +37,7 @@
       "dip_zone_min": 334.8,
       "dip_zone_max": 340,
       "dip_confirm_15m_close_above": 348.5,
-      "stop_15m_below": 356.94,
+      "stop_15m_below": 357.27,
       "last_alert_bar": "2026-12-24 11:15:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-24",
@@ -56,7 +56,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 700,
-      "reason": "PCAR consolidates along converging 20 EMA ($106.4) and 50 SMA support levels with resistance near the $109.0 swing high. Class 8 truck replacement cycle tailwinds continue to reinforce its constructive base.",
+      "reason": "PCAR holds constructive footing above converging 20 EMA ($106.4) and 50 SMA support while eyeing the $109.1 swing high. Steady fleet replacement orders and commercial truck demand continue to reinforce the ongoing accumulation base.",
       "watch_zones": [
         103.5,
         104.9
@@ -84,7 +84,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "MO holds firm above its rising 20 EMA ($76.6) and 50 SMA while pressing secondary resistance near the $77.5 high. Formal board backing for the Imperial Brands buyout maintains a reliable M&A floor.",
+      "reason": "MO trades above rising 20 EMA ($76.6) and 50 SMA support as price challenges key resistance near the $77.5 10-day peak. Deal progression and formal board support for the Imperial Brands joint buyout maintain a resilient valuation floor.",
       "watch_zones": [
         74.8,
         75.8
@@ -112,7 +112,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "PEP maintains position above the 20 EMA ($139.0) cluster and 50 SMA while testing resistance below the $142.1 swing top. Defensive consumer staple inflows continue to support the ongoing multiday rebound.",
+      "reason": "PEP extends higher above the 20 EMA ($139.0) and 50 SMA cluster while testing resistance at the $142.1 swing top. Defensive rotation into consumer staples and pricing power stability reinforce the broader recovery trend.",
       "watch_zones": [
         136.6,
         137.9
