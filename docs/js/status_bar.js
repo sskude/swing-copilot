@@ -17,10 +17,12 @@ export function buildStatusHtml(k, p) {
   const held = +p.shares_held || 0, gav = +p.blended_gav || 0;
   const upct = (held > 0 && gav > 0) ? ((px - gav) / gav) * 100 : 0;
   const effStop = getEffectiveStop(p);
+  const beTargetStop = gav > 0 ? +(gav * 1.0015).toFixed(2) : 0;
+  const beLocked = held > 0 && gav > 0 && (upct >= 1.5 || (effStop !== null && effStop >= beTargetStop));
 
   let nextGoalPx = null, nextGoalLbl = '';
   if (held > 0 && gav > 0) {
-    if (upct < 1.5) { nextGoalPx = +(gav * 1.015).toFixed(2); nextGoalLbl = '+1.5% BE $' + nextGoalPx; }
+    if (!beLocked) { nextGoalPx = +(gav * 1.015).toFixed(2); nextGoalLbl = '+1.5% BE $' + nextGoalPx; }
     else if (upct < 3.0) { nextGoalPx = +(gav * 1.030).toFixed(2); nextGoalLbl = '+3% Trail $' + nextGoalPx; }
     else if (upct < 6.0) { nextGoalPx = +(gav * 1.060).toFixed(2); nextGoalLbl = '+6% Tight $' + nextGoalPx; }
   }
@@ -70,22 +72,32 @@ export function buildStatusHtml(k, p) {
       else if (breaches >= 2) stopLbl = '🚨 Stop Confirmed (2/2 Exit)';
       rows.push([stopLbl, `-$${riskUsd.toFixed(2)} (-${riskDkk} DKK · ${pct(effStop)}%)`]);
     }
-    const lockedStop = Math.max(effStop || 0, gav * 1.0015).toFixed(2);
+    const lockedStop = Math.max(effStop || 0, beTargetStop).toFixed(2);
     const trail3 = Math.max(effStop || 0, px * 0.982).toFixed(2);
     const trail6 = Math.max(effStop || 0, px * 0.988).toFixed(2);
     if (upct >= 6.0) {
       rows.push(['🔥 +6.0% Tight Trail', `Trailing -1.2% ($${trail6})`]);
     } else if (upct >= 3.0) {
       rows.push(['🚀 +3.0% Trail Active', `Trail $${trail3} · +6% @ $${(gav * 1.06).toFixed(2)}`]);
-    } else if (upct >= 1.5) {
+    } else if (beLocked) {
       rows.push(['✅ +1.5% BE Lock', `Stop $${lockedStop} · +3% @ $${(gav * 1.03).toFixed(2)}`]);
     } else {
       rows.push(['⏳ +1.5% BE Lock', `Needs +${(1.5 - upct).toFixed(2)}% ($${(gav * 1.015).toFixed(2)})`]);
     }
     if (p.entry_date) {
       const daysHeld = countTradingDays(p.entry_date);
-      const dmTxt = p.dead_money_warned ? `<b style="color:#f59e0b">Day ${daysHeld}/3 · Dead-Money Flagged</b>` : `Day ${daysHeld}/3 (${p.entry_date})`;
-      rows.push([p.dead_money_warned ? '⚠️ Hold Timer' : '📅 Hold Timer', dmTxt]);
+      const daysSincePeak = p.high_water_date ? countTradingDays(p.high_water_date) : 0;
+      const showFailedLaunch = Boolean(p.dead_money_warned) && upct < 1.5;
+      const showMomentumStall = upct >= 1.5 && daysHeld >= 4 && daysSincePeak >= 3 && px <= (+p.high_water_price || Infinity);
+      let dmTxt = daysHeld > 3 && p.high_water_price
+        ? `Day ${daysHeld} (Peak $${(+p.high_water_price).toFixed(2)})`
+        : `Day ${daysHeld}/3 (${p.entry_date})`;
+      if (showFailedLaunch) {
+        dmTxt = `<b style="color:#f59e0b">Day ${daysHeld}/3 · Dead-Money Flagged</b>`;
+      } else if (showMomentumStall) {
+        dmTxt = `<b style="color:#f59e0b">Day ${daysHeld} (Peak ${daysSincePeak}d ago) · Momentum Stall</b>`;
+      }
+      rows.push([(showFailedLaunch || showMomentumStall) ? '⚠️ Hold Timer' : '📅 Hold Timer', dmTxt]);
     }
   } else {
     rows.push([inHours ? '✅ Session Window' : '⏳ Session Window', inHours ? 'Active (15:45–22:10 CET)' : 'Opens 15:45 CET']);
