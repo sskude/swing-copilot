@@ -134,6 +134,13 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
         tight_trail = round(close_p * 0.988, 2)
         old_stop_str = f"${float(stop_p):.2f} → " if stop_p else ""
 
+        prev_hw = float(pos.get("high_water_price") or 0.0)
+        if prev_hw <= 0 or close_p > prev_hw:
+            pos["high_water_price"] = round(max(gav, close_p), 2)
+            pos["high_water_date"] = today_ny_s
+            changed = True
+        days_since_peak = count_trading_days(pos.get("high_water_date"), now_ny)
+
         if stop_p and close_p <= float(stop_p):
             breaches = int(pos.get("stop_breach_count", 0)) + 1
             pos["stop_breach_count"] = breaches
@@ -165,6 +172,8 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
             pos["stop_breach_count"] = 0
             changed = True
 
+        past_first_hour = now_ny.time() >= (open_dt + timedelta(minutes=60)).time()
+
         if gav > 0 and close_p >= round(gav * 1.060, 2) and (not stop_p or tight_trail > float(stop_p)):
             pos["stop_15m_below"] = tight_trail
             locked_usd = (tight_trail - gav) * held
@@ -195,7 +204,7 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 f"Locked Floor: {fmt_usd_dkk(locked_usd, fx)}"
             )
             priority, tags = "low", "shield"
-        elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and now_ny.time() >= (open_dt + timedelta(minutes=60)).time():
+        elif gav > 0 and days_held >= 3 and close_p < round(gav * 1.015, 2) and not pos.get("dead_money_warned") and past_first_hour:
             new_dead_stop = round(min(bar.get("today_lows", [low_p])) * 0.9985, 2)
             pos["dead_money_warned"] = True
             changed = True
@@ -206,6 +215,19 @@ def evaluate_ticker(ticker, pos, account, ntfy_cfg):
                 body = (
                     f"{ticker} stalled below +1.5% after {days_held}d (Close ${close_p:.2f} vs GAV ${gav:.2f}) [{src}]\n"
                     f"Stop tightened: {old_stop_str}${new_dead_stop:.2f} (Floor {fmt_usd_dkk(floor_usd, fx)})"
+                )
+                priority, tags = "default", "hourglass_flowing_sand"
+        elif gav > 0 and days_held >= 4 and close_p >= round(gav * 1.015, 2) and days_since_peak >= 3 and not pos.get("dead_money_warned") and past_first_hour:
+            stall_stop = round(max(min(bar.get("today_lows", [low_p])) * 0.9985, close_p * 0.991), 2)
+            pos["dead_money_warned"] = True
+            changed = True
+            if not stop_p or stall_stop > float(stop_p):
+                pos["stop_15m_below"] = stall_stop
+                floor_usd = (stall_stop - gav) * held
+                title = f"MOMENTUM STALL {ticker} (Peak {days_since_peak}d ago) - Stop ${stall_stop:.2f}"
+                body = (
+                    f"{ticker} made no new high in {days_since_peak}d (Close ${close_p:.2f} vs Peak ${pos['high_water_price']:.2f}) [{src}]\n"
+                    f"Stop tightened: {old_stop_str}${stall_stop:.2f} (Locked {fmt_usd_dkk(floor_usd, fx)})"
                 )
                 priority, tags = "default", "hourglass_flowing_sand"
 
