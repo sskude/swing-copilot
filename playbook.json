@@ -41,15 +41,17 @@
       "last_alert_bar": "2026-12-24 11:15:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-28",
-      "last_price": 359.56,
-      "price_updated_at": "16:02 CET",
+      "last_price": 359.63,
+      "price_updated_at": "16:16 CET",
       "vol_ok": true,
       "vol_ratio": 0.06,
       "prev_close": 356.07,
       "entry_date": "2026-12-18",
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "session_vwap": 359.65
+      "session_vwap": 359.62,
+      "high_water_price": 359.54,
+      "high_water_date": "2026-12-28"
     },
     "PCAR": {
       "mode": "HOLD_PROTECT",
@@ -70,14 +72,16 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-24 10:30:00",
       "session_date": "2026-12-28",
-      "last_price": 107.31,
-      "price_updated_at": "16:02 CET",
-      "session_vwap": 107.41,
+      "last_price": 107.58,
+      "price_updated_at": "16:16 CET",
+      "session_vwap": 107.45,
       "vol_ok": true,
       "vol_ratio": 0.01,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 106.28
+      "prev_close": 106.28,
+      "high_water_price": 107.58,
+      "high_water_date": "2026-12-28"
     },
     "MO": {
       "mode": "HOLD_PROTECT",
@@ -98,14 +102,16 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-22 15:00:00",
       "session_date": "2026-12-28",
-      "last_price": 77.15,
-      "price_updated_at": "16:02 CET",
-      "session_vwap": 77.14,
+      "last_price": 77.17,
+      "price_updated_at": "16:16 CET",
+      "session_vwap": 77.13,
       "vol_ok": true,
-      "vol_ratio": 0.03,
+      "vol_ratio": 0.02,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 76.83
+      "prev_close": 76.83,
+      "high_water_price": 77.13,
+      "high_water_date": "2026-12-28"
     },
     "PEP": {
       "mode": "HOLD_PROTECT",
@@ -126,14 +132,16 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-24 12:00:00",
       "session_date": "2026-12-28",
-      "last_price": 142.06,
-      "price_updated_at": "16:02 CET",
-      "session_vwap": 142.13,
+      "last_price": 142.35,
+      "price_updated_at": "16:16 CET",
+      "session_vwap": 142.16,
       "vol_ok": true,
       "vol_ratio": 0.05,
       "tranches_filled": 1,
       "entry_date": "2026-12-22",
-      "prev_close": 139.7
+      "prev_close": 139.7,
+      "high_water_price": 142.34,
+      "high_water_date": "2026-12-28"
     }
   },
   "trade_history": [
