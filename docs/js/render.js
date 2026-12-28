@@ -93,24 +93,31 @@ export function render() {
 
   if (state.selTk && pb.positions[state.selTk]) {
     const k = state.selTk, p = pb.positions[k], val = v => v != null ? v : '';
+    const held = +p.shares_held || 0;
     const modeLbl = { ACTIVE_WATCH: '🔍 Monitoring', HOLD_PROTECT: '🛡️ Trailing', NO_TRADE_EVENT_HOLD: '⏸️ Paused' };
     const modes = ['ACTIVE_WATCH', 'HOLD_PROTECT', 'NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => `<option value="${m}"${p.mode === m ? ' selected' : ''}>${modeLbl[m] || m}</option>`).join('');
 
-    g('pos_card').innerHTML = `<div class="card"><h3><span>${k} · ${p.shares_held} sh @ $${(p.blended_gav || 0).toFixed(2)}</span><small>${p.tranches_filled || 0}/1 tranche</small></h3>` +
+    const hdrTitle = held > 0 ? `${k} · ${held} sh @ $${(p.blended_gav || 0).toFixed(2)}` : `${k} · Watching`;
+    const hdrSub = held > 0 ? 'Holding' : `${p.tranches_filled || 0}/1 tranche`;
+    const entryBlock = held === 0 ? (
+      `<div class="sec">ENTRY TRIGGERS</div>` +
+      `<div class="row3">` +
+        `<div class="fld"><label for="dmin_${k}">Dip Min ($)</label><input id="dmin_${k}" type="number" step="0.01" value="${val(p.dip_zone_min)}" placeholder="None"></div>` +
+        `<div class="fld"><label for="dmax_${k}">Dip Max ($)</label><input id="dmax_${k}" type="number" step="0.01" value="${val(p.dip_zone_max)}" placeholder="None"></div>` +
+        `<div class="fld"><label for="dc_${k}">Dip Confirm ($)</label><input id="dc_${k}" type="number" step="0.01" value="${val(p.dip_confirm_15m_close_above)}" placeholder="None"></div>` +
+      `</div>`
+    ) : '';
+
+    g('pos_card').innerHTML = `<div class="card"><h3><span>${hdrTitle}</span><small>${hdrSub}</small></h3>` +
       `<div id="qbox_wrap">${buildStatusHtml(k, p)}</div>` +
       `<div class="rsn">${p.reason || 'No strategist note yet.'}</div>` +
       `<div class="row">` +
         `<div class="fld"><label for="m_${k}">Mode</label><select id="m_${k}">${opts}</select></div>` +
         `<div class="fld"><label for="s_${k}">Main Stop ($)</label><input id="s_${k}" type="number" step="0.01" value="${val(getEffectiveStop(p))}" placeholder="None"></div>` +
       `</div>` +
-      `<div class="sec">ENTRY TRIGGERS</div>` +
-      `<div class="row3">` +
-        `<div class="fld"><label for="dmin_${k}">Dip Min ($)</label><input id="dmin_${k}" type="number" step="0.01" value="${val(p.dip_zone_min)}" placeholder="None"></div>` +
-        `<div class="fld"><label for="dmax_${k}">Dip Max ($)</label><input id="dmax_${k}" type="number" step="0.01" value="${val(p.dip_zone_max)}" placeholder="None"></div>` +
-        `<div class="fld"><label for="dc_${k}">Dip Confirm ($)</label><input id="dc_${k}" type="number" step="0.01" value="${val(p.dip_confirm_15m_close_above)}" placeholder="None"></div>` +
-      `</div>` +
+      entryBlock +
       `<button type="button" id="btn_save_pos" data-sym="${k}">Save ${k} Levels</button></div>`;
   } else {
     g('pos_card').innerHTML = '';
