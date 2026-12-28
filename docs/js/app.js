@@ -44,7 +44,13 @@ async function handleFill() {
     p.tranches_filled = (p.tranches_filled || 0) + 1;
     p.mode = 'HOLD_PROTECT';
     p.dip_zone_touched = false;
-    if (wasFlat) { p.entry_date = dt; p.stop_breach_count = 0; p.dead_money_warned = false; }
+    if (wasFlat) {
+      p.entry_date = dt;
+      p.stop_breach_count = 0;
+      p.dead_money_warned = false;
+      p.high_water_price = pr;
+      p.high_water_date = dt;
+    }
     a.cash_usd_bal = +(a.cash_usd_bal - usd).toFixed(2);
     pb.trade_history.push({ date: dt, ticker: k, action: 'BUY', shares: sh, price: pr, gav: p.blended_gav, reason: rsn });
   } else {
@@ -54,6 +60,7 @@ async function handleFill() {
     if (p.shares_held === 0) {
       p.mode = 'ACTIVE_WATCH'; p.blended_gav = 0; p.tranches_filled = 0; p.stop_15m_below = null; delete p.profit_target;
       p.dip_zone_touched = false; p.entry_date = null; p.stop_breach_count = 0; p.dead_money_warned = false;
+      p.high_water_price = null; p.high_water_date = null;
       p.reason = 'Position closed. Scanning for best replacement...';
       closedTicker = true;
     }
@@ -138,13 +145,17 @@ function bindEvents() {
     const savePosBtn = e.target.closest('#btn_save_pos');
     if (savePosBtn) {
       const k = savePosBtn.dataset.sym, p = state.pb.positions[k];
-      const v = id => g(id).value === '' ? null : +g(id).value;
+      const v = (id, cur) => {
+        const el = g(id);
+        if (!el) return cur;
+        return el.value === '' ? null : +el.value;
+      };
       p.mode = g('m_' + k).value;
-      p.stop_15m_below = v('s_' + k);
+      p.stop_15m_below = v('s_' + k, p.stop_15m_below);
       delete p.profit_target;
-      p.dip_zone_min = v('dmin_' + k);
-      p.dip_zone_max = v('dmax_' + k);
-      p.dip_confirm_15m_close_above = v('dc_' + k);
+      p.dip_zone_min = v('dmin_' + k, p.dip_zone_min);
+      p.dip_zone_max = v('dmax_' + k, p.dip_zone_max);
+      p.dip_confirm_15m_close_above = v('dc_' + k, p.dip_confirm_15m_close_above);
       commitPlaybook(`Admin: ${k}`, render);
       return;
     }
