@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0035,
+    "usd_dkk_rate": 7.0246,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 59656.76,
+    "monthly_volume_dkk": 64573.14,
     "total_budget_usd": 2800,
-    "cash_usd": 1403.56,
+    "cash_usd": 703.68,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-29",
     "last_eod_date": "2026-12-28",
-    "cash_usd_bal": 1403.56,
+    "cash_usd_bal": 703.68,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -85,9 +85,9 @@
       "high_water_date": "2026-12-28"
     },
     "CMG": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
+      "mode": "HOLD_PROTECT",
+      "shares_held": 18.8393,
+      "blended_gav": 37.15,
       "tranche_budget": 700,
       "reason": "Pullback testing daily 20 EMA ($37.06) as shares digest recent gains; awaiting dip into $36.45-$37.05 support pocket before targeting 15m candle reclaim above $37.12 to confirm entry with tight risk.",
       "watch_zones": [
@@ -107,7 +107,11 @@
       "price_updated_at": "17:31 CET",
       "session_vwap": 37.05,
       "vol_ok": true,
-      "vol_ratio": 0.03
+      "vol_ratio": 0.03,
+      "tranches_filled": 1,
+      "entry_date": "2026-12-29",
+      "high_water_price": 37.15,
+      "high_water_date": "2026-12-29"
     },
     "ECL": {
       "mode": "ACTIVE_WATCH",
@@ -275,6 +279,15 @@
       "pnl_usd": 15.64,
       "pnl_pct": 1.73,
       "reason": "Sold to free up too large position"
+    },
+    {
+      "date": "2026-12-29",
+      "ticker": "CMG",
+      "action": "BUY",
+      "shares": 18.8393,
+      "price": 37.15,
+      "gav": 37.15,
+      "reason": "Bought on 15m candle confirm"
     }
   ]
 }
