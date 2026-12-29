@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.004,
+    "usd_dkk_rate": 7.0039,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 53205.67,
     "total_budget_usd": 2800,
@@ -24,36 +24,6 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "GE": {
-      "mode": "ACTIVE_WATCH",
-      "reason": "Position closed. Scanning for best replacement...",
-      "tranche_budget": 700,
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranches_filled": 0,
-      "watch_zones": [
-        334.8,
-        340
-      ],
-      "dip_zone_min": 334.8,
-      "dip_zone_max": 340,
-      "dip_confirm_15m_close_above": 348.5,
-      "stop_15m_below": null,
-      "last_alert_bar": "2026-12-29 10:00:00",
-      "dip_zone_touched": false,
-      "session_date": "2026-12-29",
-      "last_price": 355.13,
-      "price_updated_at": "16:16 CET",
-      "vol_ok": true,
-      "vol_ratio": 0.08,
-      "prev_close": 360.12,
-      "entry_date": null,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "session_vwap": 356.94,
-      "high_water_price": null,
-      "high_water_date": null
-    },
     "PCAR": {
       "mode": "HOLD_PROTECT",
       "shares_held": 8.5941,
@@ -143,6 +113,25 @@
       "prev_close": 141.93,
       "high_water_price": 142.45,
       "high_water_date": "2026-12-28"
+    },
+    "CMG": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 700.0,
+      "reason": "Pullback testing daily 20 EMA ($37.06) as shares digest recent gains; awaiting dip into $36.45-$37.05 support pocket before targeting 15m candle reclaim above $37.12 to confirm entry with tight risk.",
+      "watch_zones": [
+        36.45,
+        37.05
+      ],
+      "dip_zone_min": 36.45,
+      "dip_zone_max": 37.05,
+      "dip_confirm_15m_close_above": 37.12,
+      "stop_15m_below": 36.33,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
