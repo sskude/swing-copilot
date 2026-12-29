@@ -157,7 +157,7 @@ def run_screener(target_slots=MAX_SLOTS, force=False, dry_run=False, ignore_holi
             return
         chal = top_picks[0]
         edge = chal["score"] - weak_score
-        print(f"Top Challenger: {chal['symbol']} ({chal['score']}) vs Weakest {weakest['symbol']} ({weak_score}), edge={edge:+d}")
+        print(f"Top Challenger: {chal['symbol']} ({chal['score']}) vs Weakest {weakest['symbol']} ({weak_score}), edge={edge:+.1f}")
         if chal["score"] >= CHALLENGER_MIN_SCORE and edge >= CHALLENGER_MIN_EDGE:
             body = (
                 f"All {target_slots} slots full · Weakest: {weakest['symbol']} ({weakest['gain_pct']:+.1f}%, Day {weakest['days_held']}, Score {weak_score})\n"
