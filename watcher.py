@@ -35,7 +35,7 @@ def main():
     sync_stated_stops(pb)
 
     ny_mins = now_ny.hour * 60 + now_ny.minute
-    in_rth = 570 <= ny_mins < 960  # 09:30–16:00 ET (15:30–22:00 CET)
+    in_rth = 570 <= ny_mins < 955  # 09:30–15:55 ET (15:30–21:55 CET) — stops 22:00 close-bell alerts
 
     updated = False
     if in_rth:
