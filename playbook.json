@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0026,
+    "usd_dkk_rate": 7.0039,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 49826.49,
+    "monthly_volume_dkk": 53205.67,
     "total_budget_usd": 2800,
-    "cash_usd": 0.18,
+    "cash_usd": 482.65,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-29",
     "last_eod_date": "2026-12-28",
-    "cash_usd_bal": 0.18,
+    "cash_usd_bal": 482.65,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -25,20 +25,20 @@
   },
   "positions": {
     "GE": {
-      "mode": "HOLD_PROTECT",
-      "reason": "GE extends breakout momentum above rising 20 EMA ($341.7), testing fresh 10-day highs near $361.6. Persistent aerospace engine aftermarket demand fuels strong continuation toward overhead resistance.",
+      "mode": "ACTIVE_WATCH",
+      "reason": "Position closed. Scanning for best replacement...",
       "tranche_budget": 700,
-      "shares_held": 1.3572,
-      "blended_gav": 333.6763,
-      "tranches_filled": 1,
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranches_filled": 0,
       "watch_zones": [
         334.8,
-        340.0
+        340
       ],
       "dip_zone_min": 334.8,
       "dip_zone_max": 340,
       "dip_confirm_15m_close_above": 348.5,
-      "stop_15m_below": 357.27,
+      "stop_15m_below": null,
       "last_alert_bar": "2026-12-29 10:00:00",
       "dip_zone_touched": false,
       "session_date": "2026-12-29",
@@ -47,12 +47,12 @@
       "vol_ok": true,
       "vol_ratio": 0.08,
       "prev_close": 360.12,
-      "entry_date": "2026-12-18",
-      "stop_breach_count": 1,
+      "entry_date": null,
+      "stop_breach_count": 0,
       "dead_money_warned": false,
       "session_vwap": 356.94,
-      "high_water_price": 360.6,
-      "high_water_date": "2026-12-28"
+      "high_water_price": null,
+      "high_water_date": null
     },
     "PCAR": {
       "mode": "HOLD_PROTECT",
@@ -263,6 +263,17 @@
       "price": 138.99,
       "gav": 138.99,
       "reason": "Bought on dip confirm"
+    },
+    {
+      "date": "2026-12-29",
+      "ticker": "GE",
+      "action": "SELL",
+      "shares": 1.3572,
+      "price": 355.49,
+      "gav": 333.6763,
+      "pnl_usd": 29.61,
+      "pnl_pct": 6.54,
+      "reason": "Sold on dip below trailing stop"
     }
   ]
 }
