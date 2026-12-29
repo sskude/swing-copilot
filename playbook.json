@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0046,
+    "usd_dkk_rate": 7.0096,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 49826.49,
     "total_budget_usd": 2800,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-28",
+    "last_brief_date": "2026-12-29",
     "last_eod_date": "2026-12-28",
     "cash_usd_bal": 0.18,
     "cash_dkk_bal": 0,
@@ -26,7 +26,7 @@
   "positions": {
     "GE": {
       "mode": "HOLD_PROTECT",
-      "reason": "GE extends breakout momentum above rising 20 EMA ($339.8), testing fresh 10-day highs near $361.6. Persistent aerospace engine aftermarket backlog and defense demand fuel strong continuation toward the $365 resistance level.",
+      "reason": "GE extends breakout momentum above rising 20 EMA ($341.7), testing fresh 10-day highs near $361.6. Persistent aerospace engine aftermarket demand fuels strong continuation toward overhead resistance.",
       "tranche_budget": 700,
       "shares_held": 1.3572,
       "blended_gav": 333.6763,
@@ -59,7 +59,7 @@
       "shares_held": 8.5941,
       "blended_gav": 105.39,
       "tranche_budget": 700,
-      "reason": "PCAR maintains bullish footing above converging 20 EMA and 50 SMA ($106.4), pushing toward the $109.1 swing high. Fleet renewal demand and new axle joint venture expansion support steady multiday accumulation into resistance.",
+      "reason": "PCAR maintains bullish footing above converging 20 EMA and 50 SMA ($106.4), pushing toward the $109.0 swing high. Fleet renewal demand and joint venture expansion support steady multiday accumulation.",
       "watch_zones": [
         103.5,
         104.9
@@ -89,7 +89,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "MO holds firmly above the rising 20 EMA ($76.6) while testing overhead supply at the $77.5 swing high. Imperial Brands joint buyout clarity and durable defensive cash generation continue to underpin the steady recovery trend.",
+      "reason": "MO holds firmly above the rising 20 EMA ($76.7) while testing overhead supply at the $78.0 swing high. Durable defensive cash generation and buyout clarity continue to underpin the steady recovery trend.",
       "watch_zones": [
         74.8,
         75.8
@@ -119,7 +119,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "PEP rides steady defensive accumulation above the 20 EMA ($139.0), pressing into resistance at the $142.1 swing high. Broad sector rotation into consumer staples and pricing power stability fuel continued multiday expansion.",
+      "reason": "PEP rides steady defensive accumulation above the 20 EMA ($139.3), pressing into resistance at the $142.5 swing high. Broad sector rotation into consumer staples fuels continued multiday expansion.",
       "watch_zones": [
         136.6,
         137.9
