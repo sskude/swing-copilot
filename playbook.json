@@ -17,7 +17,8 @@
     "last_brief_date": "2026-12-28",
     "last_eod_date": "2026-12-28",
     "cash_usd_bal": 0.18,
-    "cash_dkk_bal": 0
+    "cash_dkk_bal": 0,
+    "last_challenger_date": "2026-12-29"
   },
   "ntfy": {
     "topic": "nordnet-copilot-cph-7492"
