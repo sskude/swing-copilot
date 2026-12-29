@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0016,
+    "usd_dkk_rate": 7.001,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 59656.76,
     "total_budget_usd": 2800,
@@ -24,36 +24,6 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "PCAR": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranche_budget": 700,
-      "reason": "Position closed. Scanning for best replacement...",
-      "watch_zones": [
-        103.5,
-        104.9
-      ],
-      "dip_zone_min": 103.5,
-      "dip_zone_max": 104.9,
-      "dip_confirm_15m_close_above": 105.15,
-      "stop_15m_below": null,
-      "dip_zone_touched": false,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "last_alert_bar": "2026-12-24 10:30:00",
-      "session_date": "2026-12-29",
-      "last_price": 107.2,
-      "price_updated_at": "16:31 CET",
-      "session_vwap": 107.27,
-      "vol_ok": true,
-      "vol_ratio": 0.03,
-      "tranches_filled": 0,
-      "entry_date": null,
-      "prev_close": 107.53,
-      "high_water_price": null,
-      "high_water_date": null
-    },
     "MO": {
       "mode": "HOLD_PROTECT",
       "shares_held": 9.2196,
@@ -138,6 +108,25 @@
       "session_vwap": 37.04,
       "vol_ok": true,
       "vol_ratio": 0.06
+    },
+    "ECL": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 700.0,
+      "reason": "Pullback to 20 EMA ($304.45) in steady uptrend; awaiting dip into $302.20-$305.00 then 15m reclaim > $306.65.",
+      "watch_zones": [
+        302.2,
+        305.0
+      ],
+      "dip_zone_min": 302.2,
+      "dip_zone_max": 305.0,
+      "dip_confirm_15m_close_above": 306.65,
+      "stop_15m_below": 302.36,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
