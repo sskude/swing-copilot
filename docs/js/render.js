@@ -94,7 +94,7 @@ export function render() {
   if (state.selTk && pb.positions[state.selTk]) {
     const k = state.selTk, p = pb.positions[k], val = v => v != null ? v : '';
     const held = +p.shares_held || 0;
-    const modeLbl = { ACTIVE_WATCH: '🔍 Monitoring', HOLD_PROTECT: '🛡️ Trailing', NO_TRADE_EVENT_HOLD: '⏸️ Paused' };
+    const modeLbl = { ACTIVE_WATCH: '🔍 Watching', HOLD_PROTECT: '🛡️ Holding', NO_TRADE_EVENT_HOLD: '⏸️ Paused' };
     const modes = ['ACTIVE_WATCH', 'HOLD_PROTECT', 'NO_TRADE_EVENT_HOLD'];
     const allModes = modes.includes(p.mode) ? modes : [p.mode, ...modes];
     const opts = allModes.map(m => `<option value="${m}"${p.mode === m ? ' selected' : ''}>${modeLbl[m] || m}</option>`).join('');
