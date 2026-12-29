@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0039,
+    "usd_dkk_rate": 7.0016,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 53205.67,
+    "monthly_volume_dkk": 59656.76,
     "total_budget_usd": 2800,
-    "cash_usd": 482.51,
+    "cash_usd": 1403.88,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-29",
     "last_eod_date": "2026-12-28",
-    "cash_usd_bal": 482.51,
+    "cash_usd_bal": 1403.88,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -25,11 +25,11 @@
   },
   "positions": {
     "PCAR": {
-      "mode": "HOLD_PROTECT",
-      "shares_held": 8.5941,
-      "blended_gav": 105.39,
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
       "tranche_budget": 700,
-      "reason": "PCAR maintains bullish footing above converging 20 EMA and 50 SMA ($106.4), pushing toward the $109.0 swing high. Fleet renewal demand and joint venture expansion support steady multiday accumulation.",
+      "reason": "Position closed. Scanning for best replacement...",
       "watch_zones": [
         103.5,
         104.9
@@ -37,7 +37,7 @@
       "dip_zone_min": 103.5,
       "dip_zone_max": 104.9,
       "dip_confirm_15m_close_above": 105.15,
-      "stop_15m_below": 105.55,
+      "stop_15m_below": null,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
@@ -48,11 +48,11 @@
       "session_vwap": 107.27,
       "vol_ok": true,
       "vol_ratio": 0.03,
-      "tranches_filled": 1,
-      "entry_date": "2026-12-22",
+      "tranches_filled": 0,
+      "entry_date": null,
       "prev_close": 107.53,
-      "high_water_price": 107.58,
-      "high_water_date": "2026-12-28"
+      "high_water_price": null,
+      "high_water_date": null
     },
     "MO": {
       "mode": "HOLD_PROTECT",
@@ -118,7 +118,7 @@
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
-      "tranche_budget": 700.0,
+      "tranche_budget": 700,
       "reason": "Pullback testing daily 20 EMA ($37.06) as shares digest recent gains; awaiting dip into $36.45-$37.05 support pocket before targeting 15m candle reclaim above $37.12 to confirm entry with tight risk.",
       "watch_zones": [
         36.45,
@@ -269,6 +269,17 @@
       "pnl_usd": 29.61,
       "pnl_pct": 6.54,
       "reason": "Sold on dip below trailing stop"
+    },
+    {
+      "date": "2026-12-29",
+      "ticker": "PCAR",
+      "action": "SELL",
+      "shares": 8.5941,
+      "price": 107.21,
+      "gav": 105.39,
+      "pnl_usd": 15.64,
+      "pnl_pct": 1.73,
+      "reason": "Sold to free up too large position"
     }
   ]
 }
