@@ -33,10 +33,16 @@ def main():
         sys.exit(0)
 
     sync_stated_stops(pb)
-    updated = any([
-        evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"])
-        for sym, pos_data in pb["positions"].items()
-    ])
+
+    ny_mins = now_ny.hour * 60 + now_ny.minute
+    in_rth = 570 <= ny_mins < 960  # 09:30–16:00 ET (15:30–22:00 CET)
+
+    updated = False
+    if in_rth:
+        updated = any([
+            evaluate_ticker(sym, pos_data, pb["account"], pb["ntfy"])
+            for sym, pos_data in pb["positions"].items()
+        ])
 
     if maybe_send_eod_recap(pb, now_ny, now_cph):
         updated = True
