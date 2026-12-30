@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0493,
+    "usd_dkk_rate": 7.0495,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 74601.81,
     "total_budget_usd": 2800,
@@ -24,36 +24,6 @@
     "topic": "nordnet-copilot-cph-7492"
   },
   "positions": {
-    "MO": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranche_budget": 700,
-      "reason": "Position closed. Scanning for best replacement...",
-      "watch_zones": [
-        74.8,
-        75.8
-      ],
-      "dip_zone_min": 74.8,
-      "dip_zone_max": 75.8,
-      "dip_confirm_15m_close_above": 76.25,
-      "stop_15m_below": null,
-      "dip_zone_touched": false,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "last_alert_bar": "2026-12-30 13:45:00",
-      "session_date": "2026-12-30",
-      "last_price": 77.38,
-      "price_updated_at": "20:02 CET",
-      "session_vwap": 77.49,
-      "vol_ok": true,
-      "vol_ratio": 0.07,
-      "tranches_filled": 0,
-      "entry_date": null,
-      "prev_close": 77.56,
-      "high_water_price": null,
-      "high_water_date": null
-    },
     "CMG": {
       "mode": "HOLD_PROTECT",
       "shares_held": 18.8393,
@@ -133,6 +103,25 @@
       "session_vwap": 29.75,
       "vol_ok": true,
       "vol_ratio": 0.04
+    },
+    "CHRW": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 700.0,
+      "reason": "Pullback near 20 EMA ($144.24) support within a solid intermediate uptrend; awaiting dip into $143.0-$144.8 then 15m reclaim > $145.75.",
+      "watch_zones": [
+        143.0,
+        144.8
+      ],
+      "dip_zone_min": 143.0,
+      "dip_zone_max": 144.8,
+      "dip_confirm_15m_close_above": 145.75,
+      "stop_15m_below": 143.29,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
