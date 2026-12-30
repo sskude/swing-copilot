@@ -6,7 +6,7 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0478,
+    "usd_dkk_rate": 7.0504,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 64573.14,
     "total_budget_usd": 2800,
@@ -14,7 +14,7 @@
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
-    "last_brief_date": "2026-12-29",
+    "last_brief_date": "2026-12-30",
     "last_eod_date": "2026-12-29",
     "cash_usd_bal": 703.56,
     "cash_dkk_bal": 0,
@@ -29,7 +29,7 @@
       "shares_held": 9.2196,
       "blended_gav": 76.34,
       "tranche_budget": 700,
-      "reason": "MO holds firmly above the rising 20 EMA ($76.7) while testing overhead supply at the $78.0 swing high. Durable defensive cash generation and buyout clarity continue to underpin the steady recovery trend.",
+      "reason": "MO holds firmly above the rising 20 EMA while testing overhead supply at the recent swing high. Durable defensive cash generation underpins the steady recovery trend.",
       "watch_zones": [
         74.8,
         75.8
@@ -59,7 +59,7 @@
       "shares_held": 5.0709,
       "blended_gav": 138.99,
       "tranche_budget": 700,
-      "reason": "PEP rides steady defensive accumulation above the 20 EMA ($139.3), pressing into resistance at the $142.5 swing high. Broad sector rotation into consumer staples fuels continued multiday expansion.",
+      "reason": "PEP rides steady defensive accumulation above the 20 EMA, pressing into resistance at the swing high. Broad sector rotation into consumer staples fuels continued expansion.",
       "watch_zones": [
         136.6,
         137.9
@@ -89,7 +89,7 @@
       "shares_held": 18.8393,
       "blended_gav": 37.15,
       "tranche_budget": 700,
-      "reason": "Pullback testing daily 20 EMA ($37.06) as shares digest recent gains; awaiting dip into $36.45-$37.05 support pocket before targeting 15m candle reclaim above $37.12 to confirm entry with tight risk.",
+      "reason": "CMG consolidates gains just above the rising 20 EMA support, eyeing overhead supply at the 10-day high. Consumer resilience keeps momentum constructive.",
       "watch_zones": [
         36.45,
         37.05
