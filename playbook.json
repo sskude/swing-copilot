@@ -15,7 +15,7 @@
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-30",
-    "last_eod_date": "2026-12-29",
+    "last_eod_date": "2026-12-30",
     "cash_usd_bal": 2125.45,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
@@ -43,8 +43,8 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-29 11:15:00",
       "session_date": "2026-12-30",
-      "last_price": 37.2,
-      "price_updated_at": "21:47 CET",
+      "last_price": 37.25,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 37.29,
       "vol_ok": true,
       "vol_ratio": 0.05,
@@ -52,7 +52,7 @@
       "entry_date": "2026-12-29",
       "high_water_price": 37.59,
       "high_water_date": "2026-12-30",
-      "prev_close": 36.84
+      "prev_close": 37.26
     },
     "SN": {
       "mode": "ACTIVE_WATCH",
@@ -73,11 +73,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-30",
-      "last_price": 242.25,
-      "price_updated_at": "21:47 CET",
+      "last_price": 244.33,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 243.65,
       "vol_ok": true,
-      "vol_ratio": 0.03
+      "vol_ratio": 0.03,
+      "prev_close": 247.06
     },
     "CCL": {
       "mode": "ACTIVE_WATCH",
@@ -98,11 +99,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-30",
-      "last_price": 30.13,
-      "price_updated_at": "21:47 CET",
+      "last_price": 30.23,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 29.83,
       "vol_ok": true,
-      "vol_ratio": 0.04
+      "vol_ratio": 0.04,
+      "prev_close": 29.85
     },
     "CHRW": {
       "mode": "ACTIVE_WATCH",
@@ -123,11 +125,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-30",
-      "last_price": 144.77,
-      "price_updated_at": "21:47 CET",
+      "last_price": 145.42,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 145.3,
       "vol_ok": true,
-      "vol_ratio": 0.08
+      "vol_ratio": 0.08,
+      "prev_close": 146.46
     }
   },
   "trade_history": [
