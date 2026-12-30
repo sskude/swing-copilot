@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0495,
+    "usd_dkk_rate": 7.0511,
     "volume_month": "2026-12",
     "monthly_volume_dkk": 74601.81,
     "total_budget_usd": 2800,
-    "cash_usd": 2125.66,
+    "cash_usd": 2125.45,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-30",
     "last_eod_date": "2026-12-29",
-    "cash_usd_bal": 2125.66,
+    "cash_usd_bal": 2125.45,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -77,7 +77,7 @@
       "price_updated_at": "20:32 CET",
       "session_vwap": 244.4,
       "vol_ok": true,
-      "vol_ratio": 0.0
+      "vol_ratio": 0
     },
     "CCL": {
       "mode": "ACTIVE_WATCH",
@@ -108,13 +108,13 @@
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
-      "tranche_budget": 700.0,
+      "tranche_budget": 700,
       "reason": "Pullback near 20 EMA ($144.24) support within a solid intermediate uptrend; awaiting dip into $143.0-$144.8 then 15m reclaim > $145.75.",
       "watch_zones": [
-        143.0,
+        143,
         144.8
       ],
-      "dip_zone_min": 143.0,
+      "dip_zone_min": 143,
       "dip_zone_max": 144.8,
       "dip_confirm_15m_close_above": 145.75,
       "stop_15m_below": 143.29,
