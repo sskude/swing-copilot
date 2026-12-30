@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0432,
+    "usd_dkk_rate": 7.0527,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 64573.14,
+    "monthly_volume_dkk": 69571.45,
     "total_budget_usd": 2800,
-    "cash_usd": 703.56,
+    "cash_usd": 1412.27,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-30",
     "last_eod_date": "2026-12-29",
-    "cash_usd_bal": 703.56,
+    "cash_usd_bal": 1412.27,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -55,11 +55,11 @@
       "high_water_date": "2026-12-28"
     },
     "PEP": {
-      "mode": "HOLD_PROTECT",
-      "shares_held": 5.0709,
-      "blended_gav": 138.99,
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
       "tranche_budget": 700,
-      "reason": "PEP rides steady defensive accumulation above the 20 EMA, pressing into resistance at the swing high. Broad sector rotation into consumer staples fuels continued expansion.",
+      "reason": "Position closed. Scanning for best replacement...",
       "watch_zones": [
         136.6,
         137.9
@@ -67,10 +67,10 @@
       "dip_zone_min": 136.6,
       "dip_zone_max": 137.9,
       "dip_confirm_15m_close_above": 138.85,
-      "stop_15m_below": 140.07,
+      "stop_15m_below": null,
       "dip_zone_touched": false,
-      "stop_breach_count": 2,
-      "dead_money_warned": true,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
       "last_alert_bar": "2026-12-30 12:15:00",
       "session_date": "2026-12-30",
       "last_price": 139.73,
@@ -78,11 +78,11 @@
       "session_vwap": 140.29,
       "vol_ok": false,
       "vol_ratio": 0.2,
-      "tranches_filled": 1,
-      "entry_date": "2026-12-22",
+      "tranches_filled": 0,
+      "entry_date": null,
       "prev_close": 141.34,
-      "high_water_price": 142.45,
-      "high_water_date": "2026-12-28"
+      "high_water_price": null,
+      "high_water_date": null
     },
     "CMG": {
       "mode": "HOLD_PROTECT",
@@ -118,7 +118,7 @@
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
-      "tranche_budget": 700.0,
+      "tranche_budget": 700,
       "reason": "Pullback anchored to daily 20 EMA ($165.83) support zone ($164.20-$165.90) amidst mild leisure sector macro headwinds; awaiting dip into zone then 15m close reclaim > $166.15.",
       "watch_zones": [
         164.2,
@@ -289,6 +289,17 @@
       "price": 37.15,
       "gav": 37.15,
       "reason": "Bought on 15m candle confirm"
+    },
+    {
+      "date": "2026-12-30",
+      "ticker": "PEP",
+      "action": "SELL",
+      "shares": 5.0709,
+      "price": 139.76,
+      "gav": 138.99,
+      "pnl_usd": 3.9,
+      "pnl_pct": 0.55,
+      "reason": "Dead money stop out"
     }
   ]
 }
