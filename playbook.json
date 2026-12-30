@@ -6,17 +6,17 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0524,
+    "usd_dkk_rate": 7.0493,
     "volume_month": "2026-12",
-    "monthly_volume_dkk": 69571.45,
+    "monthly_volume_dkk": 74601.81,
     "total_budget_usd": 2800,
-    "cash_usd": 1412.06,
+    "cash_usd": 2125.66,
     "per_stock_budget_usd": 700,
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-30",
     "last_eod_date": "2026-12-29",
-    "cash_usd_bal": 1412.06,
+    "cash_usd_bal": 2125.66,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
   },
@@ -25,11 +25,11 @@
   },
   "positions": {
     "MO": {
-      "mode": "HOLD_PROTECT",
-      "shares_held": 9.2196,
-      "blended_gav": 76.34,
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
       "tranche_budget": 700,
-      "reason": "MO holds firmly above the rising 20 EMA while testing overhead supply at the recent swing high. Durable defensive cash generation underpins the steady recovery trend.",
+      "reason": "Position closed. Scanning for best replacement...",
       "watch_zones": [
         74.8,
         75.8
@@ -37,10 +37,10 @@
       "dip_zone_min": 74.8,
       "dip_zone_max": 75.8,
       "dip_confirm_15m_close_above": 76.25,
-      "stop_15m_below": 77.3,
+      "stop_15m_below": null,
       "dip_zone_touched": false,
-      "stop_breach_count": 1,
-      "dead_money_warned": true,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
       "last_alert_bar": "2026-12-30 13:45:00",
       "session_date": "2026-12-30",
       "last_price": 77.38,
@@ -48,11 +48,11 @@
       "session_vwap": 77.49,
       "vol_ok": true,
       "vol_ratio": 0.07,
-      "tranches_filled": 1,
-      "entry_date": "2026-12-22",
+      "tranches_filled": 0,
+      "entry_date": null,
       "prev_close": 77.56,
-      "high_water_price": 77.96,
-      "high_water_date": "2026-12-28"
+      "high_water_price": null,
+      "high_water_date": null
     },
     "CMG": {
       "mode": "HOLD_PROTECT",
@@ -295,6 +295,17 @@
       "pnl_usd": 3.9,
       "pnl_pct": 0.55,
       "reason": "Dead money stop out"
+    },
+    {
+      "date": "2026-12-30",
+      "ticker": "MO",
+      "action": "SELL",
+      "shares": 9.2196,
+      "price": 77.4,
+      "gav": 76.34,
+      "pnl_usd": 9.77,
+      "pnl_pct": 1.39,
+      "reason": "Dead money stop"
     }
   ]
 }
