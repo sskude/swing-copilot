@@ -43,11 +43,11 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-29 11:15:00",
       "session_date": "2026-12-31",
-      "last_price": 36.44,
-      "price_updated_at": "18:32 CET",
+      "last_price": 36.41,
+      "price_updated_at": "18:46 CET",
       "session_vwap": 36.56,
       "vol_ok": true,
-      "vol_ratio": 0.03,
+      "vol_ratio": 0.01,
       "tranches_filled": 1,
       "entry_date": "2026-12-29",
       "high_water_price": 37.59,
@@ -75,7 +75,7 @@
       "session_date": "2026-12-31",
       "last_price": 237.79,
       "price_updated_at": "18:32 CET",
-      "session_vwap": 239.4,
+      "session_vwap": 239.33,
       "vol_ok": true,
       "vol_ratio": 0.01,
       "prev_close": 247.06
@@ -99,9 +99,9 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-31 10:00:00",
       "session_date": "2026-12-31",
-      "last_price": 175.68,
-      "price_updated_at": "18:32 CET",
-      "session_vwap": 175.84,
+      "last_price": 175.41,
+      "price_updated_at": "18:46 CET",
+      "session_vwap": 175.83,
       "vol_ok": true,
       "vol_ratio": 0.01
     },
@@ -124,11 +124,11 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-31",
-      "last_price": 299.36,
-      "price_updated_at": "18:32 CET",
-      "session_vwap": 300.38,
+      "last_price": 298.48,
+      "price_updated_at": "18:46 CET",
+      "session_vwap": 300.28,
       "vol_ok": true,
-      "vol_ratio": 0.03
+      "vol_ratio": 0.06
     }
   },
   "trade_history": [
