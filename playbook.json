@@ -15,7 +15,7 @@
     "tranche_budget_usd": 700,
     "max_tranches": 1,
     "last_brief_date": "2026-12-31",
-    "last_eod_date": "2026-12-30",
+    "last_eod_date": "2026-12-31",
     "cash_usd_bal": 2125.45,
     "cash_dkk_bal": 0,
     "last_challenger_date": "2026-12-29"
@@ -43,8 +43,8 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-29 11:15:00",
       "session_date": "2026-12-31",
-      "last_price": 36.59,
-      "price_updated_at": "21:31 CET",
+      "last_price": 36.68,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 36.56,
       "vol_ok": true,
       "vol_ratio": 0.04,
@@ -52,7 +52,7 @@
       "entry_date": "2026-12-29",
       "high_water_price": 37.59,
       "high_water_date": "2026-12-30",
-      "prev_close": 37.26
+      "prev_close": 37.25
     },
     "SN": {
       "mode": "ACTIVE_WATCH",
@@ -73,12 +73,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-31",
-      "last_price": 239.51,
-      "price_updated_at": "21:46 CET",
+      "last_price": 239.71,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 239.35,
       "vol_ok": true,
       "vol_ratio": 0.02,
-      "prev_close": 247.06
+      "prev_close": 244.33
     },
     "HSY": {
       "mode": "ACTIVE_WATCH",
@@ -99,11 +99,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "2026-12-31 15:30:00",
       "session_date": "2026-12-31",
-      "last_price": 176.23,
-      "price_updated_at": "21:46 CET",
+      "last_price": 176.38,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 175.72,
       "vol_ok": true,
-      "vol_ratio": 0.02
+      "vol_ratio": 0.02,
+      "prev_close": 175.74
     },
     "ECL": {
       "mode": "ACTIVE_WATCH",
@@ -124,11 +125,12 @@
       "dead_money_warned": false,
       "last_alert_bar": "",
       "session_date": "2026-12-31",
-      "last_price": 299.29,
-      "price_updated_at": "21:46 CET",
+      "last_price": 299.66,
+      "price_updated_at": "22:16 CET",
       "session_vwap": 299.64,
       "vol_ok": true,
-      "vol_ratio": 0.05
+      "vol_ratio": 0.05,
+      "prev_close": 304.19
     }
   },
   "trade_history": [
