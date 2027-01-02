@@ -6,9 +6,9 @@
     "fee_per_trade_usd": 0,
     "monthly_free_cap_dkk": 20000,
     "over_cap_fee_pct": 0.0003,
-    "usd_dkk_rate": 7.0641,
-    "volume_month": "2026-12",
-    "monthly_volume_dkk": 74601.81,
+    "usd_dkk_rate": 7.091,
+    "volume_month": "2027-01",
+    "monthly_volume_dkk": 0.0,
     "total_budget_usd": 2800,
     "cash_usd": 2125.45,
     "per_stock_budget_usd": 700,
@@ -54,83 +54,62 @@
       "high_water_date": "2026-12-30",
       "prev_close": 37.25
     },
-    "SN": {
-      "mode": "ACTIVE_WATCH",
-      "shares_held": 0,
-      "blended_gav": 0,
-      "tranche_budget": 700,
-      "reason": "Pullback to 20 EMA ($244.29) testing recent range support amid healthy volume; awaiting dip into $240.50-$244.50 then 15m reclaim > $245.20 for momentum continuation.",
-      "watch_zones": [
-        240.5,
-        244.5
-      ],
-      "dip_zone_min": 240.5,
-      "dip_zone_max": 244.5,
-      "dip_confirm_15m_close_above": 245.2,
-      "stop_15m_below": 240.39,
-      "dip_zone_touched": false,
-      "stop_breach_count": 0,
-      "dead_money_warned": false,
-      "last_alert_bar": "",
-      "session_date": "2026-12-31",
-      "last_price": 239.71,
-      "price_updated_at": "22:16 CET",
-      "session_vwap": 239.35,
-      "vol_ok": true,
-      "vol_ratio": 0.02,
-      "prev_close": 244.33
-    },
-    "HSY": {
+    "REGN": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 700.0,
-      "reason": "Pullback to 20 EMA ($175.03) near confluence with 50 SMA after recent holiday surge; awaiting dip into $173.50-$175.50 then 15m reclaim > $176.20 to confirm defensive rotation.",
+      "reason": "Pullback toward daily 20 EMA ($1025.3) amid cautious tech macro; watching support zone $1010.0-$1019.0 with trigger plan to enter on 15m close above $1028.5.",
       "watch_zones": [
-        173.5,
-        175.5
+        1010.0,
+        1019.0
       ],
-      "dip_zone_min": 173.5,
-      "dip_zone_max": 175.5,
-      "dip_confirm_15m_close_above": 176.2,
-      "stop_15m_below": 173.58,
+      "dip_zone_min": 1010.0,
+      "dip_zone_max": 1019.0,
+      "dip_confirm_15m_close_above": 1028.5,
+      "stop_15m_below": 1014.1,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "2026-12-31 15:30:00",
-      "session_date": "2026-12-31",
-      "last_price": 176.38,
-      "price_updated_at": "22:16 CET",
-      "session_vwap": 175.72,
-      "vol_ok": true,
-      "vol_ratio": 0.02,
-      "prev_close": 175.74
+      "last_alert_bar": ""
     },
-    "ECL": {
+    "ROIV": {
       "mode": "ACTIVE_WATCH",
       "shares_held": 0,
       "blended_gav": 0,
       "tranche_budget": 700.0,
-      "reason": "Pullback to 20 EMA ($304.26) and 50 SMA cluster following broker upgrade; awaiting dip into $302.20-$304.50 then 15m reclaim > $304.80 to trigger renewed upside push.",
+      "reason": "Consolidating near daily 20 EMA ($43.0) following patent headlines; watching support zone $41.8-$42.4 with trigger plan to enter on 15m close above $42.65.",
       "watch_zones": [
-        302.2,
-        304.5
+        41.8,
+        42.4
       ],
-      "dip_zone_min": 302.2,
-      "dip_zone_max": 304.5,
-      "dip_confirm_15m_close_above": 304.8,
-      "stop_15m_below": 300.53,
+      "dip_zone_min": 41.8,
+      "dip_zone_max": 42.4,
+      "dip_confirm_15m_close_above": 42.65,
+      "stop_15m_below": 42.01,
       "dip_zone_touched": false,
       "stop_breach_count": 0,
       "dead_money_warned": false,
-      "last_alert_bar": "",
-      "session_date": "2026-12-31",
-      "last_price": 299.66,
-      "price_updated_at": "22:16 CET",
-      "session_vwap": 299.64,
-      "vol_ok": true,
-      "vol_ratio": 0.05,
-      "prev_close": 304.19
+      "last_alert_bar": ""
+    },
+    "OMC": {
+      "mode": "ACTIVE_WATCH",
+      "shares_held": 0,
+      "blended_gav": 0,
+      "tranche_budget": 700.0,
+      "reason": "Pullback testing daily 20 EMA ($89.9) in an established swing structure; watching support zone $88.5-$89.3 with trigger plan to enter on 15m close above $89.95.",
+      "watch_zones": [
+        88.5,
+        89.3
+      ],
+      "dip_zone_min": 88.5,
+      "dip_zone_max": 89.3,
+      "dip_confirm_15m_close_above": 89.95,
+      "stop_15m_below": 88.69,
+      "dip_zone_touched": false,
+      "stop_breach_count": 0,
+      "dead_money_warned": false,
+      "last_alert_bar": ""
     }
   },
   "trade_history": [
